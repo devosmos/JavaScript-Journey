@@ -37,10 +37,6 @@ No build step, no dependencies — just HTML, CSS, and vanilla JavaScript.
 - [Monaco Editor](https://microsoft.github.io/monaco-editor/) (CDN)
 - No frameworks or build tools
 
-## License
-
-MIT
-
 ---
 
 Developed with ♥ by AI pals and devosmos
