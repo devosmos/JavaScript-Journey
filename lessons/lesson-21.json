@@ -1,0 +1,153 @@
+{
+  "id": 21,
+  "slug": "dom-selecting-elements",
+  "title": "DOM: Selecting Elements",
+  "phase": 3,
+  "group": "The DOM & Interactivity",
+  "bloomLevel": "Understand",
+  "prerequisites": [15],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Explain what the DOM is and how the browser represents HTML as a tree of nodes",
+    "Select elements by ID, class name, and tag name using classic DOM methods",
+    "Use querySelector and querySelectorAll with CSS selectors to find elements",
+    "Traverse the DOM tree using parentElement, children, and sibling properties",
+    "Read and change element content with textContent, innerHTML, and innerText",
+    "Get, set, and remove HTML attributes and work with data-* attributes via the dataset property"
+  ],
+  "review": ["objects", "methods", "strings"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Is the DOM?",
+      "content": "<p>When a browser loads an HTML page, it parses the markup and builds an in-memory representation called the <strong>Document Object Model (DOM)</strong>. The DOM is a <strong>tree structure</strong> — each HTML element becomes a <strong>node</strong> in the tree, and parent/child relationships mirror the nesting in your HTML.</p><p>The top of the tree is the <code>document</code> object. From there, every element — <code>&lt;html&gt;</code>, <code>&lt;head&gt;</code>, <code>&lt;body&gt;</code>, and every tag inside them — is a node you can access and manipulate with JavaScript.</p><p>Think of it this way: <strong>HTML is the blueprint</strong>, and the <strong>DOM is the live building</strong>. JavaScript lets you walk through the building, inspect rooms, rearrange furniture, and even add new rooms — all without reloading the page.</p><table><tr><th>Concept</th><th>Description</th></tr><tr><td>Document</td><td>The root object representing the entire page</td></tr><tr><td>Element node</td><td>An HTML tag such as <code>&lt;div&gt;</code>, <code>&lt;p&gt;</code>, or <code>&lt;h1&gt;</code></td></tr><tr><td>Text node</td><td>The actual text content inside an element</td></tr><tr><td>Attribute node</td><td>An attribute on an element, e.g. <code>id</code>, <code>class</code>, <code>href</code></td></tr></table>"
+    },
+    {
+      "type": "code-example",
+      "title": "getElementById — Selecting a Single Element by ID",
+      "code": "// HTML setup:\n// <h1 id=\"main-title\">Welcome to the DOM</h1>\n// <p id=\"intro\">This paragraph has an ID.</p>\n// <p>This paragraph does not.</p>\n\ndocument.body.innerHTML = `\n  <h1 id=\"main-title\">Welcome to the DOM</h1>\n  <p id=\"intro\">This paragraph has an ID.</p>\n  <p>This paragraph does not.</p>\n`;\n\n// getElementById returns a single element (or null)\nconst title = document.getElementById(\"main-title\");\nconsole.log(title);              // <h1 id=\"main-title\">...</h1>\nconsole.log(title.textContent);  // \"Welcome to the DOM\"\n\nconst intro = document.getElementById(\"intro\");\nconsole.log(intro.textContent);  // \"This paragraph has an ID.\"\n\n// If no element has that ID, you get null\nconst missing = document.getElementById(\"footer\");\nconsole.log(missing);            // null",
+      "explanation": "<code>document.getElementById(\"someId\")</code> is the fastest way to grab a single element. It returns the element with the matching <code>id</code> attribute, or <code>null</code> if none exists. Because IDs must be unique on a page, this method always returns <strong>one element or null</strong> — never a collection.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "getElementsByClassName & getElementsByTagName",
+      "code": "// HTML setup:\n// <ul>\n//   <li class=\"item active\">Apple</li>\n//   <li class=\"item\">Banana</li>\n//   <li class=\"item active\">Cherry</li>\n//   <li class=\"item\">Date</li>\n// </ul>\n\ndocument.body.innerHTML = `\n  <ul>\n    <li class=\"item active\">Apple</li>\n    <li class=\"item\">Banana</li>\n    <li class=\"item active\">Cherry</li>\n    <li class=\"item\">Date</li>\n  </ul>\n`;\n\n// getElementsByClassName returns an HTMLCollection (live)\nconst activeItems = document.getElementsByClassName(\"active\");\nconsole.log(activeItems.length); // 2\nconsole.log(activeItems[0].textContent); // \"Apple\"\nconsole.log(activeItems[1].textContent); // \"Cherry\"\n\n// getElementsByTagName returns an HTMLCollection (live)\nconst allLis = document.getElementsByTagName(\"li\");\nconsole.log(allLis.length); // 4\n\n// Loop through with for...of\nfor (const li of allLis) {\n  console.log(\"- \" + li.textContent);\n}\n// - Apple\n// - Banana\n// - Cherry\n// - Date",
+      "explanation": "<code>getElementsByClassName()</code> and <code>getElementsByTagName()</code> each return an <strong>HTMLCollection</strong> — an array-like, <strong>live</strong> collection. \"Live\" means the collection automatically updates when the DOM changes. You can access items by index and use <code>.length</code>, but HTMLCollections don't have array methods like <code>forEach</code> — use <code>for...of</code> or convert with <code>[...collection]</code>.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key Concept — Live vs Static Collections",
+      "content": "<strong>Live collections</strong> (returned by <code>getElementsByClassName</code> and <code>getElementsByTagName</code>) automatically reflect changes to the DOM. If you add or remove matching elements, the collection's <code>length</code> and contents update instantly — which can cause surprising bugs when you modify the DOM while looping.<br><br><strong>Static collections</strong> (returned by <code>querySelectorAll</code>) are a snapshot taken at the moment you call the method. Later DOM changes do <strong>not</strong> affect the collection.<br><br><code>const live = document.getElementsByClassName(\"item\");</code><br><code>const snap = document.querySelectorAll(\".item\");</code><br><code>// Removing an .item element changes live.length but NOT snap.length</code><br><br>When in doubt, prefer static collections — they are more predictable."
+    },
+    {
+      "type": "code-example",
+      "title": "querySelector & querySelectorAll — CSS Selectors in JS",
+      "code": "// HTML setup:\n// <div id=\"gallery\">\n//   <img class=\"photo\" src=\"a.jpg\" alt=\"Sunset\">\n//   <img class=\"photo featured\" src=\"b.jpg\" alt=\"Mountain\">\n//   <img class=\"photo\" src=\"c.jpg\" alt=\"Ocean\">\n// </div>\n// <p class=\"caption\">Gallery of nature photos</p>\n\ndocument.body.innerHTML = `\n  <div id=\"gallery\">\n    <img class=\"photo\" src=\"a.jpg\" alt=\"Sunset\">\n    <img class=\"photo featured\" src=\"b.jpg\" alt=\"Mountain\">\n    <img class=\"photo\" src=\"c.jpg\" alt=\"Ocean\">\n  </div>\n  <p class=\"caption\">Gallery of nature photos</p>\n`;\n\n// querySelector — returns the FIRST match (or null)\nconst gallery = document.querySelector(\"#gallery\");\nconsole.log(gallery.id); // \"gallery\"\n\nconst featured = document.querySelector(\".photo.featured\");\nconsole.log(featured.alt); // \"Mountain\"\n\n// querySelectorAll — returns ALL matches as a static NodeList\nconst allPhotos = document.querySelectorAll(\".photo\");\nconsole.log(allPhotos.length); // 3\n\n// NodeList supports forEach directly\nallPhotos.forEach((img, i) => {\n  console.log(`Photo ${i + 1}: ${img.alt}`);\n});\n// Photo 1: Sunset\n// Photo 2: Mountain\n// Photo 3: Ocean\n\n// You can use any valid CSS selector\nconst firstInGallery = document.querySelector(\"#gallery .photo:first-child\");\nconsole.log(firstInGallery.alt); // \"Sunset\"",
+      "explanation": "<code>querySelector(selector)</code> returns the <strong>first element</strong> matching the CSS selector, or <code>null</code>. <code>querySelectorAll(selector)</code> returns a <strong>static NodeList</strong> of all matches. You can use any CSS selector you already know — IDs (<code>#id</code>), classes (<code>.class</code>), combined selectors (<code>div.card > h2</code>), pseudo-classes (<code>:first-child</code>), and more. Unlike HTMLCollections, NodeLists have a built-in <code>forEach</code> method.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Best Practice — Prefer querySelector / querySelectorAll",
+      "content": "Modern code favors <code>querySelector</code> and <code>querySelectorAll</code> over the older <code>getElement*</code> methods for several reasons:<ul><li><strong>Flexibility</strong> — they accept any CSS selector, so one method handles IDs, classes, attributes, combinators, and pseudo-classes.</li><li><strong>Consistency</strong> — <code>querySelectorAll</code> always returns a static <code>NodeList</code> with <code>forEach</code> built in, so there are no surprises from live collections.</li><li><strong>Readability</strong> — <code>querySelector(\".card.active\")</code> reads like the CSS you already write.</li></ul>Use <code>getElementById</code> when you need maximum performance for a single known ID. In all other cases, <code>querySelector</code> / <code>querySelectorAll</code> is the recommended choice."
+    },
+    {
+      "type": "code-example",
+      "title": "DOM Traversal — Walking the Tree",
+      "code": "// HTML setup:\n// <nav id=\"main-nav\">\n//   <a href=\"/\" class=\"nav-link\">Home</a>\n//   <a href=\"/about\" class=\"nav-link\">About</a>\n//   <a href=\"/contact\" class=\"nav-link\">Contact</a>\n// </nav>\n\ndocument.body.innerHTML = `\n  <nav id=\"main-nav\">\n    <a href=\"/\" class=\"nav-link\">Home</a>\n    <a href=\"/about\" class=\"nav-link\">About</a>\n    <a href=\"/contact\" class=\"nav-link\">Contact</a>\n  </nav>\n`;\n\nconst nav = document.querySelector(\"#main-nav\");\n\n// children — an HTMLCollection of child elements\nconsole.log(nav.children.length); // 3\n\n// firstElementChild / lastElementChild\nconsole.log(nav.firstElementChild.textContent);  // \"Home\"\nconsole.log(nav.lastElementChild.textContent);   // \"Contact\"\n\n// Sibling navigation\nconst about = nav.children[1];\nconsole.log(about.textContent);                        // \"About\"\nconsole.log(about.previousElementSibling.textContent); // \"Home\"\nconsole.log(about.nextElementSibling.textContent);     // \"Contact\"\n\n// parentElement — go up the tree\nconsole.log(about.parentElement.id); // \"main-nav\"\nconsole.log(about.parentElement.tagName); // \"NAV\"",
+      "explanation": "Once you've selected an element, you can <strong>traverse</strong> the tree without running another query. <code>children</code> gives you a live collection of child elements. <code>firstElementChild</code> and <code>lastElementChild</code> jump to the edges. <code>nextElementSibling</code> and <code>previousElementSibling</code> move sideways, and <code>parentElement</code> moves up. These properties skip text nodes and only return <strong>element nodes</strong>.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "textContent, innerHTML & innerText",
+      "code": "// HTML setup:\n// <div id=\"box\">\n//   <strong>Hello</strong> <em>world</em>\n// </div>\n\ndocument.body.innerHTML = `\n  <div id=\"box\">\n    <strong>Hello</strong> <em>world</em>\n  </div>\n`;\n\nconst box = document.querySelector(\"#box\");\n\n// textContent — all text, ignoring HTML tags\nconsole.log(box.textContent.trim()); // \"Hello world\"\n\n// innerHTML — the raw HTML markup inside the element\nconsole.log(box.innerHTML.trim());\n// \"<strong>Hello</strong> <em>world</em>\"\n\n// innerText — the \"rendered\" text (respects CSS visibility)\nconsole.log(box.innerText.trim()); // \"Hello world\"\n\n// Setting textContent replaces everything with plain text\nbox.textContent = \"Goodbye!\";\nconsole.log(box.innerHTML); // \"Goodbye!\" (no HTML tags)\n\n// Setting innerHTML lets you insert HTML markup\nbox.innerHTML = '<a href=\"#\">Click me</a>';\nconsole.log(box.firstElementChild.tagName); // \"A\"\nconsole.log(box.textContent); // \"Click me\"",
+      "explanation": "<code>textContent</code> gives you the raw text of an element and all its descendants, ignoring tags. <code>innerHTML</code> gives you the HTML markup as a string — you can also <strong>set</strong> it to inject new HTML. <code>innerText</code> is similar to <code>textContent</code> but respects CSS (e.g., hidden elements are excluded). <strong>Prefer <code>textContent</code></strong> for reading/writing plain text — it's faster and doesn't trigger a re-layout. Use <code>innerHTML</code> when you need to read or write actual HTML markup.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Working with Attributes",
+      "content": "<p>Every HTML element can have <strong>attributes</strong> — <code>id</code>, <code>class</code>, <code>href</code>, <code>src</code>, <code>type</code>, and many more. JavaScript gives you methods to read, set, and remove any attribute, plus a special <code>dataset</code> property for <code>data-*</code> attributes.</p><ul><li><code>element.getAttribute(\"name\")</code> — returns the attribute's value as a string, or <code>null</code> if it doesn't exist.</li><li><code>element.setAttribute(\"name\", \"value\")</code> — sets (or creates) the attribute with the given value.</li><li><code>element.removeAttribute(\"name\")</code> — removes the attribute entirely.</li><li><code>element.hasAttribute(\"name\")</code> — returns <code>true</code> or <code>false</code>.</li></ul><p>For custom data, HTML5 introduced <code>data-*</code> attributes. Any attribute starting with <code>data-</code> is accessible via the element's <code>dataset</code> property as a camelCase key.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "getAttribute, setAttribute & dataset",
+      "code": "// HTML setup:\n// <button id=\"save-btn\" class=\"btn primary\" data-action=\"save\" data-user-id=\"42\">\n//   Save Changes\n// </button>\n\ndocument.body.innerHTML = `\n  <button id=\"save-btn\" class=\"btn primary\" data-action=\"save\" data-user-id=\"42\">\n    Save Changes\n  </button>\n`;\n\nconst btn = document.querySelector(\"#save-btn\");\n\n// getAttribute — read any attribute\nconsole.log(btn.getAttribute(\"class\")); // \"btn primary\"\nconsole.log(btn.getAttribute(\"data-action\")); // \"save\"\n\n// setAttribute — set or create an attribute\nbtn.setAttribute(\"disabled\", \"\");\nconsole.log(btn.hasAttribute(\"disabled\")); // true\n\nbtn.setAttribute(\"data-action\", \"submit\");\nconsole.log(btn.getAttribute(\"data-action\")); // \"submit\"\n\n// dataset — the clean way to work with data-* attributes\nconsole.log(btn.dataset.action); // \"submit\" (data-action)\nconsole.log(btn.dataset.userId); // \"42\"    (data-user-id → camelCase)\n\n// Set a new data attribute via dataset\nbtn.dataset.modified = \"true\";\nconsole.log(btn.getAttribute(\"data-modified\")); // \"true\"\n\n// removeAttribute\nbtn.removeAttribute(\"disabled\");\nconsole.log(btn.hasAttribute(\"disabled\")); // false",
+      "explanation": "<code>getAttribute</code> and <code>setAttribute</code> work with <strong>any</strong> HTML attribute. The <code>dataset</code> property provides a cleaner interface specifically for <code>data-*</code> attributes — the <code>data-</code> prefix is stripped and hyphenated names become <strong>camelCase</strong> (<code>data-user-id</code> → <code>dataset.userId</code>). This is the preferred way to store custom data on elements instead of inventing non-standard attributes.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — querySelector vs querySelectorAll",
+      "code": "document.body.innerHTML = `\n  <p class=\"msg\">First</p>\n  <p class=\"msg\">Second</p>\n  <p class=\"msg\">Third</p>\n`;\n\nconst one = document.querySelector(\".msg\");\nconst all = document.querySelectorAll(\".msg\");\n\nconsole.log(one.textContent);\nconsole.log(all.length);\nconsole.log(all[2].textContent);",
+      "answer": "First\n3\nThird",
+      "explanation": "<code>querySelector(\".msg\")</code> returns the <strong>first</strong> matching element, so <code>one.textContent</code> is <code>\"First\"</code>.<br><br><code>querySelectorAll(\".msg\")</code> returns a <strong>NodeList of all</strong> matching elements — there are <code>3</code> paragraphs. <code>all[2]</code> is the third element (zero-indexed), so its <code>textContent</code> is <code>\"Third\"</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Element Inspector",
+      "prompt": "Build a function called <code>inspectElement</code> that takes a <strong>CSS selector string</strong> and returns an object with information about the <strong>first matching element</strong>. The returned object should have these properties:<ol><li><code>tag</code> — the element's tag name in lowercase (e.g. <code>\"div\"</code>).</li><li><code>text</code> — the element's <code>textContent</code>, trimmed.</li><li><code>childCount</code> — the number of child <strong>elements</strong> (not text nodes).</li><li><code>attributes</code> — an object mapping each attribute name to its value.</li></ol><p>If no element matches the selector, <code>inspectElement</code> should return <code>null</code>.</p><p>Test your function against the HTML that is already set up in the starter code.</p>",
+      "starterCode": "document.body.innerHTML = `\n  <section id=\"profile\" class=\"card\" data-role=\"admin\">\n    <h2>Alice</h2>\n    <p>Developer</p>\n  </section>\n`;\n\nfunction inspectElement(selector) {\n  // Your code here\n}\n\n// Test your solution:\nconst info = inspectElement(\"#profile\");\nconsole.log(info.tag);        // \"section\"\nconsole.log(info.text);        // Should contain \"Alice\" and \"Developer\"\nconsole.log(info.childCount);  // 2\nconsole.log(info.attributes);  // { id: \"profile\", class: \"card\", \"data-role\": \"admin\" }\n\nconsole.log(inspectElement(\".nonexistent\")); // null",
+      "validation": {
+        "tests": [
+          "typeof inspectElement === 'function'",
+          "inspectElement('.nonexistent') === null",
+          "inspectElement('#profile').tag === 'section'",
+          "inspectElement('#profile').childCount === 2",
+          "inspectElement('#profile').attributes.id === 'profile'",
+          "inspectElement('#profile').attributes['data-role'] === 'admin'",
+          "inspectElement('#profile').text.includes('Alice')"
+        ]
+      },
+      "hints": [
+        "Use <code>document.querySelector(selector)</code> to find the element. If it returns <code>null</code>, return <code>null</code> immediately.",
+        "Get the tag name with <code>element.tagName.toLowerCase()</code>.",
+        "Count children with <code>element.children.length</code> — this excludes text nodes.",
+        "Build the attributes object by looping over <code>element.attributes</code> (a <code>NamedNodeMap</code>) — each item has a <code>.name</code> and <code>.value</code> property."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does <code>document.querySelectorAll(\".card\")</code> return?",
+          "options": [
+            "A single element with class \"card\"",
+            "A live HTMLCollection of all elements with class \"card\"",
+            "A static NodeList of all elements with class \"card\"",
+            "An array of all elements with class \"card\""
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which property gives you the <strong>raw HTML markup</strong> inside an element?",
+          "options": [
+            "textContent",
+            "innerText",
+            "innerHTML",
+            "outerHTML"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "How do you access a <code>data-user-id</code> attribute using the <code>dataset</code> property?",
+          "options": [
+            "element.dataset[\"data-user-id\"]",
+            "element.dataset.dataUserId",
+            "element.dataset.userId",
+            "element.data.userId"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You now understand the DOM as a live tree that the browser builds from HTML. You can select elements with <code>getElementById</code>, <code>getElementsByClassName</code>, and <code>getElementsByTagName</code>, and you know that the modern approach is <code>querySelector</code> / <code>querySelectorAll</code> using any CSS selector. You learned to traverse the tree with <code>parentElement</code>, <code>children</code>, <code>firstElementChild</code>, <code>lastElementChild</code>, and sibling properties. You can read and write element content using <code>textContent</code> and <code>innerHTML</code>, and you can work with attributes through <code>getAttribute</code>, <code>setAttribute</code>, and the <code>dataset</code> property for <code>data-*</code> attributes. These skills are the foundation for every interactive web page you'll build from here on.",
+  "nextLesson": 22
+}

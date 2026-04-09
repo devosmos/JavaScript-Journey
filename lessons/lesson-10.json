@@ -1,0 +1,103 @@
+{
+  "id": 10,
+  "slug": "milestone-quiz-game",
+  "title": "Milestone: Quiz Game",
+  "phase": 1,
+  "group": "Foundations & Primitives",
+  "bloomLevel": "Create",
+  "prerequisites": [9],
+  "estimatedMinutes": 40,
+  "objectives": [
+    "Combine variables, arrays, objects, loops, and conditionals into a complete working program",
+    "Design a data structure to store quiz questions, options, and correct answers",
+    "Implement a game loop that iterates through questions and tracks a score",
+    "Provide formatted feedback to the user based on their final score",
+    "Build confidence by completing a milestone project from scratch"
+  ],
+  "review": ["variables", "conditionals", "loops", "strings", "operators"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Project Overview",
+      "content": "<p>Welcome to your first <strong>milestone project!</strong> In this lesson you'll combine everything you've learned so far — variables, strings, operators, conditionals, and loops — to build a <strong>console-based quiz game</strong>.</p><p>The game will:</p><ul><li>Store a bank of multiple-choice questions.</li><li>Present each question to the player one at a time.</li><li>Check whether the player's answer is correct.</li><li>Track a running score.</li><li>Display a final results summary with a personalised message.</li></ul><p>We'll build it step by step, and at the end you'll have a complete, runnable program of about 40–50 lines. Let's get started!</p>"
+    },
+    {
+      "type": "callout",
+      "style": "info",
+      "title": "Project Structure Overview",
+      "content": "We'll build the quiz game in <strong>four steps</strong>:<ol><li><strong>Data</strong> — define an array of question objects.</li><li><strong>Display & Check</strong> — write a function that shows a question and verifies the answer.</li><li><strong>Game Loop</strong> — iterate through every question and keep score.</li><li><strong>Results</strong> — show the player how they did with a personalised message.</li></ol>Each step introduces a small, self-contained piece. By the final step they all snap together into the finished game."
+    },
+    {
+      "type": "text",
+      "title": "Step 1 — Setting Up the Data",
+      "content": "<p>Every quiz needs questions. We'll store ours in an <strong>array of objects</strong>. Each object holds three things:</p><ul><li><code>question</code> — the question text.</li><li><code>options</code> — an array of possible answers (we'll use the index as the answer key).</li><li><code>answer</code> — the <strong>index</strong> (0-based) of the correct option.</li></ul><p>Using an array means we can easily loop through all the questions later, and adding new questions is as simple as pushing another object onto the array.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Quiz Data Structure",
+      "code": "const questions = [\n  {\n    question: \"What keyword declares a variable that cannot be reassigned?\",\n    options: [\"var\", \"let\", \"const\", \"static\"],\n    answer: 2\n  },\n  {\n    question: \"What does typeof null return?\",\n    options: [\"null\", \"undefined\", \"object\", \"boolean\"],\n    answer: 2\n  },\n  {\n    question: \"Which loop is best when you know how many times to iterate?\",\n    options: [\"while\", \"do...while\", \"for\", \"if\"],\n    answer: 2\n  },\n  {\n    question: \"What is 'Hello' + ' ' + 'World'?\",\n    options: [\"HelloWorld\", \"Hello World\", \"Error\", \"undefined\"],\n    answer: 1\n  },\n  {\n    question: \"What does === check?\",\n    options: [\"Value only\", \"Type only\", \"Value and type\", \"Neither\"],\n    answer: 2\n  }\n];\n\nconsole.log(`Quiz loaded: ${questions.length} questions`);\nconsole.log(\"First question:\", questions[0].question);\nconsole.log(\"Options:\", questions[0].options.join(\", \"));",
+      "explanation": "Each question is a plain object with three properties. The <code>answer</code> field stores the <strong>index</strong> of the correct option (0-based), so for the first question <code>answer: 2</code> means <code>\"const\"</code> — the third item in the <code>options</code> array. Storing all questions in an array lets us loop through them easily.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Step 2 — Displaying a Question & Checking the Answer",
+      "content": "<p>Next we need a helper function that takes a single question object, displays it nicely, and checks whether a given answer is correct. Breaking this into its own function keeps the code organised and reusable.</p><p>The function will:</p><ol><li>Print the question text.</li><li>Print each option with a number label (<code>1)</code>, <code>2)</code>, etc.).</li><li>Accept an answer (as a 1-based number, the way a real player would pick).</li><li>Return <code>true</code> if the answer is correct, <code>false</code> otherwise.</li></ol>"
+    },
+    {
+      "type": "code-example",
+      "title": "Check Answer Function",
+      "code": "// Sample question for testing\nconst sampleQuestion = {\n  question: \"What keyword declares a variable that cannot be reassigned?\",\n  options: [\"var\", \"let\", \"const\", \"static\"],\n  answer: 2\n};\n\nfunction displayQuestion(q, questionNumber) {\n  console.log(`\\nQuestion ${questionNumber}: ${q.question}`);\n  for (let i = 0; i < q.options.length; i++) {\n    console.log(`  ${i + 1}) ${q.options[i]}`);\n  }\n}\n\nfunction checkAnswer(q, playerAnswer) {\n  // playerAnswer is 1-based (1, 2, 3, 4), so subtract 1\n  const index = playerAnswer - 1;\n  if (index === q.answer) {\n    console.log(\"✓ Correct!\");\n    return true;\n  } else {\n    console.log(`✗ Wrong! The answer was: ${q.options[q.answer]}`);\n    return false;\n  }\n}\n\n// Test it out\ndisplayQuestion(sampleQuestion, 1);\nconsole.log(\"--- Player picks option 3 (const) ---\");\ncheckAnswer(sampleQuestion, 3);\nconsole.log(\"--- Player picks option 1 (var) ---\");\ncheckAnswer(sampleQuestion, 1);",
+      "explanation": "<code>displayQuestion</code> prints the question and its numbered options. <code>checkAnswer</code> converts the player's 1-based pick to a 0-based index and compares it to <code>q.answer</code>. It returns a boolean so the caller can update the score. We split display and checking into two functions to keep each one focused on a single job.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Step 3 — Game Loop & Score Tracking",
+      "content": "<p>Now we wire everything together with a <strong>game loop</strong>. We'll iterate through every question using a <code>for</code> loop, call our helper functions, and keep a running <code>score</code> counter.</p><p>Since we can't use browser prompts in a pure console environment, we'll <strong>simulate</strong> player answers with an array of pre-chosen picks. In a real game you'd replace this with <code>prompt()</code> or an input library — the logic stays exactly the same.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "The Game Loop",
+      "code": "const questions = [\n  {\n    question: \"What keyword declares a variable that cannot be reassigned?\",\n    options: [\"var\", \"let\", \"const\", \"static\"],\n    answer: 2\n  },\n  {\n    question: \"What does typeof null return?\",\n    options: [\"null\", \"undefined\", \"object\", \"boolean\"],\n    answer: 2\n  },\n  {\n    question: \"Which loop is best when you know how many times to iterate?\",\n    options: [\"while\", \"do...while\", \"for\", \"if\"],\n    answer: 2\n  }\n];\n\n// Simulated player answers (1-based picks)\nconst playerAnswers = [3, 1, 3];\n\nfunction displayQuestion(q, num) {\n  console.log(`\\nQuestion ${num}: ${q.question}`);\n  for (let i = 0; i < q.options.length; i++) {\n    console.log(`  ${i + 1}) ${q.options[i]}`);\n  }\n}\n\nfunction checkAnswer(q, playerAnswer) {\n  const index = playerAnswer - 1;\n  if (index === q.answer) {\n    console.log(\"✓ Correct!\");\n    return true;\n  } else {\n    console.log(`✗ Wrong! The answer was: ${q.options[q.answer]}`);\n    return false;\n  }\n}\n\n// --- Game Loop ---\nlet score = 0;\n\nfor (let i = 0; i < questions.length; i++) {\n  displayQuestion(questions[i], i + 1);\n  const isCorrect = checkAnswer(questions[i], playerAnswers[i]);\n  if (isCorrect) {\n    score++;\n  }\n}\n\nconsole.log(`\\nYou scored ${score} out of ${questions.length}`);",
+      "explanation": "The <code>for</code> loop walks through every question by index. For each one it calls <code>displayQuestion</code>, then <code>checkAnswer</code> with the simulated player pick. If the answer is correct, <code>score</code> is incremented. After the loop, we print the total. Notice how the loop index <code>i</code> ties the question to the matching simulated answer.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Step 4 — Results & Feedback",
+      "content": "<p>A good game gives the player meaningful feedback at the end — not just a number, but an encouraging <strong>message</strong> based on how they did. We'll calculate a percentage and use <code>if / else if / else</code> to choose a message:</p><ul><li><strong>100 %</strong> — Perfect score celebration.</li><li><strong>≥ 60 %</strong> — Positive encouragement.</li><li><strong>Below 60 %</strong> — Friendly nudge to study and try again.</li></ul><p>Below is the <strong>complete, final version</strong> of the quiz game with all four steps combined into one runnable program.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Complete Quiz Game",
+      "code": "// ===== QUIZ GAME =====\n\n// Step 1 — Question data\nconst questions = [\n  {\n    question: \"What keyword declares a variable that cannot be reassigned?\",\n    options: [\"var\", \"let\", \"const\", \"static\"],\n    answer: 2\n  },\n  {\n    question: \"What does typeof null return?\",\n    options: [\"null\", \"undefined\", \"object\", \"boolean\"],\n    answer: 2\n  },\n  {\n    question: \"Which loop is best when you know how many times to iterate?\",\n    options: [\"while\", \"do...while\", \"for\", \"if\"],\n    answer: 2\n  },\n  {\n    question: \"What is 'Hello' + ' ' + 'World'?\",\n    options: [\"HelloWorld\", \"Hello World\", \"Error\", \"undefined\"],\n    answer: 1\n  },\n  {\n    question: \"What does === check?\",\n    options: [\"Value only\", \"Type only\", \"Value and type\", \"Neither\"],\n    answer: 2\n  }\n];\n\n// Simulated player answers (1-based)\nconst playerAnswers = [3, 3, 3, 2, 3];\n\n// Step 2 — Helper functions\nfunction displayQuestion(q, num) {\n  console.log(`\\nQuestion ${num}: ${q.question}`);\n  for (let i = 0; i < q.options.length; i++) {\n    console.log(`  ${i + 1}) ${q.options[i]}`);\n  }\n}\n\nfunction checkAnswer(q, playerAnswer) {\n  const index = playerAnswer - 1;\n  if (index === q.answer) {\n    console.log(\"✓ Correct!\");\n    return true;\n  } else {\n    console.log(`✗ Wrong! The answer was: ${q.options[q.answer]}`);\n    return false;\n  }\n}\n\n// Step 3 — Game loop\nconsole.log(\"===== JAVASCRIPT QUIZ =====\");\nconsole.log(`${questions.length} questions. Let's go!\\n`);\n\nlet score = 0;\n\nfor (let i = 0; i < questions.length; i++) {\n  displayQuestion(questions[i], i + 1);\n  if (checkAnswer(questions[i], playerAnswers[i])) {\n    score++;\n  }\n}\n\n// Step 4 — Results & feedback\nconst percent = Math.round((score / questions.length) * 100);\n\nconsole.log(\"\\n===== RESULTS =====\");\nconsole.log(`Score: ${score} / ${questions.length} (${percent}%)`);\n\nif (percent === 100) {\n  console.log(\"🎉 Perfect score! You really know your JavaScript!\");\n} else if (percent >= 60) {\n  console.log(\"👍 Nice work! Review the ones you missed and try again.\");\n} else {\n  console.log(\"📖 Keep studying — you'll get there! Revisit the earlier lessons and retry.\");\n}",
+      "explanation": "This is the complete quiz game — all four steps in one program. The <code>questions</code> array holds the data, two helper functions handle display and answer-checking, a <code>for</code> loop drives the game, and an <code>if / else if / else</code> chain delivers personalised feedback. The <code>playerAnswers</code> array simulates user input — all five answers here are correct, so you should see a perfect score. Try changing them to see different results!",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Ideas for Extending the Project",
+      "content": "Once your basic quiz works, try adding these enhancements:<ul><li><strong>Shuffle the questions</strong> — randomise the order each time the game runs.</li><li><strong>Timer</strong> — record how long the player takes using <code>Date.now()</code>.</li><li><strong>Categories</strong> — add a <code>category</code> property to each question and show per-category scores.</li><li><strong>Difficulty levels</strong> — tag questions as easy, medium, or hard and let the player choose.</li><li><strong>High-score tracking</strong> — store the best score in a variable and compare across runs.</li><li><strong>More question types</strong> — add true/false questions or open-ended (string-match) questions.</li></ul>Each of these only requires concepts you already know — loops, conditionals, strings, and objects. Challenge yourself!"
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build Your Own Quiz",
+      "prompt": "Create your own console quiz game from scratch! Your quiz must:<ul><li>Have <strong>at least 3</strong> multiple-choice questions stored in an array of objects.</li><li>Loop through every question, display it with numbered options, and check the answer.</li><li>Track a <strong>score</strong> and print the final result.</li><li>Show a different <strong>feedback message</strong> depending on the score (e.g., perfect vs. good vs. needs practice).</li></ul><p>Fill in the TODO sections in the starter code below. Pick any topic you like for your questions — JavaScript, general knowledge, sports, movies — make it your own!</p>",
+      "starterCode": "// ===== MY QUIZ GAME =====\n\n// TODO 1: Create an array called 'questions' with at least 3 objects.\n// Each object needs: question (string), options (array of strings), answer (index of correct option).\nconst questions = [\n  // { question: \"...\", options: [\"...\", \"...\", \"...\", \"...\"], answer: 0 },\n];\n\n// TODO 2: Simulated player answers (one per question, 1-based).\nconst playerAnswers = [];\n\n// TODO 3: Write a function displayQuestion(q, num) that logs the question\n// and its numbered options.\nfunction displayQuestion(q, num) {\n  // Your code here\n}\n\n// TODO 4: Write a function checkAnswer(q, playerAnswer) that returns true\n// if correct, false otherwise. Log whether it was right or wrong.\nfunction checkAnswer(q, playerAnswer) {\n  // Your code here\n}\n\n// TODO 5: Game loop — iterate through all questions, display each one,\n// check the answer, and update the score.\nlet score = 0;\n\n// Your loop here\n\n// TODO 6: Print the final score and a feedback message.\n// Use if/else to show different messages based on performance.\nconsole.log(`Score: ${score} / ${questions.length}`);\n",
+      "validation": "output.includes('Score:') && output.includes('/') && (output.includes('Correct') || output.includes('correct') || output.includes('✓') || output.includes('Wrong') || output.includes('wrong') || output.includes('✗'))",
+      "hints": [
+        "For TODO 1, each object looks like: <code>{ question: \"What color is the sky?\", options: [\"Red\", \"Blue\", \"Green\", \"Yellow\"], answer: 1 }</code>. Remember <code>answer</code> is 0-based.",
+        "For TODO 2, fill <code>playerAnswers</code> with one number per question (1-based). For example, if you have 3 questions: <code>[2, 1, 3]</code>.",
+        "For TODO 3, use <code>console.log</code> and a <code>for</code> loop to print each option: <code>console.log(`  ${i + 1}) ${q.options[i]}`);</code>.",
+        "For TODO 4, convert the 1-based pick to 0-based with <code>playerAnswer - 1</code>, compare to <code>q.answer</code>, and return <code>true</code> or <code>false</code>.",
+        "For TODO 5, use <code>for (let i = 0; i < questions.length; i++)</code> and call both functions inside the loop. Increment <code>score</code> when <code>checkAnswer</code> returns <code>true</code>.",
+        "For TODO 6, calculate <code>Math.round((score / questions.length) * 100)</code> and use <code>if / else if / else</code> for three different messages."
+      ]
+    }
+  ],
+  "summary": "You just built a complete program from the ground up! Your quiz game used arrays of objects for data, functions for organisation, a for loop for the game engine, and conditionals for feedback — every major concept from Phase 1 working together. This is what real programming looks like: small, well-understood pieces combined into something bigger. Next up, we move into Phase 2 and start exploring functions in depth.",
+  "nextLesson": 11
+}

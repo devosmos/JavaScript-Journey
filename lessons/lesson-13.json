@@ -1,0 +1,166 @@
+{
+  "id": 13,
+  "slug": "arrays",
+  "title": "Arrays",
+  "phase": 2,
+  "group": "Functions & Data Structures",
+  "bloomLevel": "Apply",
+  "prerequisites": [8, 11],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Create arrays using literal syntax, Array.of, and Array.from",
+    "Access and modify elements with bracket notation, at(), and the length property",
+    "Add and remove elements using push, pop, unshift, shift, and splice",
+    "Search arrays with indexOf, includes, find, and findIndex",
+    "Sort and reverse arrays and understand the difference between mutating and immutable versions (toSorted, toReversed)",
+    "Combine, flatten, and convert arrays using concat, flat, join, Array.isArray, and the spread operator"
+  ],
+  "review": ["variables", "loops", "functions"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Is an Array?",
+      "content": "<p>An <strong>array</strong> is an ordered collection of values stored in a single variable. Each value is called an <strong>element</strong>, and every element has a numeric <strong>index</strong> starting at <code>0</code>.</p><p>Arrays are one of the most important data structures in JavaScript. You'll use them constantly to store lists of items — user names, scores, DOM elements, API responses, and much more.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Creating Arrays",
+      "code": "// 1. Array literal (most common)\nconst fruits = [\"apple\", \"banana\", \"cherry\"];\nconsole.log(fruits); // [\"apple\", \"banana\", \"cherry\"]\n\n// 2. Array.of — creates an array from its arguments\nconst nums = Array.of(10, 20, 30);\nconsole.log(nums); // [10, 20, 30]\n\n// 3. Array.from — creates an array from an iterable or array-like object\nconst letters = Array.from(\"ABC\");\nconsole.log(letters); // [\"A\", \"B\", \"C\"]\n\n// Array.from with a mapping function\nconst squares = Array.from({ length: 5 }, (_, i) => (i + 1) ** 2);\nconsole.log(squares); // [1, 4, 9, 16, 25]",
+      "explanation": "The <strong>array literal</strong> <code>[]</code> is by far the most common way to create arrays. <code>Array.of()</code> is useful when you want to pass individual values (it avoids a quirk of the <code>Array()</code> constructor where a single number creates empty slots). <code>Array.from()</code> shines when converting strings, Sets, Maps, or other iterables into real arrays, and its optional mapping callback lets you transform values on the fly.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Accessing & Modifying Elements",
+      "code": "const colors = [\"red\", \"green\", \"blue\", \"yellow\"];\n\n// Bracket notation (0-based index)\nconsole.log(colors[0]);  // \"red\"\nconsole.log(colors[2]);  // \"blue\"\n\n// at() — supports negative indices!\nconsole.log(colors.at(-1));  // \"yellow\" (last element)\nconsole.log(colors.at(-2));  // \"blue\"   (second to last)\n\n// Modify an element\ncolors[1] = \"lime\";\nconsole.log(colors); // [\"red\", \"lime\", \"blue\", \"yellow\"]\n\n// length property\nconsole.log(colors.length); // 4",
+      "explanation": "Use <strong>bracket notation</strong> <code>arr[index]</code> to read or write any element. The <code>at()</code> method works the same way but also accepts <strong>negative indices</strong>, making it easy to grab elements from the end without calculating <code>length - 1</code>. The <code>length</code> property tells you how many elements the array contains.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Adding & Removing Elements",
+      "content": "<p>JavaScript arrays are <strong>dynamic</strong> — they can grow and shrink at any time. The four core methods for adding/removing elements work at either end of the array:</p><table><tr><th></th><th>Add</th><th>Remove</th></tr><tr><td><strong>End</strong></td><td><code>push()</code></td><td><code>pop()</code></td></tr><tr><td><strong>Start</strong></td><td><code>unshift()</code></td><td><code>shift()</code></td></tr></table><p>For inserting or removing at any arbitrary position, use <code>splice()</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "push, pop, unshift, shift & splice",
+      "code": "const tasks = [\"eat\", \"code\", \"sleep\"];\n\n// push — add to end\ntasks.push(\"repeat\");\nconsole.log(tasks); // [\"eat\", \"code\", \"sleep\", \"repeat\"]\n\n// pop — remove from end\nconst last = tasks.pop();\nconsole.log(last);  // \"repeat\"\nconsole.log(tasks); // [\"eat\", \"code\", \"sleep\"]\n\n// unshift — add to start\ntasks.unshift(\"wake up\");\nconsole.log(tasks); // [\"wake up\", \"eat\", \"code\", \"sleep\"]\n\n// shift — remove from start\nconst first = tasks.shift();\nconsole.log(first); // \"wake up\"\nconsole.log(tasks); // [\"eat\", \"code\", \"sleep\"]\n\n// splice — insert/remove at any position\n// splice(startIndex, deleteCount, ...itemsToInsert)\ntasks.splice(1, 1, \"debug\", \"test\");\nconsole.log(tasks); // [\"eat\", \"debug\", \"test\", \"sleep\"]",
+      "explanation": "<code>push()</code> and <code>pop()</code> work at the <strong>end</strong>; <code>unshift()</code> and <code>shift()</code> work at the <strong>start</strong>. All four mutate the original array. <code>splice()</code> is the Swiss-army knife — its first argument is the starting index, the second is how many elements to remove, and any remaining arguments are inserted at that position.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Searching in Arrays",
+      "content": "<p>Need to check whether an array contains a value, or find an element that matches a condition? JavaScript offers several search methods:</p><ul><li><code>includes(value)</code> — returns <code>true</code> or <code>false</code>.</li><li><code>indexOf(value)</code> — returns the first index where the value is found, or <code>-1</code>.</li><li><code>find(callback)</code> — returns the <strong>first element</strong> that satisfies the callback, or <code>undefined</code>.</li><li><code>findIndex(callback)</code> — returns the <strong>index</strong> of the first match, or <code>-1</code>.</li></ul><p><code>includes</code> and <code>indexOf</code> use strict equality (<code>===</code>). <code>find</code> and <code>findIndex</code> let you supply custom logic via a callback function.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Searching: indexOf, includes, find, findIndex",
+      "code": "const scores = [80, 92, 65, 97, 74, 88];\n\n// includes — does the value exist?\nconsole.log(scores.includes(97));  // true\nconsole.log(scores.includes(100)); // false\n\n// indexOf — where is the value?\nconsole.log(scores.indexOf(65));   // 2\nconsole.log(scores.indexOf(50));   // -1 (not found)\n\n// find — first element matching a condition\nconst firstA = scores.find(s => s >= 90);\nconsole.log(firstA); // 92\n\n// findIndex — index of the first match\nconst idx = scores.findIndex(s => s < 70);\nconsole.log(idx);    // 2 (the element 65)",
+      "explanation": "Use <code>includes()</code> for a simple yes/no check. Use <code>indexOf()</code> when you need the position. For complex conditions, use <code>find()</code> to get the element itself or <code>findIndex()</code> to get its index. All four methods stop at the <strong>first</strong> match.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Sorting & Reversing",
+      "content": "<p>The <code>sort()</code> and <code>reverse()</code> methods rearrange array elements <strong>in place</strong> (they mutate the original array). ES2023 introduced immutable alternatives — <code>toSorted()</code> and <code>toReversed()</code> — that return a <strong>new</strong> array and leave the original unchanged.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Warning — sort() Uses String Comparison by Default",
+      "content": "Calling <code>sort()</code> without a compare function converts elements to <strong>strings</strong> and sorts them by Unicode code points. This means numbers sort lexicographically: <code>[10, 9, 80].sort()</code> gives <code>[10, 80, 9]</code> — not <code>[9, 10, 80]</code>!<br><br><strong>Always pass a compare function for numbers:</strong><br><code>arr.sort((a, b) => a - b)</code> for ascending order.<br><code>arr.sort((a, b) => b - a)</code> for descending order."
+    },
+    {
+      "type": "code-example",
+      "title": "Sorting & Reversing (Mutating vs Immutable)",
+      "code": "// Mutating sort & reverse\nconst nums = [40, 1, 100, 5, 25];\nnums.sort((a, b) => a - b);\nconsole.log(nums); // [1, 5, 25, 40, 100]\n\nnums.reverse();\nconsole.log(nums); // [100, 40, 25, 5, 1]\n\n// Immutable versions (ES2023) — original stays unchanged\nconst data = [3, 1, 4, 1, 5];\nconst sorted = data.toSorted((a, b) => a - b);\nconst reversed = data.toReversed();\n\nconsole.log(sorted);   // [1, 1, 3, 4, 5]\nconsole.log(reversed); // [5, 1, 4, 1, 3]\nconsole.log(data);     // [3, 1, 4, 1, 5] — untouched!",
+      "explanation": "<code>sort()</code> and <code>reverse()</code> <strong>mutate</strong> the array they're called on. The newer <code>toSorted()</code> and <code>toReversed()</code> return a fresh array, which is safer when you need to preserve the original data. Both <code>sort</code> and <code>toSorted</code> accept the same optional compare function.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key Concept — Arrays Are References, Not Values",
+      "content": "When you assign an array to a new variable, you copy the <strong>reference</strong>, not the data. Both variables point to the <strong>same</strong> array in memory, so changes through one variable are visible through the other.<br><br><code>const a = [1, 2, 3];</code><br><code>const b = a;      // b points to the SAME array</code><br><code>b.push(4);</code><br><code>console.log(a);   // [1, 2, 3, 4] — a is also affected!</code><br><br>To create an independent copy, use the <strong>spread operator</strong>: <code>const b = [...a];</code> or <code>Array.from(a)</code>."
+    },
+    {
+      "type": "text",
+      "title": "Other Useful Array Tools",
+      "content": "<p>A few more methods and techniques you'll reach for often:</p><ul><li><code>concat()</code> — merges two or more arrays into a <strong>new</strong> array.</li><li><code>flat(depth)</code> — flattens nested arrays up to the specified depth (default 1).</li><li><code>join(separator)</code> — combines all elements into a single <strong>string</strong>.</li><li><code>Array.isArray(value)</code> — returns <code>true</code> if the value is an array (more reliable than <code>typeof</code>, which returns <code>\"object\"</code> for arrays).</li><li><strong>Spread syntax</strong> <code>[...arr]</code> — expands an array into individual elements. Great for cloning arrays and merging them.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "concat, flat, join, Array.isArray & Spread",
+      "code": "const front = [1, 2];\nconst back = [3, 4];\n\n// concat\nconst merged = front.concat(back);\nconsole.log(merged); // [1, 2, 3, 4]\n\n// spread — another way to merge (and clone)\nconst clone = [...front];\nconst mergedSpread = [...front, ...back, 5];\nconsole.log(mergedSpread); // [1, 2, 3, 4, 5]\n\n// flat\nconst nested = [1, [2, 3], [4, [5, 6]]];\nconsole.log(nested.flat());  // [1, 2, 3, 4, [5, 6]]\nconsole.log(nested.flat(2)); // [1, 2, 3, 4, 5, 6]\n\n// join\nconst words = [\"Hello\", \"World\"];\nconsole.log(words.join(\" \")); // \"Hello World\"\nconsole.log(words.join(\"-\")); // \"Hello-World\"\n\n// Array.isArray\nconsole.log(Array.isArray([1, 2]));   // true\nconsole.log(Array.isArray(\"hello\"));  // false\nconsole.log(typeof [1, 2]);           // \"object\" — not helpful!",
+      "explanation": "<code>concat()</code> and spread <code>[...]</code> both produce <strong>new</strong> arrays — they don't mutate the originals. <code>flat()</code> is handy when dealing with nested data. <code>join()</code> is the opposite of <code>String.split()</code> — it turns an array into a string. Always use <code>Array.isArray()</code> to check if something is an array, since <code>typeof</code> unhelpfully returns <code>\"object\"</code>.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Reference Trap",
+      "code": "const x = [1, 2, 3];\nconst y = x;\ny.push(4);\nconsole.log(x.length);\nconsole.log(x[3]);",
+      "answer": "4\n4",
+      "explanation": "Because arrays are <strong>reference types</strong>, <code>y = x</code> does not create a copy — both <code>x</code> and <code>y</code> point to the same array in memory. When we <code>push(4)</code> through <code>y</code>, the change is visible through <code>x</code> as well. The array now has 4 elements, and <code>x[3]</code> is <code>4</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Remove Duplicates from an Array",
+      "prompt": "Write a function called <code>removeDuplicates</code> that takes an array of values and returns a <strong>new</strong> array with all duplicate values removed, keeping only the first occurrence of each value. Do <strong>not</strong> use <code>Set</code> — use a loop and array methods you learned in this lesson.<br><br>Example: <code>removeDuplicates([1, 2, 3, 2, 1, 4])</code> should return <code>[1, 2, 3, 4]</code>.",
+      "starterCode": "function removeDuplicates(arr) {\n  // Your code here\n}\n\n// Test your solution:\nconsole.log(removeDuplicates([1, 2, 3, 2, 1, 4]));       // [1, 2, 3, 4]\nconsole.log(removeDuplicates([\"a\", \"b\", \"a\", \"c\", \"b\"])); // [\"a\", \"b\", \"c\"]\nconsole.log(removeDuplicates([7, 7, 7]));                  // [7]",
+      "validation": {
+        "tests": [
+          "typeof removeDuplicates === 'function'",
+          "Array.isArray(removeDuplicates([1]))",
+          "JSON.stringify(removeDuplicates([1, 2, 3, 2, 1, 4])) === '[1,2,3,4]'",
+          "JSON.stringify(removeDuplicates(['a', 'b', 'a', 'c', 'b'])) === '[\"a\",\"b\",\"c\"]'",
+          "JSON.stringify(removeDuplicates([7, 7, 7])) === '[7]'",
+          "JSON.stringify(removeDuplicates([])) === '[]'"
+        ]
+      },
+      "hints": [
+        "Create an empty result array. Loop through the input array and only <code>push</code> an element if the result doesn't already <code>includes()</code> it.",
+        "You can use <code>for...of</code> to iterate through the input array.",
+        "Check <code>!result.includes(item)</code> before pushing."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does <code>[10, 9, 80].sort()</code> return?",
+          "options": [
+            "[9, 10, 80]",
+            "[80, 10, 9]",
+            "[10, 80, 9]",
+            "[9, 80, 10]"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which method would you use to check if an array contains a specific value and get a simple true/false answer?",
+          "options": [
+            "indexOf()",
+            "find()",
+            "includes()",
+            "findIndex()"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What is the result of the following code?\n<code>const a = [1, 2]; const b = [...a]; b.push(3); console.log(a.length);</code>",
+          "options": [
+            "3 — because b is the same array as a",
+            "2 — because spread creates an independent copy",
+            "undefined — because a was destroyed",
+            "Error — you cannot spread an array"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You now know how to create arrays with literal syntax, <code>Array.of</code>, and <code>Array.from</code>; access elements with bracket notation and <code>at()</code>; add and remove elements with <code>push</code>, <code>pop</code>, <code>unshift</code>, <code>shift</code>, and <code>splice</code>; search with <code>includes</code>, <code>indexOf</code>, <code>find</code>, and <code>findIndex</code>; sort and reverse with both mutating and immutable methods; and combine arrays using <code>concat</code>, <code>flat</code>, <code>join</code>, and the spread operator. Remember that arrays are reference types — assign with spread <code>[...arr]</code> when you need a true copy. In the next lesson we'll explore powerful array iteration methods like <code>map</code>, <code>filter</code>, and <code>reduce</code>.",
+  "nextLesson": 14
+}

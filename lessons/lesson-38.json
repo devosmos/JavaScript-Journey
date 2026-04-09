@@ -1,0 +1,159 @@
+{
+  "id": 38,
+  "slug": "fetch-and-http",
+  "title": "Fetch & HTTP",
+  "phase": 4,
+  "group": "Async & OOP",
+  "bloomLevel": "Apply",
+  "prerequisites": [36],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Describe the HTTP request/response cycle and identify common methods (GET, POST, PUT, DELETE) and status codes",
+    "Use the Fetch API to make GET requests and explain that fetch() returns a Promise that resolves to a Response object",
+    "Extract data from a Response using .json(), .text(), and .blob(), and check response.ok and response.status",
+    "Send POST requests with fetch by setting method, headers, and a JSON.stringify'd body",
+    "Distinguish between network errors (which reject the Promise) and HTTP errors (which do not) and handle both correctly",
+    "Apply practical patterns including loading states, AbortController for cancellation, and retry logic"
+  ],
+  "review": ["async/await", "Promises", "JSON", "error handling"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "HTTP Basics",
+      "content": "<p>Every time your browser loads a page, submits a form, or fetches data from an API, it uses <strong>HTTP</strong> (HyperText Transfer Protocol). HTTP is a <strong>request/response</strong> protocol: the client sends a <em>request</em> to a server, and the server sends back a <em>response</em>.</p><p>A request has several parts:</p><ul><li><strong>Method</strong> — what action to perform. The most common methods are:<ul><li><code>GET</code> — retrieve data (e.g., load a user profile)</li><li><code>POST</code> — create new data (e.g., submit a form)</li><li><code>PUT</code> — replace existing data entirely</li><li><code>DELETE</code> — remove data</li></ul></li><li><strong>URL</strong> — the address of the resource (e.g., <code>https://api.example.com/users/42</code>)</li><li><strong>Headers</strong> — metadata such as <code>Content-Type</code>, <code>Authorization</code>, and <code>Accept</code></li><li><strong>Body</strong> — data sent with the request (used with POST, PUT; not with GET or DELETE)</li></ul><p>A response also has parts:</p><ul><li><strong>Status code</strong> — a number indicating the result: <code>200</code> (OK), <code>201</code> (Created), <code>400</code> (Bad Request), <code>404</code> (Not Found), <code>500</code> (Internal Server Error)</li><li><strong>Headers</strong> — metadata about the response (content type, caching, etc.)</li><li><strong>Body</strong> — the actual data (HTML, JSON, an image, etc.)</li></ul>"
+    },
+    {
+      "type": "text",
+      "title": "The Fetch API",
+      "content": "<p>The <strong>Fetch API</strong> is the modern way to make HTTP requests in JavaScript. It replaces the older <code>XMLHttpRequest</code>. The core function is <code>fetch(url, options)</code>, which returns a <strong>Promise</strong> that resolves to a <code>Response</code> object.</p><p>A minimal GET request looks like this:</p><pre><code>const response = await fetch(\"https://api.example.com/users\");\nconst data = await response.json();</code></pre><p>The <code>fetch()</code> call returns a Promise. That Promise resolves as soon as the server sends back <strong>headers</strong> — you haven't read the body yet. Reading the body (with <code>.json()</code>, <code>.text()</code>, etc.) is a <em>second</em> asynchronous step, which is why it also returns a Promise.</p><p><strong>Note:</strong> In this lesson, <code>fetch()</code> won't work in the sandbox because there's no network access. Code examples use a simulated <code>mockFetch</code> function that mimics the same pattern, so you can run them and see how the flow works.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Simulated GET Request with fetch Pattern",
+      "code": "// Simulating fetch — returns a mock Response object\nfunction mockFetch(url) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      console.log(\"GET \" + url);\n      resolve({\n        ok: true,\n        status: 200,\n        json: function () {\n          return Promise.resolve([\n            { id: 1, name: \"Alice\" },\n            { id: 2, name: \"Bob\" }\n          ]);\n        }\n      });\n    }, 600);\n  });\n}\n\nasync function getUsers() {\n  console.log(\"Fetching users...\");\n  const response = await mockFetch(\"/api/users\");\n  console.log(\"Status:\", response.status);\n  console.log(\"OK:\", response.ok);\n\n  const users = await response.json();\n  console.log(\"Users:\", users);\n}\n\ngetUsers();",
+      "explanation": "This simulates the two-step fetch pattern: <code>await fetch(url)</code> gives you a Response object with metadata (<code>status</code>, <code>ok</code>), then <code>await response.json()</code> parses the body. In real code you'd write <code>fetch(\"/api/users\")</code> instead of <code>mockFetch</code>, but the flow is identical. Notice how <code>.json()</code> itself returns a Promise — you need to <code>await</code> it too.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Reading Responses",
+      "content": "<p>The <code>Response</code> object provides several methods to read the body, each returning a Promise:</p><ul><li><code>response.json()</code> — parses the body as JSON and returns a JavaScript object/array</li><li><code>response.text()</code> — returns the body as a plain string</li><li><code>response.blob()</code> — returns the body as a binary Blob (for images, files, etc.)</li></ul><p>You can only read the body <strong>once</strong> — calling <code>.json()</code> after <code>.text()</code> on the same Response will throw an error because the body stream has already been consumed.</p><p>The Response also has useful properties you can check <em>before</em> reading the body:</p><ul><li><code>response.ok</code> — <code>true</code> if the status code is 200–299, <code>false</code> otherwise</li><li><code>response.status</code> — the numeric status code (200, 404, 500, etc.)</li><li><code>response.statusText</code> — a short description like <code>\"OK\"</code> or <code>\"Not Found\"</code></li><li><code>response.headers</code> — a Headers object for reading response headers</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Response Methods — json(), text(), and Checking Status",
+      "code": "// Mock that returns either JSON or plain text based on the URL\nfunction mockFetch(url) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      if (url.includes(\"/json\")) {\n        resolve({\n          ok: true,\n          status: 200,\n          statusText: \"OK\",\n          json: function () {\n            return Promise.resolve({ message: \"Hello, JSON!\" });\n          },\n          text: function () {\n            return Promise.resolve('{\"message\":\"Hello, JSON!\"}');\n          }\n        });\n      } else {\n        resolve({\n          ok: true,\n          status: 200,\n          statusText: \"OK\",\n          text: function () {\n            return Promise.resolve(\"Hello, plain text!\");\n          }\n        });\n      }\n    }, 400);\n  });\n}\n\nasync function demo() {\n  // JSON response\n  const r1 = await mockFetch(\"/api/json\");\n  console.log(\"Status:\", r1.status, r1.statusText);\n  const data = await r1.json();\n  console.log(\"JSON data:\", data);\n\n  // Plain text response\n  const r2 = await mockFetch(\"/api/text\");\n  const text = await r2.text();\n  console.log(\"Text data:\", text);\n}\n\ndemo();",
+      "explanation": "Different APIs return different content types. Use <code>.json()</code> when you expect JSON (the most common case for APIs), and <code>.text()</code> for plain text or HTML. Always check which method matches the data you expect. In real code you might inspect the <code>Content-Type</code> header to decide.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Sending Data with POST Requests",
+      "content": "<p>To send data to a server, you pass an <strong>options object</strong> as the second argument to <code>fetch()</code>. For a POST request sending JSON, you need three things:</p><ol><li><code>method: \"POST\"</code> — tells the server you're creating data</li><li><code>headers: { \"Content-Type\": \"application/json\" }</code> — tells the server the body is JSON</li><li><code>body: JSON.stringify(data)</code> — converts your JavaScript object to a JSON string for transmission</li></ol><p>The same pattern applies to <code>PUT</code> and <code>PATCH</code> requests — just change the method.</p><pre><code>const response = await fetch(\"https://api.example.com/users\", {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ name: \"Alice\", email: \"alice@example.com\" })\n});\nconst created = await response.json();</code></pre>"
+    },
+    {
+      "type": "code-example",
+      "title": "Simulated POST Request",
+      "code": "// Simulating a POST endpoint that echoes back the created resource\nfunction mockFetch(url, options) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      var method = (options && options.method) || \"GET\";\n      console.log(method + \" \" + url);\n\n      if (method === \"POST\" && options.body) {\n        var sent = JSON.parse(options.body);\n        console.log(\"Server received:\", sent);\n\n        resolve({\n          ok: true,\n          status: 201,\n          json: function () {\n            // Server typically returns the created object with an ID\n            return Promise.resolve({\n              id: 99,\n              name: sent.name,\n              email: sent.email\n            });\n          }\n        });\n      }\n    }, 500);\n  });\n}\n\nasync function createUser() {\n  var newUser = { name: \"Alice\", email: \"alice@example.com\" };\n\n  var response = await mockFetch(\"/api/users\", {\n    method: \"POST\",\n    headers: { \"Content-Type\": \"application/json\" },\n    body: JSON.stringify(newUser)\n  });\n\n  console.log(\"Status:\", response.status); // 201 Created\n  var created = await response.json();\n  console.log(\"Created user:\", created);\n}\n\ncreateUser();",
+      "explanation": "The POST request sends a JSON body to the server. We use <code>JSON.stringify()</code> to convert our JavaScript object to a JSON string, and set the <code>Content-Type</code> header so the server knows how to parse it. The server responds with a <code>201</code> status (Created) and returns the new resource — typically with a server-assigned <code>id</code>. The same pattern applies for PUT and DELETE requests; just change the <code>method</code>.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "fetch() Does NOT Reject on HTTP Errors",
+      "content": "This is the most common <code>fetch()</code> gotcha: the Promise returned by <code>fetch()</code> only rejects on <strong>network failures</strong> (DNS errors, no internet, CORS blocked). If the server responds with <code>404 Not Found</code> or <code>500 Internal Server Error</code>, the Promise <strong>still resolves</strong> — you get a Response object with <code>response.ok === false</code>. You must check <code>response.ok</code> (or <code>response.status</code>) yourself and throw an error manually if the status code indicates failure. Without this check, your code will silently treat error responses as successes."
+    },
+    {
+      "type": "code-example",
+      "title": "Handling HTTP Errors Properly",
+      "code": "// Mock that returns 404 for unknown users\nfunction mockFetch(url) {\n  return new Promise(function (resolve, reject) {\n    setTimeout(function () {\n      if (url.includes(\"/users/999\")) {\n        // HTTP 404 — fetch resolves, NOT rejects!\n        resolve({\n          ok: false,\n          status: 404,\n          statusText: \"Not Found\",\n          json: function () {\n            return Promise.resolve({ error: \"User not found\" });\n          }\n        });\n      } else if (url.includes(\"/network-fail\")) {\n        // True network error — fetch rejects\n        reject(new TypeError(\"Failed to fetch\"));\n      } else {\n        resolve({\n          ok: true,\n          status: 200,\n          json: function () {\n            return Promise.resolve({ id: 1, name: \"Alice\" });\n          }\n        });\n      }\n    }, 400);\n  });\n}\n\nasync function fetchUser(url) {\n  try {\n    var response = await mockFetch(url);\n\n    // You MUST check this — fetch won't throw on 404/500!\n    if (!response.ok) {\n      throw new Error(\"HTTP \" + response.status + \": \" + response.statusText);\n    }\n\n    var user = await response.json();\n    console.log(\"User:\", user);\n  } catch (err) {\n    console.log(\"Error:\", err.message);\n  }\n}\n\nfetchUser(\"/api/users/1\");       // Success\nfetchUser(\"/api/users/999\");     // HTTP 404\nfetchUser(\"/api/network-fail\");  // Network error",
+      "explanation": "This demonstrates both error types. The <code>/users/999</code> request gets a 404 response — <code>fetch</code> resolves successfully (no rejection!), so we check <code>response.ok</code> and throw manually. The <code>/network-fail</code> request simulates a true network failure, which causes <code>fetch</code> to reject — caught by the same <code>catch</code> block. Always check <code>response.ok</code> before reading the body.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — fetch Error Handling Flow",
+      "code": "function mockFetch(url) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      resolve({\n        ok: false,\n        status: 403,\n        statusText: \"Forbidden\",\n        json: function () {\n          return Promise.resolve({ error: \"Access denied\" });\n        }\n      });\n    }, 300);\n  });\n}\n\nasync function loadData() {\n  console.log(\"Start\");\n  try {\n    var response = await mockFetch(\"/api/secret\");\n    console.log(\"Got response\");\n\n    if (!response.ok) {\n      throw new Error(\"HTTP \" + response.status);\n    }\n\n    var data = await response.json();\n    console.log(\"Data:\", data);\n  } catch (err) {\n    console.log(\"Caught:\", err.message);\n  } finally {\n    console.log(\"Done\");\n  }\n}\n\nloadData();",
+      "answer": "Start\nGot response\nCaught: HTTP 403\nDone",
+      "explanation": "The mock returns a response with <code>ok: false</code> and status <code>403</code>. Because <code>fetch</code> resolves (not rejects) on HTTP errors, the <code>await</code> succeeds and we log <code>\"Got response\"</code>. Then the <code>if (!response.ok)</code> check catches the problem and throws. Execution jumps to the <code>catch</code> block, logging <code>\"Caught: HTTP 403\"</code>. The line <code>var data = await response.json()</code> is <strong>never reached</strong>. Finally, the <code>finally</code> block runs unconditionally, logging <code>\"Done\"</code>."
+    },
+    {
+      "type": "text",
+      "title": "Practical Patterns",
+      "content": "<p>Real applications need more than just basic fetch calls. Here are three important patterns:</p><ul><li><strong>Loading states</strong> — track whether a request is in progress so you can show a spinner or disable buttons. Set a flag before the request and clear it in <code>finally</code>.</li><li><strong>AbortController</strong> — lets you <em>cancel</em> an in-flight request. Useful for search-as-you-type (cancel the previous request when the user types another letter) or when a component unmounts.</li><li><strong>Retry logic</strong> — automatically retry failed requests a few times before giving up, with optional delays between attempts.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Loading State and AbortController Pattern",
+      "code": "// Simulated fetch that supports abort via an AbortController-like pattern\nfunction mockFetch(url, options) {\n  return new Promise(function (resolve, reject) {\n    var timer = setTimeout(function () {\n      console.log(\"Response from \" + url);\n      resolve({\n        ok: true,\n        status: 200,\n        json: function () {\n          return Promise.resolve({ results: [\"item1\", \"item2\"] });\n        }\n      });\n    }, 800);\n\n    // Simulate abort support\n    if (options && options.signal) {\n      options.signal.onAbort = function () {\n        clearTimeout(timer);\n        reject(new Error(\"Aborted\"));\n      };\n    }\n  });\n}\n\n// Simple AbortController simulation\nfunction createAbortController() {\n  var signal = { aborted: false, onAbort: null };\n  return {\n    signal: signal,\n    abort: function () {\n      signal.aborted = true;\n      if (signal.onAbort) signal.onAbort();\n    }\n  };\n}\n\nasync function search(query) {\n  var isLoading = true;\n  console.log(\"Loading:\", isLoading);\n\n  var controller = createAbortController();\n\n  // Cancel after 400ms to simulate user typing a new query\n  setTimeout(function () {\n    console.log(\"User typed again — aborting previous request\");\n    controller.abort();\n  }, 400);\n\n  try {\n    var response = await mockFetch(\"/api/search?q=\" + query, {\n      signal: controller.signal\n    });\n    var data = await response.json();\n    console.log(\"Results:\", data.results);\n  } catch (err) {\n    console.log(\"Request cancelled:\", err.message);\n  } finally {\n    isLoading = false;\n    console.log(\"Loading:\", isLoading);\n  }\n}\n\nsearch(\"java\");",
+      "explanation": "This demonstrates two patterns. First, <strong>loading state</strong>: we set <code>isLoading = true</code> before the request and set it to <code>false</code> in <code>finally</code>, ensuring cleanup whether the request succeeds, fails, or is aborted. Second, <strong>AbortController</strong>: in real code you'd use <code>new AbortController()</code> and pass <code>controller.signal</code> to <code>fetch()</code>. Calling <code>controller.abort()</code> cancels the request and causes the <code>await</code> to throw an <code>AbortError</code>. This prevents wasted work and stale responses.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "AbortController for Cancellation",
+      "content": "In real code, create a controller with <code>const controller = new AbortController()</code> and pass <code>{ signal: controller.signal }</code> as the second argument to <code>fetch()</code>. Call <code>controller.abort()</code> to cancel. The <code>fetch()</code> Promise rejects with an <code>AbortError</code>. Common uses: cancel a search request when the user types a new query, cancel requests when navigating away from a page, or enforce a custom timeout. You can reuse one signal for multiple fetch calls to cancel them all at once."
+    },
+    {
+      "type": "text",
+      "title": "Real fetch() Syntax Reference",
+      "content": "<p>Although we can't run real <code>fetch()</code> in this sandbox, here's a summary of the actual syntax you'll use in projects:</p><pre><code>// GET request\nconst response = await fetch(\"https://api.example.com/users\");\nconst users = await response.json();\n\n// POST request with JSON body\nconst response = await fetch(\"https://api.example.com/users\", {\n  method: \"POST\",\n  headers: { \"Content-Type\": \"application/json\" },\n  body: JSON.stringify({ name: \"Alice\" })\n});\n\n// With AbortController\nconst controller = new AbortController();\nsetTimeout(() => controller.abort(), 5000); // 5s timeout\nconst response = await fetch(url, { signal: controller.signal });\n\n// Full error handling\ntry {\n  const response = await fetch(url);\n  if (!response.ok) throw new Error(`HTTP ${response.status}`);\n  const data = await response.json();\n} catch (err) {\n  if (err.name === \"AbortError\") {\n    console.log(\"Request was cancelled\");\n  } else {\n    console.log(\"Request failed:\", err.message);\n  }\n}</code></pre><p>This is the exact code you'd write in a real application — the only difference from our examples is using <code>fetch()</code> instead of <code>mockFetch()</code>.</p>"
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Mock API Client",
+      "prompt": "Create a class <code>ApiClient</code> that wraps the provided <code>mockFetch</code> function. It should have:<br><br><ol><li>A constructor that takes a <code>baseUrl</code> string and stores it.</li><li>A <code>get(path)</code> async method — calls <code>mockFetch(baseUrl + path)</code>, checks <code>response.ok</code>, throws on errors, and returns the parsed JSON.</li><li>A <code>post(path, data)</code> async method — calls <code>mockFetch</code> with <code>method: \"POST\"</code>, <code>Content-Type</code> header, and <code>JSON.stringify(data)</code> as the body. Checks <code>response.ok</code>, throws on errors, and returns the parsed JSON.</li></ol><br>Test by calling <code>client.get(\"/users\")</code> and <code>client.post(\"/users\", { name: \"Eve\" })</code> and logging the results. Also test with <code>client.get(\"/fail\")</code> wrapped in try/catch.",
+      "starterCode": "// Simulated fetch — do not modify\nfunction mockFetch(url, options) {\n  return new Promise(function (resolve) {\n    var method = (options && options.method) || \"GET\";\n    setTimeout(function () {\n      console.log(method + \" \" + url);\n\n      if (url.includes(\"/fail\")) {\n        resolve({\n          ok: false,\n          status: 500,\n          statusText: \"Internal Server Error\",\n          json: function () {\n            return Promise.resolve({ error: \"Something broke\" });\n          }\n        });\n        return;\n      }\n\n      if (method === \"POST\") {\n        var body = JSON.parse(options.body);\n        resolve({\n          ok: true,\n          status: 201,\n          json: function () {\n            return Promise.resolve({ id: 42, name: body.name });\n          }\n        });\n      } else {\n        resolve({\n          ok: true,\n          status: 200,\n          json: function () {\n            return Promise.resolve([{ id: 1, name: \"Alice\" }]);\n          }\n        });\n      }\n    }, 400);\n  });\n}\n\nclass ApiClient {\n  // Your code here\n}\n\n// Test:\nasync function main() {\n  var client = new ApiClient(\"https://api.example.com\");\n\n  var users = await client.get(\"/users\");\n  console.log(\"Users:\", users);\n\n  var created = await client.post(\"/users\", { name: \"Eve\" });\n  console.log(\"Created:\", created);\n\n  try {\n    await client.get(\"/fail\");\n  } catch (err) {\n    console.log(\"Error caught:\", err.message);\n  }\n}\n\nmain();\n",
+      "validation": {
+        "expectedOutput": "GET https://api.example.com/users\nUsers: [{ id: 1, name: \"Alice\" }]\nPOST https://api.example.com/users\nCreated: { id: 42, name: \"Eve\" }\nGET https://api.example.com/fail\nError caught: HTTP 500: Internal Server Error",
+        "mustInclude": ["class", "async", "await", "response.ok", "JSON.stringify"]
+      },
+      "hints": [
+        "The constructor stores baseUrl: constructor(baseUrl) { this.baseUrl = baseUrl; }",
+        "In get(path), use: const response = await mockFetch(this.baseUrl + path);",
+        "Check response.ok — if false, throw new Error(\"HTTP \" + response.status + \": \" + response.statusText);",
+        "Full solution:\nclass ApiClient {\n  constructor(baseUrl) {\n    this.baseUrl = baseUrl;\n  }\n\n  async get(path) {\n    var response = await mockFetch(this.baseUrl + path);\n    if (!response.ok) {\n      throw new Error(\"HTTP \" + response.status + \": \" + response.statusText);\n    }\n    return await response.json();\n  }\n\n  async post(path, data) {\n    var response = await mockFetch(this.baseUrl + path, {\n      method: \"POST\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify(data)\n    });\n    if (!response.ok) {\n      throw new Error(\"HTTP \" + response.status + \": \" + response.statusText);\n    }\n    return await response.json();\n  }\n}"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does fetch() return when you call it?",
+          "options": [
+            "The response body as a string",
+            "A JSON object from the server",
+            "A Promise that resolves to a Response object",
+            "A Promise that resolves to the parsed JSON data"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What happens when fetch() receives a 404 Not Found response from the server?",
+          "options": [
+            "The Promise rejects with a 404 error",
+            "The Promise resolves with a Response where ok is false and status is 404",
+            "fetch() throws a TypeError",
+            "fetch() automatically retries the request"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Which option correctly sends a POST request with JSON data using fetch?",
+          "options": [
+            "fetch(url, { method: \"POST\", body: { name: \"Alice\" } })",
+            "fetch(url, { method: \"POST\", headers: { \"Content-Type\": \"application/json\" }, body: JSON.stringify({ name: \"Alice\" }) })",
+            "fetch(url, \"POST\", JSON.stringify({ name: \"Alice\" }))",
+            "fetch.post(url, { name: \"Alice\" })"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You learned the fundamentals of HTTP: requests have a method (GET, POST, PUT, DELETE), URL, headers, and body, while responses carry a status code, headers, and body. You used the Fetch API and discovered that fetch() returns a Promise resolving to a Response object — not the data itself. You extracted data with response.json() and response.text(), and checked response.ok and response.status before processing. You sent POST requests by setting the method, Content-Type header, and JSON.stringify'd body. You identified the critical distinction between network errors (which reject the fetch Promise) and HTTP errors like 404 or 500 (which resolve normally with response.ok === false), and you learned to always check response.ok and throw manually. Finally, you applied practical patterns: tracking loading state with a flag cleared in finally, cancelling requests with AbortController, and building a reusable API client class.",
+  "nextLesson": 39
+}

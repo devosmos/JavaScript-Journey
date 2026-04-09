@@ -1,0 +1,159 @@
+{
+  "id": 11,
+  "slug": "functions-declaration-expression",
+  "title": "Functions: Declaration & Expression",
+  "phase": 2,
+  "group": "Functions & Data Structures",
+  "bloomLevel": "Understand",
+  "prerequisites": [8],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Explain what a function is and why functions promote reusability (DRY principle)",
+    "Write function declarations and describe how hoisting affects them",
+    "Create function expressions and explain how they differ from declarations",
+    "Convert functions to arrow-function syntax, using concise body and implicit return where appropriate",
+    "Define parameters with default values and use rest parameters to accept a variable number of arguments",
+    "Use the return keyword to produce output from a function, including early-return patterns"
+  ],
+  "review": ["variables", "conditionals", "loops"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Is a Function?",
+      "content": "<p>A <strong>function</strong> is a reusable block of code designed to perform a particular task. Instead of writing the same logic over and over, you write it once inside a function and <em>call</em> that function whenever you need it.</p><p>This idea is captured by the <strong>DRY principle</strong> — <em>Don't Repeat Yourself</em>. Functions let you:</p><ul><li><strong>Reuse</strong> code without duplicating it.</li><li><strong>Organise</strong> a program into smaller, manageable pieces.</li><li><strong>Name</strong> a piece of logic so it's easier to read and reason about.</li><li><strong>Test &amp; debug</strong> behaviour in isolation.</li></ul><p>Think of a function like a recipe: you define the steps once, and you can follow (call) that recipe any time you want the same result.</p>"
+    },
+    {
+      "type": "text",
+      "title": "Function Declarations",
+      "content": "<p>The most traditional way to create a function in JavaScript is with a <strong>function declaration</strong>:</p><pre><code>function name(parameters) {\n  // function body\n  return value;\n}</code></pre><ul><li><code>function</code> — the keyword that starts the declaration.</li><li><strong>name</strong> — a descriptive identifier (use camelCase, e.g. <code>calculateTotal</code>).</li><li><strong>parameters</strong> — comma-separated inputs the function accepts (can be zero or more).</li><li><strong>body</strong> — the statements that run when the function is called.</li><li><code>return</code> — sends a value back to the caller (optional).</li></ul><p>To <strong>call</strong> (invoke) a function, write its name followed by parentheses: <code>name()</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Function Declaration — Greeting",
+      "code": "function greet(name) {\n  return `Hello, ${name}! Welcome aboard.`;\n}\n\nconsole.log(greet(\"Alice\"));\nconsole.log(greet(\"Bob\"));\n\n// Functions can be called before their declaration (hoisting)\nconsole.log(\"Hoisting demo:\", add(3, 7));\n\nfunction add(a, b) {\n  return a + b;\n}",
+      "explanation": "The <code>greet</code> function takes one parameter, <code>name</code>, and returns a template-literal string. We call it twice with different arguments. The <code>add</code> function is called <em>before</em> its declaration — this works because function declarations are <strong>hoisted</strong>: JavaScript moves the entire function to the top of its scope before execution.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Hoisting — Declarations vs Expressions",
+      "content": "<strong>Function declarations</strong> are fully hoisted — you can call them before the line where they appear in your code.<br><br><strong>Function expressions</strong> (including arrow functions) are <em>not</em> hoisted. They follow the same rules as <code>let</code> and <code>const</code>: they exist only after the line where they are defined. Attempting to call a function expression before its definition throws a <code>ReferenceError</code>."
+    },
+    {
+      "type": "text",
+      "title": "Function Expressions",
+      "content": "<p>A <strong>function expression</strong> creates a function and assigns it to a variable:</p><pre><code>const myFunc = function(parameters) {\n  // body\n};</code></pre><p>The function itself can be <em>anonymous</em> (no name after <code>function</code>) or <em>named</em>. Because the function is stored in a <code>const</code> (or <code>let</code>) variable, it is <strong>not hoisted</strong> — you must define it before you call it.</p><p>Function expressions are especially useful when passing functions as arguments to other functions (callbacks), which you'll see frequently in later lessons.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Function Expression — Area Calculator",
+      "code": "const calculateArea = function(width, height) {\n  return width * height;\n};\n\nconsole.log(\"Area:\", calculateArea(5, 3));  // 15\nconsole.log(\"Area:\", calculateArea(10, 4)); // 40\n\n// Named function expression (useful for recursion & debugging)\nconst factorial = function fact(n) {\n  if (n <= 1) return 1;\n  return n * fact(n - 1);\n};\n\nconsole.log(\"5! =\", factorial(5)); // 120",
+      "explanation": "<code>calculateArea</code> is an anonymous function expression — the function has no name, it's simply assigned to the variable. <code>factorial</code> is a <em>named</em> function expression: the internal name <code>fact</code> can be used inside the function for recursion, while the outer variable <code>factorial</code> is used to call it.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Arrow Functions",
+      "content": "<p>ES6 introduced <strong>arrow functions</strong>, a shorter syntax for function expressions:</p><pre><code>const fn = (parameters) =&gt; {\n  // body\n};</code></pre><p>Arrow functions have two key shortcuts:</p><ol><li><strong>Concise body</strong> — if the body is a single expression, you can drop the braces and the <code>return</code> keyword. The expression's value is returned implicitly:<br><code>const double = (n) =&gt; n * 2;</code></li><li><strong>Single parameter shortcut</strong> — if there is exactly one parameter, you can drop the parentheses:<br><code>const double = n =&gt; n * 2;</code></li></ol><p>Arrow functions also do <strong>not</strong> have their own <code>this</code> binding — they inherit <code>this</code> from the surrounding scope. This matters when working with objects and classes (covered in later lessons).</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Arrow Functions in Action",
+      "code": "// Standard arrow function\nconst multiply = (a, b) => {\n  return a * b;\n};\n\n// Concise body — implicit return\nconst square = n => n * n;\n\n// No parameters — parentheses required\nconst getTimestamp = () => Date.now();\n\nconsole.log(\"multiply(4, 5):\", multiply(4, 5));   // 20\nconsole.log(\"square(9):\", square(9));               // 81\nconsole.log(\"timestamp:\", getTimestamp());\n\n// Arrow functions in an array method\nconst numbers = [1, 2, 3, 4, 5];\nconst doubled = numbers.map(n => n * 2);\nconsole.log(\"doubled:\", doubled); // [2, 4, 6, 8, 10]",
+      "explanation": "<code>multiply</code> uses the full arrow-function syntax with braces and an explicit <code>return</code>. <code>square</code> uses the concise body — no braces, no <code>return</code>. <code>getTimestamp</code> shows that zero-parameter arrow functions still need empty parentheses <code>()</code>. The final example passes an arrow function directly into <code>.map()</code>, a very common pattern in modern JavaScript.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Choosing a Function Style",
+      "content": "Use <strong>function declarations</strong> for top-level, named functions that form the backbone of your program — their hoisting makes them easy to organise.<br><br>Use <strong>arrow functions</strong> for short, inline callbacks (e.g., inside <code>.map()</code>, <code>.filter()</code>, event handlers). Their concise syntax reduces noise.<br><br>Use <strong>function expressions</strong> (<code>const fn = function() {}</code>) when you need a named expression for recursion or debugging, or when you deliberately want to prevent hoisting."
+    },
+    {
+      "type": "text",
+      "title": "Parameters & Arguments",
+      "content": "<p><strong>Parameters</strong> are the names listed in a function's definition. <strong>Arguments</strong> are the actual values passed when calling the function.</p><p>JavaScript offers two powerful features for working with parameters:</p><ul><li><strong>Default parameters</strong> — provide a fallback value when an argument is not supplied:<br><code>function greet(name = \"stranger\") { ... }</code></li><li><strong>Rest parameters</strong> — collect all remaining arguments into a real array using <code>...</code>:<br><code>function sum(...numbers) { ... }</code></li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Default & Rest Parameters",
+      "code": "// Default parameters\nfunction greet(name = \"stranger\", greeting = \"Hello\") {\n  return `${greeting}, ${name}!`;\n}\n\nconsole.log(greet(\"Alice\", \"Hi\"));  // Hi, Alice!\nconsole.log(greet(\"Bob\"));           // Hello, Bob!\nconsole.log(greet());                // Hello, stranger!\n\n// Rest parameters\nfunction sum(...numbers) {\n  let total = 0;\n  for (const num of numbers) {\n    total += num;\n  }\n  return total;\n}\n\nconsole.log(\"sum(1,2,3):\", sum(1, 2, 3));         // 6\nconsole.log(\"sum(10,20,30,40):\", sum(10, 20, 30, 40)); // 100\n\n// Mixing regular and rest parameters\nfunction tag(label, ...values) {\n  return `[${label}] ${values.join(\", \")}`;\n}\n\nconsole.log(tag(\"scores\", 90, 85, 72)); // [scores] 90, 85, 72",
+      "explanation": "In <code>greet</code>, both parameters have default values. If you omit an argument, the default kicks in. In <code>sum</code>, the rest parameter <code>...numbers</code> gathers every argument into an array, letting the function accept any number of values. In <code>tag</code>, the first argument fills <code>label</code> and everything else goes into the <code>values</code> array — rest parameters must always come last.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Return Values",
+      "content": "<p>The <code>return</code> keyword sends a value back to the code that called the function. Execution of the function <strong>stops immediately</strong> when <code>return</code> is reached.</p><ul><li>If a function has no <code>return</code> statement (or a bare <code>return;</code> with no value), it returns <code>undefined</code>.</li><li>A function can have <strong>multiple <code>return</code> statements</strong>. An <em>early return</em> lets you exit the function as soon as you have the answer, avoiding deeply nested <code>if</code> blocks.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Return Values & Early Return",
+      "code": "// Simple return\nfunction double(n) {\n  return n * 2;\n}\nconsole.log(double(7)); // 14\n\n// No return → undefined\nfunction sayHello(name) {\n  console.log(`Hello, ${name}!`);\n  // no return statement\n}\nconst result = sayHello(\"Alice\");\nconsole.log(\"result:\", result); // undefined\n\n// Early return pattern\nfunction getDiscount(memberType) {\n  if (memberType === \"premium\") return 0.20;\n  if (memberType === \"standard\") return 0.10;\n  if (memberType === \"trial\") return 0.05;\n  return 0; // default — no discount\n}\n\nconsole.log(\"premium:\", getDiscount(\"premium\"));   // 0.20\nconsole.log(\"standard:\", getDiscount(\"standard\")); // 0.10\nconsole.log(\"guest:\", getDiscount(\"guest\"));       // 0",
+      "explanation": "<code>double</code> returns a computed value. <code>sayHello</code> performs a side effect (logging) but has no <code>return</code>, so it returns <code>undefined</code>. <code>getDiscount</code> uses <strong>early returns</strong> — each <code>if</code> returns immediately when there's a match, avoiding nested <code>else if</code> chains. The final <code>return 0</code> is the fallback for any unrecognised member type.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "What Gets Logged?",
+      "code": "const greet = (name) => `Hi, ${name}!`;\n\nfunction callTwice(fn, value) {\n  fn(value);\n  return fn(value);\n}\n\nconst result = callTwice(greet, \"Sam\");\nconsole.log(result);",
+      "answer": "Hi, Sam!",
+      "explanation": "The arrow function <code>greet</code> returns a string but does not log anything. <code>callTwice</code> calls <code>fn(value)</code> twice — both calls evaluate the string <code>\"Hi, Sam!\"</code> but neither is logged. Only the <strong>second</strong> call's return value is captured by <code>return fn(value)</code> and stored in <code>result</code>. The <code>console.log</code> at the end prints <code>Hi, Sam!</code>. The first call's return value is silently discarded."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Tip Calculator",
+      "prompt": "Write a function called <code>calculateTip</code> that takes two parameters: <code>billAmount</code> (a number) and <code>tipPercent</code> (a number with a default value of <code>15</code>). The function should return the tip amount rounded to two decimal places. Use <code>(Math.round(value * 100) / 100)</code> for rounding. Then call the function with a bill of <code>52.75</code> and the default tip, and log the result.",
+      "starterCode": "// Write your calculateTip function here\n\n\n// Call it and log the result\n",
+      "validation": {
+        "expectedOutput": "7.91",
+        "mustInclude": ["function", "calculateTip", "return", "Math.round", "console.log"]
+      },
+      "hints": [
+        "Start with: function calculateTip(billAmount, tipPercent = 15) { ... }",
+        "The tip amount is billAmount * (tipPercent / 100).",
+        "Round with: Math.round(tip * 100) / 100",
+        "Call it: console.log(calculateTip(52.75));"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What is the main difference between a function declaration and a function expression?",
+          "options": [
+            "Declarations can take parameters; expressions cannot",
+            "Declarations are hoisted; expressions are not",
+            "Expressions can return values; declarations cannot",
+            "There is no difference — they are interchangeable in every way"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What does the following arrow function return?  const fn = x => x * x;  fn(4);",
+          "options": [
+            "undefined",
+            "\"x * x\"",
+            "16",
+            "A syntax error"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What happens when a function has no return statement?",
+          "options": [
+            "It throws a ReferenceError",
+            "It returns null",
+            "It returns 0",
+            "It returns undefined"
+          ],
+          "correct": 3
+        }
+      ]
+    }
+  ],
+  "summary": "You learned three ways to create functions in JavaScript — declarations (hoisted), expressions (not hoisted), and arrow functions (concise syntax, no own <code>this</code>). You explored parameters with default values, rest parameters for variable-length argument lists, and how the <code>return</code> keyword sends values back to the caller. These building blocks are essential for organising code, avoiding repetition, and writing clean, modular programs.",
+  "nextLesson": 12
+}

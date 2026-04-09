@@ -1,0 +1,138 @@
+{
+  "id": 2,
+  "slug": "variables-and-constants",
+  "title": "Variables & Constants",
+  "phase": 1,
+  "group": "Foundations & Primitives",
+  "bloomLevel": "Remember",
+  "prerequisites": [1],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Declare variables using let, const, and var",
+    "Understand the difference between let, const, and var",
+    "Follow JavaScript naming conventions",
+    "Recognize variable hoisting"
+  ],
+  "review": ["console.log()", "comments"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Are Variables?",
+      "content": "<p>A <strong>variable</strong> is a named container for storing data. Think of it as a labeled box — you put a value inside, and you can use the label to access or change that value later.</p><p>In JavaScript, there are three ways to create variables: <code>let</code>, <code>const</code>, and <code>var</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Declaring Variables with let",
+      "code": "let name = \"Alice\";\nlet age = 25;\nlet isStudent = true;\n\nconsole.log(name);      // \"Alice\"\nconsole.log(age);       // 25\nconsole.log(isStudent); // true\n\n// You can change (reassign) a let variable:\nage = 26;\nconsole.log(\"Next year:\", age);",
+      "explanation": "<code>let</code> declares a variable that <strong>can be reassigned</strong> later. Use <code>let</code> when the value needs to change.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Constants with const",
+      "code": "const PI = 3.14159;\nconst SITE_NAME = \"JavaScript Journey: Zero to Hero\";\nconst MAX_USERS = 100;\n\nconsole.log(PI);        // 3.14159\nconsole.log(SITE_NAME); // \"JavaScript Journey: Zero to Hero\"\n\n// This would cause an error:\n// PI = 3.14; // TypeError: Assignment to constant variable",
+      "explanation": "<code>const</code> declares a variable that <strong>cannot be reassigned</strong>. The value is locked after initialization. Use <code>const</code> by default for values that shouldn't change.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Best Practice",
+      "content": "Use <code>const</code> by default. Only switch to <code>let</code> when you know the value needs to change. This makes your code more predictable and less error-prone."
+    },
+    {
+      "type": "code-example",
+      "title": "The Old Way: var",
+      "code": "var greeting = \"Hello\";\ngreeting = \"Hi\";\nconsole.log(greeting); // \"Hi\"\n\n// var has some quirks:\nvar x = 1;\nvar x = 2; // No error! (let/const would error)\nconsole.log(x); // 2",
+      "explanation": "<code>var</code> is the old way to declare variables (pre-2015). It allows re-declaration and has confusing scoping rules. In modern JavaScript, prefer <code>let</code> and <code>const</code>.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Warning",
+      "content": "Avoid <code>var</code> in new code. It has function-scoping instead of block-scoping, and allows accidental re-declarations. We'll explore this difference in Lesson 12 (Scope & Closures)."
+    },
+    {
+      "type": "text",
+      "title": "Naming Rules & Conventions",
+      "content": "<p>Variable names in JavaScript must follow these <strong>rules</strong>:</p><ul><li>Can contain letters, digits, underscores <code>_</code>, and dollar signs <code>$</code></li><li>Must <strong>not</strong> start with a digit</li><li>Are <strong>case-sensitive</strong> (<code>name</code> and <code>Name</code> are different)</li><li>Cannot be a <strong>reserved word</strong> (<code>let</code>, <code>const</code>, <code>function</code>, <code>class</code>, etc.)</li></ul><p>And these <strong>conventions</strong>:</p><ul><li>Use <strong>camelCase</strong> for regular variables: <code>userName</code>, <code>totalPrice</code>, <code>isLoggedIn</code></li><li>Use <strong>UPPER_SNAKE_CASE</strong> for true constants: <code>MAX_SIZE</code>, <code>API_KEY</code></li><li>Use descriptive names that explain the purpose</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Good vs Bad Variable Names",
+      "code": "// ✅ Good names — clear and descriptive\nlet firstName = \"Alice\";\nlet itemCount = 42;\nlet isVisible = true;\nconst MAX_RETRIES = 3;\n\n// ❌ Bad names — avoid these\nlet x = \"Alice\";     // too short, meaningless\nlet data = 42;       // too vague\nlet myvar = true;    // not camelCase\n// let 2fast = true; // can't start with a number!\n\nconsole.log(firstName, itemCount, isVisible);",
+      "explanation": "Good variable names make code <strong>self-documenting</strong>. Someone reading your code should understand what each variable holds without needing comments.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Hoisting (Preview)",
+      "content": "<p><strong>Hoisting</strong> is JavaScript's behavior of moving declarations to the top of their scope before code runs.</p><ul><li><code>var</code> declarations are hoisted and initialized to <code>undefined</code></li><li><code>let</code> and <code>const</code> declarations are hoisted but <strong>not initialized</strong> — accessing them before declaration causes a <code>ReferenceError</code> (the \"Temporal Dead Zone\")</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Hoisting in Action",
+      "code": "// var hoisting: works but gives undefined\nconsole.log(myVar); // undefined (not an error!)\nvar myVar = \"hello\";\nconsole.log(myVar); // \"hello\"\n\n// let/const: would throw ReferenceError\n// console.log(myLet); // ReferenceError!\n// let myLet = \"hello\";",
+      "explanation": "With <code>var</code>, the declaration is moved up but the assignment stays. So <code>myVar</code> exists but is <code>undefined</code> until the assignment line. <code>let</code>/<code>const</code> are safer — they throw an error if accessed too early.",
+      "runnable": true
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "Write",
+      "title": "Declare Your Variables",
+      "prompt": "Create three variables: <code>myName</code> (your name, using <code>const</code>), <code>myAge</code> (your age, using <code>let</code>), and <code>favoriteColor</code> (using <code>const</code>). Print all three using <code>console.log()</code>.",
+      "starterCode": "// Declare your variables below\n\n\n// Print them\n",
+      "validation": "output.length > 0 && code.includes('const') && code.includes('let')",
+      "hints": [
+        "Use const for values that won't change (name, color) and let for values that might (age)",
+        "const myName = \"Your Name\";\nlet myAge = 25;\nconst favoriteColor = \"purple\";",
+        "const myName = \"Alice\";\nlet myAge = 25;\nconst favoriteColor = \"purple\";\nconsole.log(myName, myAge, favoriteColor);"
+      ]
+    },
+    {
+      "type": "fix-bug",
+      "title": "Fix the Bug: Variable Declarations",
+      "prompt": "This code has 2 bugs. Find and fix them so it prints the correct output.",
+      "buggyCode": "const score = 0;\nscore = 10; // Bug 1: can't reassign const\n\nconsole.log(\"Score:\", score);\n\nlet 2ndPlace = \"Bob\"; // Bug 2: can't start with a number\nconsole.log(\"2nd place:\", 2ndPlace);",
+      "expectedOutput": "Score: 10\n2nd place: Bob",
+      "hints": [
+        "const cannot be reassigned — change it to let",
+        "Variable names can't start with a number — try secondPlace",
+        "Change 'const score' to 'let score' and '2ndPlace' to 'secondPlace'"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Which keyword should you use by default for variables?",
+          "options": ["var", "let", "const", "define"],
+          "correct": 2
+        },
+        {
+          "question": "What happens if you try to reassign a const variable?",
+          "options": [
+            "It silently fails",
+            "It throws a TypeError",
+            "It works fine",
+            "It creates a new variable"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Which is a valid variable name?",
+          "options": [
+            "2fast2furious",
+            "my-variable",
+            "let",
+            "_privateVar"
+          ],
+          "correct": 3
+        }
+      ]
+    }
+  ],
+  "summary": "You learned how to store data in variables using let and const, the naming rules and conventions, and why var should be avoided in modern JavaScript. Remember: const by default, let when you need to reassign.",
+  "nextLesson": 3
+}

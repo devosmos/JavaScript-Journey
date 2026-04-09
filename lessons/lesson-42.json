@@ -1,0 +1,176 @@
+{
+  "id": 42,
+  "slug": "symbols-map-set",
+  "title": "Symbols, Map & Set",
+  "phase": 5,
+  "group": "Advanced Patterns & APIs",
+  "bloomLevel": "Understand",
+  "prerequisites": [15, 41],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Create unique property keys with Symbol() and shared symbols with Symbol.for()",
+    "Explain well-known symbols and how they customize built-in behavior",
+    "Store and retrieve key-value pairs using Map with any key type",
+    "Contrast Map with plain objects and choose the right collection for a task",
+    "Use Set to store unique values and perform deduplication",
+    "Describe when to use WeakMap and WeakSet for memory-safe patterns",
+    "Convert between Map, Set, objects, and arrays"
+  ],
+  "review": ["objects", "iterators", "for...of"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why New Collection Types?",
+      "content": "<p>Plain objects (<code>{}</code>) and arrays (<code>[]</code>) are JavaScript's original data structures. They're powerful, but they have limitations:</p><ul><li>Object keys are always <strong>strings</strong> (or Symbols) — you can't use an object or a number as a key without it being coerced to a string.</li><li>Objects have <strong>no built-in size property</strong> and no clean way to iterate entries in insertion order (prior to ES2015).</li><li>Arrays allow <strong>duplicates</strong> — there's no built-in way to enforce uniqueness.</li></ul><p>ES2015 introduced <strong>Symbol</strong>, <strong>Map</strong>, <strong>Set</strong>, <strong>WeakMap</strong>, and <strong>WeakSet</strong> to fill these gaps. Let's explore each one.</p>"
+    },
+    {
+      "type": "text",
+      "title": "Symbols — Unique Identifiers",
+      "content": "<p>A <strong>Symbol</strong> is a primitive type that is guaranteed to be <strong>unique</strong>. Every call to <code>Symbol()</code> creates a brand-new, one-of-a-kind value — even if you pass the same description string.</p><p>Symbols are primarily used as <strong>property keys</strong> that can never collide with other keys, making them perfect for adding metadata or hidden behavior to objects without risk of name clashes.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Creating and Using Symbols",
+      "code": "// Each Symbol is unique\nconst s1 = Symbol(\"id\");\nconst s2 = Symbol(\"id\");\nconsole.log(s1 === s2); // false — every Symbol is unique!\nconsole.log(typeof s1); // \"symbol\"\n\n// Symbols as object keys\nconst user = { name: \"Alice\" };\nconst id = Symbol(\"userId\");\nuser[id] = 42;\n\nconsole.log(user[id]);    // 42\nconsole.log(user.name);   // \"Alice\"\n\n// Symbol keys don't appear in normal enumeration\nconsole.log(Object.keys(user));           // [\"name\"]\nconsole.log(JSON.stringify(user));        // '{\"name\":\"Alice\"}'\nconsole.log(Object.getOwnPropertySymbols(user)); // [Symbol(userId)]\n\n// Symbol.for() — shared/global symbols\nconst a = Symbol.for(\"app.token\");\nconst b = Symbol.for(\"app.token\");\nconsole.log(a === b); // true — same key returns same Symbol\nconsole.log(Symbol.keyFor(a)); // \"app.token\"",
+      "explanation": "<code>Symbol(\"id\")</code> creates a unique symbol; the string is just a description for debugging. <code>Symbol.for(\"key\")</code> looks up a <strong>global symbol registry</strong> — if a symbol with that key already exists, it returns it; otherwise it creates a new one. This lets different parts of your code share the same symbol. Symbol-keyed properties are hidden from <code>Object.keys()</code>, <code>for...in</code>, and <code>JSON.stringify()</code>, which makes them ideal for internal or framework-level metadata.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Well-Known Symbols",
+      "content": "<p>JavaScript defines several <strong>well-known symbols</strong> on the <code>Symbol</code> object that let you customize built-in language behavior. You already used one in the previous lesson — <code>Symbol.iterator</code>. Others include:</p><ul><li><code>Symbol.iterator</code> — defines the default iterator for an object (used by <code>for...of</code>).</li><li><code>Symbol.toPrimitive</code> — controls how an object converts to a primitive value.</li><li><code>Symbol.toStringTag</code> — customizes the result of <code>Object.prototype.toString.call()</code>.</li><li><code>Symbol.hasInstance</code> — customizes <code>instanceof</code> behavior.</li></ul><p>These symbols act as hooks — by setting them on your objects or classes, you change how JavaScript treats them.</p>"
+    },
+    {
+      "type": "text",
+      "title": "Map — Keys of Any Type",
+      "content": "<p>A <strong>Map</strong> is an ordered collection of key-value pairs where <strong>keys can be any type</strong> — objects, functions, numbers, even <code>NaN</code>. Unlike plain objects, Maps preserve insertion order, have a <code>size</code> property, and offer a clean API for CRUD operations.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Map Basics",
+      "code": "// Creating a Map\nconst scores = new Map();\n\n// set(key, value) — add or update entries\nscores.set(\"Alice\", 95);\nscores.set(\"Bob\", 87);\nscores.set(\"Carol\", 92);\n\n// get(key) — retrieve a value\nconsole.log(scores.get(\"Bob\")); // 87\n\n// has(key) — check existence\nconsole.log(scores.has(\"Dave\")); // false\n\n// size — number of entries\nconsole.log(scores.size); // 3\n\n// delete(key) — remove an entry\nscores.delete(\"Bob\");\nconsole.log(scores.size); // 2\n\n// Iterating a Map\nfor (const [name, score] of scores) {\n  console.log(`${name}: ${score}`);\n}\n// Alice: 95\n// Carol: 92\n\n// Keys can be ANY type\nconst objKey = { role: \"admin\" };\nconst metadata = new Map();\nmetadata.set(objKey, { permissions: [\"read\", \"write\"] });\nconsole.log(metadata.get(objKey)); // { permissions: [\"read\", \"write\"] }\n\n// Initialize from an array of [key, value] pairs\nconst config = new Map([\n  [\"theme\", \"dark\"],\n  [\"lang\", \"en\"],\n  [\"fontSize\", 14]\n]);\nconsole.log([...config.entries()]);",
+      "explanation": "Maps provide <code>set</code>, <code>get</code>, <code>has</code>, <code>delete</code>, and <code>clear</code> methods, plus a <code>size</code> property. They iterate in <strong>insertion order</strong> and support destructuring in <code>for...of</code> (each entry is a <code>[key, value]</code> pair). Unlike objects, you can use any value — including objects, arrays, and functions — as a key. Maps also have dedicated <code>keys()</code>, <code>values()</code>, and <code>entries()</code> iterators.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Map vs Plain Object",
+      "content": "Use a <strong>plain object</strong> when keys are strings, the shape is fixed, and you want JSON serialization. Use a <strong>Map</strong> when keys can be any type, entries are added/removed dynamically, you need <code>.size</code>, or you need guaranteed insertion-order iteration. Maps also perform better than objects for frequent additions and deletions of key-value pairs."
+    },
+    {
+      "type": "text",
+      "title": "WeakMap — Memory-Safe Key-Value Storage",
+      "content": "<p>A <strong>WeakMap</strong> is like a Map, but with important differences:</p><ul><li>Keys must be <strong>objects</strong> (or non-registered symbols) — no primitives.</li><li>Keys are held <strong>weakly</strong> — if no other reference to the key object exists, the entry is automatically garbage-collected.</li><li>WeakMaps are <strong>not iterable</strong> and have no <code>size</code> property.</li></ul><p>WeakMaps are ideal for associating data with objects without preventing those objects from being garbage-collected. Common use cases include:</p><ul><li><strong>Private data</strong> — store private instance data keyed by the object itself.</li><li><strong>Caching</strong> — cache computed results without creating memory leaks.</li><li><strong>DOM metadata</strong> — attach data to DOM elements that auto-cleans when elements are removed.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "WeakMap for Private Data",
+      "code": "// WeakMap for truly private instance data\nconst _private = new WeakMap();\n\nclass Counter {\n  constructor(start = 0) {\n    _private.set(this, { count: start });\n  }\n\n  increment() {\n    const data = _private.get(this);\n    data.count++;\n  }\n\n  getCount() {\n    return _private.get(this).count;\n  }\n}\n\nconst c1 = new Counter(10);\nconst c2 = new Counter();\n\nc1.increment();\nc1.increment();\nc2.increment();\n\nconsole.log(c1.getCount()); // 12\nconsole.log(c2.getCount()); // 1\n\n// Cannot access private data from outside\nconsole.log(Object.keys(c1)); // [] — no visible properties!\n// When c1/c2 go out of scope, their WeakMap entries\n// are automatically garbage-collected.",
+      "explanation": "The WeakMap <code>_private</code> uses each <code>Counter</code> instance as a key, storing its private state. Since WeakMap keys are held weakly, when a <code>Counter</code> instance is garbage-collected, its private data is automatically cleaned up too — no memory leaks. This pattern was popular before the <code>#</code> private fields syntax (which you saw in Lesson 32), and is still used in library code.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Set — Unique Values Only",
+      "content": "<p>A <strong>Set</strong> is an ordered collection of <strong>unique values</strong>. Adding a duplicate value has no effect. Sets are perfect for tracking unique items, deduplication, and membership testing.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Set Basics and Deduplication",
+      "code": "// Creating a Set\nconst colors = new Set();\n\n// add(value)\ncolors.add(\"red\");\ncolors.add(\"blue\");\ncolors.add(\"green\");\ncolors.add(\"red\"); // duplicate — ignored!\n\nconsole.log(colors.size); // 3\nconsole.log(colors.has(\"blue\")); // true\n\n// Iteration (insertion order)\nfor (const color of colors) {\n  console.log(color);\n}\n// red, blue, green\n\n// delete(value)\ncolors.delete(\"blue\");\nconsole.log(colors.size); // 2\n\n// Deduplication shortcut\nconst numbers = [1, 5, 3, 5, 1, 2, 3, 4, 2];\nconst unique = [...new Set(numbers)];\nconsole.log(unique); // [1, 5, 3, 2, 4]\n\n// Works with strings too\nconst chars = [...new Set(\"mississippi\")];\nconsole.log(chars); // [\"m\", \"i\", \"s\", \"p\"]",
+      "explanation": "Sets enforce uniqueness for all value types using the <strong>SameValueZero</strong> algorithm (similar to <code>===</code>, but treats <code>NaN</code> as equal to <code>NaN</code>). The deduplication pattern — <code>[...new Set(array)]</code> — is one of the most common uses of Set. It creates a Set (dropping duplicates), then spreads it back into an array.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Set for Quick Deduplication",
+      "content": "The pattern <code>[...new Set(array)]</code> is the most concise way to remove duplicates from an array in JavaScript. It works because a Set automatically ignores duplicate values, and spreading it back into an array gives you a clean, deduplicated copy."
+    },
+    {
+      "type": "text",
+      "title": "WeakSet — Tagging Objects",
+      "content": "<p>A <strong>WeakSet</strong> is to Set what WeakMap is to Map:</p><ul><li>Values must be <strong>objects</strong> (or non-registered symbols).</li><li>References are <strong>weak</strong> — objects can be garbage-collected even if they're in the WeakSet.</li><li>WeakSets are <strong>not iterable</strong> and have no <code>size</code> property.</li></ul><p>WeakSets are useful for <strong>tagging</strong> or <strong>branding</strong> objects — recording that an object has been seen, processed, or validated, without preventing its cleanup. For example, tracking which DOM nodes have had event listeners attached, or which objects have been serialized.</p>"
+    },
+    {
+      "type": "text",
+      "title": "Converting Between Collections",
+      "content": "<p>You'll often need to convert between Maps, Sets, objects, and arrays. Here are the key patterns:</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Collection Conversions",
+      "code": "// --- Object ↔ Map ---\nconst obj = { a: 1, b: 2, c: 3 };\n\n// Object → Map\nconst map = new Map(Object.entries(obj));\nconsole.log(map); // Map { \"a\" => 1, \"b\" => 2, \"c\" => 3 }\n\n// Map → Object\nconst backToObj = Object.fromEntries(map);\nconsole.log(backToObj); // { a: 1, b: 2, c: 3 }\n\n// --- Array ↔ Set ---\nconst arr = [1, 2, 2, 3, 3, 3];\n\n// Array → Set\nconst set = new Set(arr);\nconsole.log(set); // Set { 1, 2, 3 }\n\n// Set → Array\nconst backToArr = [...set];\nconsole.log(backToArr); // [1, 2, 3]\n\n// --- Practical: merge two objects, Map-style ---\nconst defaults = new Map([[\"theme\", \"light\"], [\"lang\", \"en\"]]);\nconst userPrefs = new Map([[\"theme\", \"dark\"], [\"fontSize\", 16]]);\n\n// Later entries overwrite earlier ones\nconst merged = new Map([...defaults, ...userPrefs]);\nconsole.log(Object.fromEntries(merged));\n// { theme: \"dark\", lang: \"en\", fontSize: 16 }",
+      "explanation": "<code>Object.entries()</code> returns an array of <code>[key, value]</code> pairs — exactly what the <code>Map</code> constructor expects. <code>Object.fromEntries()</code> does the reverse, converting an iterable of <code>[key, value]</code> pairs back into a plain object. For Sets, spreading (<code>[...set]</code>) or <code>Array.from(set)</code> converts to an array. The merge pattern at the bottom uses spread to combine two Maps — entries with the same key from the second Map overwrite the first.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Map & Set",
+      "code": "const m = new Map();\nm.set(1, \"one\");\nm.set(\"1\", \"string one\");\nm.set(1, \"ONE\");\n\nconsole.log(m.size);\nconsole.log(m.get(1));\nconsole.log(m.get(\"1\"));",
+      "answer": "2\nONE\nstring one",
+      "explanation": "Unlike plain objects, Maps distinguish between the number <code>1</code> and the string <code>\"1\"</code> — they are different keys. The third <code>set</code> call updates the existing entry for key <code>1</code> (replacing <code>\"one\"</code> with <code>\"ONE\"</code>), so the Map has 2 entries. <code>m.get(1)</code> returns <code>\"ONE\"</code> (the updated value), and <code>m.get(\"1\")</code> returns <code>\"string one\"</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Word Frequency Counter",
+      "prompt": "<p>Write a function <code>wordFrequency(text)</code> that takes a string of text, splits it into lowercase words (split on spaces), and returns a <strong>Map</strong> where each key is a word and each value is how many times it appears.</p><p>Then use your function to analyze the sentence below and log each word with its count.</p><p>Expected output (order may vary):</p><pre>the → 3\nquick → 1\nbrown → 1\nfox → 2\njumps → 1\nover → 1\nlazy → 1\ndog → 1\nand → 1\nare → 1\nfriends → 1</pre>",
+      "starterCode": "function wordFrequency(text) {\n  // Split text into lowercase words and count each one using a Map\n  // Your code here\n}\n\nconst sentence = \"the quick brown fox jumps over the lazy dog and the fox are friends\";\nconst freq = wordFrequency(sentence);\n\n// Log each word and its count\nfor (const [word, count] of freq) {\n  console.log(`${word} → ${count}`);\n}\n",
+      "validation": {
+        "tests": [
+          "typeof wordFrequency === 'function'",
+          "wordFrequency('hello world') instanceof Map",
+          "wordFrequency('a b a').get('a') === 2",
+          "wordFrequency('a b a').get('b') === 1",
+          "wordFrequency('a b a').size === 2",
+          "wordFrequency('the quick brown fox jumps over the lazy dog and the fox are friends').get('the') === 3",
+          "wordFrequency('the quick brown fox jumps over the lazy dog and the fox are friends').get('fox') === 2"
+        ]
+      },
+      "hints": [
+        "Use <code>text.toLowerCase().split(\" \")</code> to get an array of words.",
+        "Create a new <code>Map</code>. Loop over the words. For each word, use <code>map.get(word) || 0</code> to get the current count, add 1, and <code>map.set(word, newCount)</code>.",
+        "Full pattern: <code>const map = new Map(); for (const w of words) { map.set(w, (map.get(w) || 0) + 1); } return map;</code>"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What is the result of <code>Symbol(\"a\") === Symbol(\"a\")</code>?",
+          "options": [
+            "true — same description means same Symbol",
+            "false — every Symbol() call creates a unique value",
+            "TypeError — you can't compare Symbols",
+            "undefined"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Which is a key difference between Map and a plain object?",
+          "options": [
+            "Maps can only store string values",
+            "Maps are faster for reading properties than objects",
+            "Map keys can be any type, including objects and functions",
+            "Maps do not preserve insertion order"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What does <code>[...new Set([3, 1, 2, 3, 1])]</code> return?",
+          "options": [
+            "[1, 2, 3]",
+            "[3, 1, 2]",
+            "[3, 1, 2, 3, 1]",
+            "Set {3, 1, 2}"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You've explored JavaScript's modern collection types. <strong>Symbols</strong> provide guaranteed-unique identifiers for property keys and language-level hooks (well-known symbols). <strong>Map</strong> stores key-value pairs with keys of any type, offers a clean API (<code>set</code>, <code>get</code>, <code>has</code>, <code>delete</code>, <code>size</code>), and iterates in insertion order — choose it over plain objects when keys are dynamic or non-string. <strong>Set</strong> stores unique values and is the go-to tool for deduplication (<code>[...new Set(arr)]</code>). <strong>WeakMap</strong> and <strong>WeakSet</strong> hold weak references to object keys/values, enabling memory-safe patterns like private data and caching. Finally, you practiced converting between these collections using <code>Object.entries()</code>, <code>Object.fromEntries()</code>, and the spread operator.",
+  "nextLesson": 43
+}

@@ -1,0 +1,161 @@
+/* ============================================
+   JavaScript Journey: Zero to Hero — Editor & Code Panel
+   ============================================ */
+
+/* ── Monaco Overrides ─────────────────────── */
+.code-panel__editor .monaco-editor {
+  border-radius: 0;
+}
+
+.code-panel__editor .monaco-editor .margin {
+  background: var(--code-bg) !important;
+}
+
+.code-panel__editor .monaco-editor .lines-content {
+  background: var(--code-bg) !important;
+}
+
+/* ── File Tab Styling ─────────────────────── */
+.file-tab {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  font-family: var(--font-code);
+  font-size: var(--text-xs);
+  color: var(--code-text);
+  opacity: 0.7;
+  cursor: pointer;
+  border: 1px solid transparent;
+  border-bottom: none;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+}
+
+.file-tab:hover {
+  opacity: 0.9;
+}
+
+.file-tab.active {
+  opacity: 1;
+  background: var(--code-bg);
+  border-color: var(--code-border);
+}
+
+.file-tab__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+  background: var(--warning);
+}
+
+/* ── Run Button ───────────────────────────── */
+.run-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-4);
+  background: linear-gradient(135deg, var(--success), #059669);
+  color: var(--white);
+  border-radius: var(--radius);
+  font-family: var(--font-heading);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+  transition: all var(--transition-fast);
+}
+
+.run-btn:hover {
+  box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+  transform: translateY(-1px);
+}
+
+.run-btn:active {
+  transform: translateY(0);
+}
+
+.run-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.reset-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--code-text);
+  border-radius: var(--radius);
+  font-size: var(--text-xs);
+  opacity: 0.6;
+  transition: opacity var(--transition-fast), background var(--transition-fast);
+}
+
+.reset-btn:hover {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ── Output Syntax Colors ─────────────────── */
+.output-panel .string  { color: #86EFAC; }
+.output-panel .number  { color: #FCD34D; }
+.output-panel .boolean { color: #C084FC; }
+.output-panel .null    { color: var(--text-muted); }
+.output-panel .object  { color: #67E8F9; }
+.output-panel .key     { color: #F9A8D4; }
+
+/* ── Resize Handle ────────────────────────── */
+.resize-handle {
+  height: 6px;
+  cursor: row-resize;
+  background: var(--code-surface);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--code-border);
+  border-bottom: 1px solid var(--code-border);
+}
+
+.resize-handle::after {
+  content: '';
+  width: 40px;
+  height: 2px;
+  background: var(--code-border);
+  border-radius: var(--radius-full);
+}
+
+.resize-handle:hover {
+  background: rgba(167, 139, 250, 0.15);
+}
+
+.resize-handle:hover::after {
+  background: var(--primary-light);
+}
+
+/* ── Loading State ────────────────────────── */
+.editor-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  color: var(--code-text);
+  font-family: var(--font-code);
+  font-size: var(--text-sm);
+  opacity: 0.5;
+}
+
+.editor-loading__spinner {
+  width: 24px;
+  height: 24px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  border-top-color: var(--primary-light);
+  border-radius: var(--radius-full);
+  animation: spin 0.8s linear infinite;
+  margin-right: var(--space-3);
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}

@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JavaScript Journey: Zero to Hero — Interactive Lesson">
+  <title>JavaScript Journey: Zero to Hero — Lesson</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Source+Sans+3:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/editor.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+
+  <!-- ── Top Nav ─────────────────────────── -->
+  <nav class="top-nav">
+    <a href="index.html" class="top-nav__logo">
+      <div class="top-nav__logo-icon">JS</div>
+      <span>JavaScript Journey: Zero to Hero</span>
+    </a>
+    <div class="top-nav__title" id="lessonTitle">Loading…</div>
+    <div class="top-nav__actions">
+      <button class="btn btn--ghost btn--sm" id="prevBtn" title="Previous Lesson (←)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button class="btn btn--ghost btn--sm" id="nextBtn" title="Next Lesson (→)">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+      <button class="btn btn--ghost btn--sm" id="sidebarToggle" title="Toggle Sidebar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Lesson Layout ───────────────────── -->
+  <div class="lesson-page" id="lessonPage">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+      <div id="sidebarContent">
+        <!-- Rendered by nav.js -->
+      </div>
+    </aside>
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <!-- Theory Panel -->
+    <section class="theory-panel" id="theoryPanel">
+      <div class="theory-panel__inner" id="theoryContent">
+        <div class="editor-loading">
+          <div class="editor-loading__spinner"></div>
+          Loading lesson…
+        </div>
+      </div>
+    </section>
+
+    <!-- Code Panel -->
+    <section class="code-panel" id="codePanel">
+      <!-- Toolbar -->
+      <div class="code-panel__toolbar">
+        <div class="code-panel__tabs">
+          <button class="code-panel__tab active" data-tab="editor">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+            Code
+          </button>
+          <button class="code-panel__tab" data-tab="preview" id="previewTab" style="display:none;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            Preview
+          </button>
+        </div>
+        <div class="code-panel__actions">
+          <button class="reset-btn" id="resetBtn" title="Reset code to starter">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2.5 2v6h6M21.5 22v-6h-6"/><path d="M22 11.5A10 10 0 003.2 7.2M2 12.5a10 10 0 0018.8 4.2"/></svg>
+            Reset
+          </button>
+          <button class="run-btn" id="runBtn" title="Run code (Ctrl+Enter)">
+            <svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Run
+          </button>
+        </div>
+      </div>
+
+      <!-- Editor -->
+      <div class="code-panel__editor" id="editorContainer">
+        <div class="editor-loading" id="editorLoading">
+          <div class="editor-loading__spinner"></div>
+          Loading editor…
+        </div>
+      </div>
+
+      <!-- Resize Handle -->
+      <div class="resize-handle" id="resizeHandle"></div>
+
+      <!-- Output -->
+      <div class="output-panel" id="outputPanel">
+        <div class="output-panel__header">
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+          Console Output
+          <button class="clear-btn" id="clearBtn">Clear</button>
+        </div>
+        <div class="output-panel__body" id="outputBody">
+          <div class="output-line log" style="opacity:0.4;">Run your code to see output here…</div>
+        </div>
+      </div>
+
+      <!-- Preview iframe (hidden by default, used for DOM lessons) -->
+      <div class="preview-panel" id="previewPanel">
+        <iframe id="previewFrame" sandbox="allow-scripts" title="Preview"></iframe>
+      </div>
+    </section>
+  </div>
+
+  <!-- Sandbox iframe for code execution -->
+  <iframe id="sandbox" sandbox="allow-scripts" style="display:none;" title="Code Sandbox"></iframe>
+
+  <!-- Monaco Editor from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/monaco-editor@0.45.0/min/vs/loader.js"></script>
+
+  <!-- App -->
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

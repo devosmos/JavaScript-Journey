@@ -1,0 +1,164 @@
+{
+  "id": 41,
+  "slug": "iterators-and-generators",
+  "title": "Iterators & Generators",
+  "phase": 5,
+  "group": "Advanced Patterns & APIs",
+  "bloomLevel": "Understand",
+  "prerequisites": [14, 32],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Explain the iteration protocol and the role of Symbol.iterator",
+    "Implement custom iterable objects that work with for...of",
+    "Write generator functions using function* and yield",
+    "Use generators as iterators with for...of and the spread operator",
+    "Apply advanced generator techniques including yield*, next(value), return(), and throw()",
+    "Recognize practical use cases such as lazy evaluation and infinite sequences"
+  ],
+  "review": ["for...of", "Symbol", "classes", "Promises"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Are Iterators?",
+      "content": "<p>You've been using <code>for...of</code> since early in this course to loop over arrays and strings. But have you ever wondered <em>how</em> JavaScript knows how to loop over something? The answer is the <strong>iteration protocol</strong>.</p><p>An <strong>iterator</strong> is any object with a <code>next()</code> method that returns an object with two properties:</p><ul><li><code>value</code> — the next value in the sequence.</li><li><code>done</code> — a boolean indicating whether the sequence is finished.</li></ul><p>An <strong>iterable</strong> is any object that has a <code>[Symbol.iterator]()</code> method which returns an iterator. Arrays, strings, Maps, and Sets are all built-in iterables — that's why <code>for...of</code> works on them.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "The Iteration Protocol",
+      "content": "For an object to be iterable, it must implement a method at the key <code>[Symbol.iterator]</code> that returns an <strong>iterator object</strong>. The iterator must have a <code>next()</code> method that returns <code>{ value, done }</code>. This is the contract that <code>for...of</code>, the spread operator, and destructuring all rely on."
+    },
+    {
+      "type": "code-example",
+      "title": "Exploring the Iterator Protocol",
+      "code": "// Arrays are iterable — let's peek under the hood\nconst nums = [10, 20, 30];\n\n// Get the iterator object\nconst iterator = nums[Symbol.iterator]();\n\nconsole.log(iterator.next()); // { value: 10, done: false }\nconsole.log(iterator.next()); // { value: 20, done: false }\nconsole.log(iterator.next()); // { value: 30, done: false }\nconsole.log(iterator.next()); // { value: undefined, done: true }\n\n// Strings are iterable too\nconst strIter = \"Hi!\"[Symbol.iterator]();\nconsole.log(strIter.next()); // { value: \"H\", done: false }\nconsole.log(strIter.next()); // { value: \"i\", done: false }\nconsole.log(strIter.next()); // { value: \"!\", done: false }\nconsole.log(strIter.next()); // { value: undefined, done: true }",
+      "explanation": "Every built-in iterable has a <code>[Symbol.iterator]</code> method. Calling it returns an iterator object. Each call to <code>next()</code> advances the sequence by one step. When there are no more values, <code>done</code> becomes <code>true</code> and <code>value</code> is <code>undefined</code>. This is exactly what <code>for...of</code> does behind the scenes — it calls <code>next()</code> repeatedly until <code>done</code> is <code>true</code>.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Making Custom Iterables",
+      "content": "<p>You can make <em>any</em> object work with <code>for...of</code> by giving it a <code>[Symbol.iterator]</code> method. This is powerful — it lets you define exactly how your custom data structures are traversed.</p><p>The <code>[Symbol.iterator]</code> method must return an object with a <code>next()</code> method. The simplest approach is to return an object literal with a <code>next</code> function that tracks its own state via closure.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Custom Iterable — Countdown",
+      "code": "const countdown = {\n  from: 5,\n  to: 1,\n\n  [Symbol.iterator]() {\n    let current = this.from;\n    const last = this.to;\n\n    return {\n      next() {\n        if (current >= last) {\n          return { value: current--, done: false };\n        }\n        return { value: undefined, done: true };\n      }\n    };\n  }\n};\n\n// Works with for...of!\nfor (const num of countdown) {\n  console.log(num);\n}\n// 5, 4, 3, 2, 1\n\n// Works with spread!\nconst arr = [...countdown];\nconsole.log(arr); // [5, 4, 3, 2, 1]\n\n// Works with destructuring!\nconst [first, second, ...rest] = countdown;\nconsole.log(first, second, rest); // 5 4 [3, 2, 1]",
+      "explanation": "The <code>countdown</code> object implements <code>[Symbol.iterator]()</code>, which returns an iterator that counts from <code>this.from</code> down to <code>this.to</code>. The <code>current</code> variable is tracked via closure inside the returned iterator. Once <code>current</code> drops below <code>last</code>, <code>done</code> becomes <code>true</code> and iteration stops. Because it conforms to the protocol, <code>for...of</code>, spread, and destructuring all work automatically.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Generator Functions",
+      "content": "<p>Writing iterators by hand requires boilerplate — you need to manage state, track a <code>current</code> variable, and return <code>{ value, done }</code> objects manually. <strong>Generator functions</strong> simplify this dramatically.</p><p>A generator function is declared with <code>function*</code> (note the asterisk). Inside, you use the <code>yield</code> keyword to produce values one at a time. Each time the generator yields, it <strong>pauses</strong> — and resumes from exactly where it left off when asked for the next value.</p><p>Calling a generator function doesn't execute its body. Instead, it returns a <strong>generator object</strong>, which is both an iterator (has <code>next()</code>) and an iterable (has <code>[Symbol.iterator]()</code>).</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Your First Generator",
+      "code": "function* countUp(start, end) {\n  for (let i = start; i <= end; i++) {\n    console.log(\"  (yielding \" + i + \")\");\n    yield i;\n  }\n  console.log(\"  (generator done)\");\n}\n\n// Calling the generator returns a generator object\nconst gen = countUp(1, 4);\n\n// Manually stepping through\nconsole.log(gen.next()); // { value: 1, done: false }\nconsole.log(gen.next()); // { value: 2, done: false }\nconsole.log(gen.next()); // { value: 3, done: false }\nconsole.log(gen.next()); // { value: 4, done: false }\nconsole.log(gen.next()); // { value: undefined, done: true }\n\n// Generators work with for...of\nconsole.log(\"\\nUsing for...of:\");\nfor (const n of countUp(1, 4)) {\n  console.log(n);\n}\n\n// And with spread\nconsole.log(\"\\nSpread:\", [...countUp(10, 13)]);",
+      "explanation": "The <code>function*</code> syntax declares a generator. Each <code>yield</code> pauses execution and produces a value. When <code>next()</code> is called again, the function resumes right after the last <code>yield</code>. When the function returns (or reaches its end), the iterator signals <code>done: true</code>. Because generator objects conform to both the iterator and iterable protocols, they work seamlessly with <code>for...of</code> and the spread operator.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Generator Behavior",
+      "code": "function* letters() {\n  yield \"a\";\n  yield \"b\";\n  yield \"c\";\n}\n\nconst g = letters();\nconsole.log(g.next().value);\nconsole.log(g.next().value);\nconsole.log([...g]);",
+      "answer": "a\nb\n[\"c\"]",
+      "explanation": "The first two <code>g.next()</code> calls consume <code>\"a\"</code> and <code>\"b\"</code>. The generator remembers its position, so when spread (<code>[...g]</code>) consumes the remaining values, only <code>\"c\"</code> is left. Generators are <strong>stateful</strong> — once a value is consumed, it's gone. The spread operator collects all <em>remaining</em> values into an array."
+    },
+    {
+      "type": "text",
+      "title": "Generators as Easy Iterables",
+      "content": "<p>Generators are the easiest way to make a class or object iterable. Instead of manually returning an iterator object with a <code>next()</code> method, you can assign a generator function to <code>[Symbol.iterator]</code> and simply <code>yield</code> each value.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Iterable Class Using a Generator",
+      "code": "class WordList {\n  #words;\n\n  constructor(...words) {\n    this.#words = words;\n  }\n\n  add(word) {\n    this.#words.push(word);\n  }\n\n  // Generator as the Symbol.iterator method\n  *[Symbol.iterator]() {\n    for (const word of this.#words) {\n      yield word.toUpperCase();\n    }\n  }\n}\n\nconst list = new WordList(\"hello\", \"world\", \"generators\");\nlist.add(\"rock\");\n\n// for...of works because of the generator\nfor (const word of list) {\n  console.log(word);\n}\n// HELLO, WORLD, GENERATORS, ROCK\n\n// Spread works too\nconsole.log([...list]); // [\"HELLO\", \"WORLD\", \"GENERATORS\", \"ROCK\"]",
+      "explanation": "The <code>*[Symbol.iterator]()</code> syntax declares a generator method as the iterator for the class. Each <code>yield</code> produces one value. This is far simpler than writing a custom iterator object by hand — the generator handles all the <code>{ value, done }</code> bookkeeping automatically. The generator can also transform values on the fly (here, converting to uppercase).",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Advanced Generator Techniques",
+      "content": "<p>Generators support several advanced features that make them even more powerful:</p><ul><li><code>yield*</code> — delegates to another iterable or generator, yielding each of its values in sequence.</li><li><code>next(value)</code> — passes a value <em>into</em> the generator, which becomes the result of the paused <code>yield</code> expression.</li><li><code>return(value)</code> — forces the generator to finish early, as if a <code>return</code> statement was reached.</li><li><code>throw(error)</code> — throws an error inside the generator at the point where it's paused.</li></ul><p>These features make generators suitable for complex control flow, state machines, and even cooperative multitasking.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "yield*, next(value), and Infinite Sequences",
+      "code": "// --- yield* delegates to another iterable ---\nfunction* concat(...iterables) {\n  for (const iter of iterables) {\n    yield* iter;\n  }\n}\n\nconsole.log([...concat([1, 2], [3, 4], [5])]); // [1, 2, 3, 4, 5]\n\n// --- next(value): two-way communication ---\nfunction* accumulator() {\n  let total = 0;\n  while (true) {\n    const value = yield total;\n    if (value === undefined) break;\n    total += value;\n  }\n}\n\nconst acc = accumulator();\nconsole.log(acc.next().value);    // 0 (initial yield)\nconsole.log(acc.next(10).value);  // 10\nconsole.log(acc.next(20).value);  // 30\nconsole.log(acc.next(5).value);   // 35\n\n// --- Infinite sequence: Fibonacci ---\nfunction* fibonacci() {\n  let a = 0;\n  let b = 1;\n  while (true) {\n    yield a;\n    const next = a + b;\n    a = b;\n    b = next;\n  }\n}\n\n// Take only the first 10 Fibonacci numbers\nfunction take(n, iterable) {\n  const result = [];\n  for (const value of iterable) {\n    result.push(value);\n    if (result.length >= n) break;\n  }\n  return result;\n}\n\nconsole.log(take(10, fibonacci()));\n// [0, 1, 1, 2, 3, 5, 8, 13, 21, 34]",
+      "explanation": "<code>yield*</code> delegates iteration to another iterable — here it concatenates multiple arrays seamlessly. <code>next(value)</code> sends a value <em>into</em> the generator: the value passed becomes the result of the <code>yield</code> expression on the left side of the assignment. The Fibonacci generator produces an <strong>infinite sequence</strong> — it never sets <code>done: true</code>. The <code>take</code> helper function consumes only the first <code>n</code> values and then breaks, which is safe because generators are <strong>lazy</strong> — they only compute values when asked.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Lazy Evaluation",
+      "content": "Generators are <strong>lazy</strong> — they compute each value only when <code>next()</code> is called. This means you can model infinite sequences (like Fibonacci) without running out of memory, and you can build pipelines that process large datasets one item at a time. If you only need the first 5 values from a million-item sequence, a generator computes exactly 5 values and stops."
+    },
+    {
+      "type": "text",
+      "title": "Practical Use Cases",
+      "content": "<p>Generators shine in several real-world scenarios:</p><ul><li><strong>Lazy evaluation</strong> — process large or infinite data sets one item at a time without loading everything into memory.</li><li><strong>Custom iteration</strong> — define exactly how your data structures should be traversed (e.g., tree traversals, paginated results).</li><li><strong>Unique ID generators</strong> — produce an endless sequence of unique identifiers.</li><li><strong>Async generators</strong> — combine <code>async</code> and <code>function*</code> to iterate over asynchronous data sources like paginated APIs using <code>for await...of</code>.</li></ul><p>While you may not use generators daily, understanding them deepens your grasp of JavaScript's iteration model and unlocks elegant solutions for complex problems.</p>"
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Range Iterator",
+      "prompt": "<p>Create a <code>range</code> generator function that takes <code>start</code>, <code>end</code>, and an optional <code>step</code> (default <code>1</code>). It should yield every number from <code>start</code> up to and including <code>end</code>, advancing by <code>step</code> each time.</p><p>Then use it to:</p><ol><li>Log all values from <code>range(1, 5)</code> using <code>for...of</code>.</li><li>Spread <code>range(0, 20, 5)</code> into an array and log it.</li></ol><p>Expected output:</p><pre>1\n2\n3\n4\n5\n[0, 5, 10, 15, 20]</pre>",
+      "starterCode": "// Create your range generator function here\nfunction* range(start, end, step) {\n  // Your code here\n}\n\n// 1. Log values from range(1, 5) with for...of\n\n\n// 2. Spread range(0, 20, 5) into an array and log it\n",
+      "validation": {
+        "tests": [
+          "typeof range === 'function'",
+          "[...range(1, 5)].length === 5",
+          "[...range(1, 5)].join(',') === '1,2,3,4,5'",
+          "[...range(0, 20, 5)].join(',') === '0,5,10,15,20'",
+          "[...range(10, 10)].join(',') === '10'",
+          "[...range(2, 8, 3)].join(',') === '2,5,8'"
+        ]
+      },
+      "hints": [
+        "Use a <code>for</code> loop inside the generator: <code>for (let i = start; i <= end; i += step)</code>.",
+        "Set the default value for <code>step</code> to <code>1</code> using a default parameter: <code>function* range(start, end, step = 1)</code>.",
+        "Use <code>yield i</code> inside the loop to produce each value."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What must an object have to be considered <strong>iterable</strong> in JavaScript?",
+          "options": [
+            "A next() method that returns { value, done }",
+            "A [Symbol.iterator]() method that returns an iterator",
+            "A length property and numeric indices",
+            "A forEach() method"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What does calling a generator function (e.g., <code>myGen()</code>) return?",
+          "options": [
+            "The first yielded value",
+            "undefined",
+            "A generator object (which is both an iterator and iterable)",
+            "A Promise that resolves to the yielded values"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What does <code>yield*</code> do inside a generator?",
+          "options": [
+            "Yields the iterable itself as a single value",
+            "Throws an error if the operand is not a generator",
+            "Delegates iteration to another iterable, yielding each of its values",
+            "Pauses the generator permanently"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You've learned JavaScript's iteration protocol — the <code>[Symbol.iterator]</code> method and the <code>{ value, done }</code> contract that powers <code>for...of</code>, spread, and destructuring. You built custom iterables by hand and then discovered <strong>generator functions</strong> (<code>function*</code> and <code>yield</code>), which make creating iterators dramatically simpler. You explored advanced techniques like <code>yield*</code> for delegation, <code>next(value)</code> for two-way communication, and infinite sequences powered by lazy evaluation. Generators are a foundational tool for custom iteration, lazy pipelines, and async data streams.",
+  "nextLesson": 42
+}

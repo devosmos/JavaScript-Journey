@@ -1,0 +1,168 @@
+{
+  "id": 45,
+  "slug": "design-patterns",
+  "title": "Design Patterns",
+  "phase": 5,
+  "group": "Advanced Patterns & APIs",
+  "bloomLevel": "Analyze",
+  "prerequisites": [32, 44],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Explain what design patterns are and why they exist as reusable solutions to common problems",
+    "Implement the Singleton pattern using module scope and lazy initialization",
+    "Build an Observer/PubSub system that decouples event producers from consumers",
+    "Use the Factory pattern to create objects without specifying their exact class",
+    "Apply the Strategy pattern to swap algorithms at runtime via composition",
+    "Enhance objects and functions dynamically using the Decorator pattern"
+  ],
+  "review": ["classes", "closures", "higher-order functions", "modules"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Are Design Patterns?",
+      "content": "<p>A <strong>design pattern</strong> is a reusable, named solution to a problem that occurs repeatedly in software design. Patterns are <em>not</em> finished code you copy-paste — they are <strong>templates</strong> that describe how to structure your code to solve a particular kind of problem.</p><p>The most famous collection of patterns comes from the 1994 book <em>Design Patterns: Elements of Reusable Object-Oriented Software</em> by the \"Gang of Four\" (GoF). They organised patterns into three categories:</p><ul><li><strong>Creational</strong> — how objects are created (e.g. Singleton, Factory)</li><li><strong>Structural</strong> — how objects are composed (e.g. Decorator, Adapter)</li><li><strong>Behavioral</strong> — how objects communicate (e.g. Observer, Strategy)</li></ul><p>The GoF examples use class-heavy Java and C++, but the underlying <em>ideas</em> translate beautifully into JavaScript. In fact, JavaScript's first-class functions, closures, and dynamic typing often make patterns simpler than their classical counterparts.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key — Patterns Are Tools, Not Rules",
+      "content": "Design patterns are <strong>tools in a toolbox</strong>, not rules you must follow. Applying a pattern where it is not needed adds unnecessary complexity — this is sometimes called <em>over-engineering</em>. Before reaching for a pattern, ask: <strong>\"Does this solve a real problem I'm facing right now?\"</strong> If the answer is no, keep your code simple. Patterns earn their place when they genuinely improve clarity, flexibility, or maintainability — not when they make code look impressive."
+    },
+    {
+      "type": "text",
+      "title": "Singleton — One Instance, One Source of Truth",
+      "content": "<p>The <strong>Singleton</strong> pattern ensures a class or module has only <strong>one instance</strong> and provides a global point of access to it. Common uses include configuration managers, logging services, database connection pools, and application-wide caches.</p><p>In classical OOP languages Singletons require special constructor tricks. In JavaScript, <strong>ES modules are already singletons</strong> — a module is evaluated once and every <code>import</code> receives the same reference. You can also implement lazy initialization using closures.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Singleton with a Closure",
+      "code": "// Singleton via closure + IIFE\nconst Database = (() => {\n  let instance = null;\n\n  class Database {\n    constructor(host) {\n      if (instance) {\n        throw new Error(\"Database already instantiated — use Database.getInstance()\");\n      }\n      this.host = host;\n      this.connections = 0;\n      instance = this;\n    }\n\n    connect() {\n      this.connections += 1;\n      return `Connected to ${this.host} (connection #${this.connections})`;\n    }\n  }\n\n  // Static factory — lazy initialization\n  Database.getInstance = (host = \"localhost\") => {\n    if (!instance) {\n      instance = new Database(host);\n    }\n    return instance;\n  };\n\n  return Database;\n})();\n\nconst db1 = Database.getInstance(\"db.example.com\");\nconst db2 = Database.getInstance(\"other-host.com\"); // ignored — already created\n\nconsole.log(db1 === db2);            // true — same instance\nconsole.log(db1.connect());          // \"Connected to db.example.com (connection #1)\"\nconsole.log(db2.connect());          // \"Connected to db.example.com (connection #2)\"\nconsole.log(db1.connections);        // 2",
+      "explanation": "The IIFE creates a private <code>instance</code> variable via closure. <code>getInstance</code> checks whether an instance already exists — if not, it creates one (lazy initialization). All callers receive the <strong>same object</strong>, so <code>db1 === db2</code>. In a real project you would typically achieve this by exporting a single instance from an ES module, but this closure approach works anywhere.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Observer / PubSub — Decoupled Communication",
+      "content": "<p>The <strong>Observer</strong> pattern (also called <strong>Publish-Subscribe</strong> or PubSub) lets one part of your code <em>broadcast</em> that something happened, while other parts <em>listen</em> and react — without either side knowing the details of the other. This is the same idea behind <code>addEventListener</code> in the DOM, Node.js <code>EventEmitter</code>, and many UI frameworks.</p><p>The core API is simple: <code>subscribe(event, callback)</code>, <code>publish(event, data)</code>, and optionally <code>unsubscribe(event, callback)</code>. Observers promote <strong>loose coupling</strong> — the publisher doesn't know or care how many subscribers exist, or what they do.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Building an EventEmitter (Observer Pattern)",
+      "code": "class EventEmitter {\n  constructor() {\n    this.listeners = {};  // { eventName: [fn1, fn2, ...] }\n  }\n\n  on(event, fn) {\n    if (!this.listeners[event]) {\n      this.listeners[event] = [];\n    }\n    this.listeners[event].push(fn);\n    return this; // allow chaining\n  }\n\n  off(event, fn) {\n    if (!this.listeners[event]) return this;\n    this.listeners[event] = this.listeners[event].filter(f => f !== fn);\n    return this;\n  }\n\n  emit(event, ...args) {\n    if (!this.listeners[event]) return this;\n    for (const fn of this.listeners[event]) {\n      fn(...args);\n    }\n    return this;\n  }\n}\n\n// Usage: a shopping cart that notifies listeners\nconst cart = new EventEmitter();\n\nfunction logItem(item) {\n  console.log(`Added to cart: ${item.name} — $${item.price}`);\n}\n\nfunction trackAnalytics(item) {\n  console.log(`[Analytics] Cart add event: ${item.name}`);\n}\n\ncart.on(\"itemAdded\", logItem);\ncart.on(\"itemAdded\", trackAnalytics);\n\ncart.emit(\"itemAdded\", { name: \"Keyboard\", price: 75 });\n// Added to cart: Keyboard — $75\n// [Analytics] Cart add event: Keyboard\n\ncart.off(\"itemAdded\", trackAnalytics);\ncart.emit(\"itemAdded\", { name: \"Mouse\", price: 25 });\n// Added to cart: Mouse — $25   (analytics handler removed)",
+      "explanation": "<code>on</code> registers a callback for an event name. <code>emit</code> calls every registered callback with the provided arguments. <code>off</code> removes a specific callback by reference. The cart does not know what the listeners do — it simply announces events. This decoupling means you can add or remove listeners (logging, analytics, UI updates) without modifying the cart itself.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Factory — Object Creation Without Specifying the Exact Class",
+      "content": "<p>The <strong>Factory</strong> pattern delegates object creation to a function (or method) instead of calling <code>new</code> directly. The caller asks for an object by describing <em>what</em> it needs (a type, a configuration), and the factory decides <em>how</em> to build it.</p><p>Factories are useful when: the creation logic is complex, you want to return different subtypes based on input, or you want to hide internal implementation details. In JavaScript, <strong>factory functions</strong> (plain functions that return objects) are often preferred over class-based factories because they are simpler and avoid the pitfalls of <code>this</code> and <code>new</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Factory Function Pattern",
+      "code": "// Factory function — returns objects without 'new'\nfunction createNotification(type, message) {\n  const base = {\n    id: Math.random().toString(36).slice(2, 9),\n    message,\n    createdAt: new Date().toISOString(),\n    toString() {\n      return `[${this.type}] ${this.message}`;\n    }\n  };\n\n  switch (type) {\n    case \"info\":\n      return { ...base, type: \"INFO\", icon: \"ℹ️\", dismissable: true };\n    case \"warning\":\n      return { ...base, type: \"WARNING\", icon: \"⚠️\", dismissable: true };\n    case \"error\":\n      return { ...base, type: \"ERROR\", icon: \"❌\", dismissable: false };\n    default:\n      return { ...base, type: \"LOG\", icon: \"📝\", dismissable: true };\n  }\n}\n\nconst info = createNotification(\"info\", \"File saved.\");\nconst error = createNotification(\"error\", \"Connection lost!\");\n\nconsole.log(info.toString());      // \"[INFO] File saved.\"\nconsole.log(info.icon);            // \"ℹ️\"\nconsole.log(info.dismissable);     // true\n\nconsole.log(error.toString());     // \"[ERROR] Connection lost!\"\nconsole.log(error.dismissable);    // false\n\n// The caller never used 'new' — the factory hides creation details\nconsole.log(typeof info);          // \"object\"",
+      "explanation": "The factory function accepts a <code>type</code> string and builds the appropriate object. Callers never use <code>new</code> — they simply describe what they want. The factory centralises creation logic: if you need to change how notifications are constructed, you update one function instead of hunting for scattered <code>new</code> calls. This is the most common pattern in JavaScript because factory functions naturally avoid <code>this</code> binding issues.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Strategy — Swappable Algorithms",
+      "content": "<p>The <strong>Strategy</strong> pattern defines a family of interchangeable algorithms, encapsulates each one, and lets you swap them at runtime. Instead of hard-coding a single algorithm inside a function or class, you <em>inject</em> the algorithm as a parameter.</p><p>In class-heavy languages you create a strategy interface with multiple implementing classes. In JavaScript, a strategy is usually just a <strong>function</strong> — pass a different function, get different behavior. You already use this pattern every time you pass a comparator to <code>Array.prototype.sort</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Strategy Pattern — Shipping Cost Calculator",
+      "code": "// Each strategy is a plain function\nconst shippingStrategies = {\n  standard: (weight) => weight * 1.5,\n  express:  (weight) => weight * 3.0 + 5,\n  overnight:(weight) => weight * 5.0 + 15,\n  free:     ()       => 0\n};\n\n// Context: uses whichever strategy is provided\nfunction calculateShipping(order, strategy) {\n  const cost = strategy(order.weight);\n  return {\n    item: order.item,\n    weight: order.weight,\n    shippingCost: cost,\n    total: order.price + cost\n  };\n}\n\nconst order = { item: \"Book\", weight: 2, price: 20 };\n\nconsole.log(calculateShipping(order, shippingStrategies.standard));\n// { item: \"Book\", weight: 2, shippingCost: 3, total: 23 }\n\nconsole.log(calculateShipping(order, shippingStrategies.express));\n// { item: \"Book\", weight: 2, shippingCost: 11, total: 31 }\n\nconsole.log(calculateShipping(order, shippingStrategies.free));\n// { item: \"Book\", weight: 2, shippingCost: 0, total: 20 }\n\n// Adding a new strategy requires ZERO changes to calculateShipping\nconst memberDiscount = (weight) => Math.max(0, weight * 1.0 - 1);\nconsole.log(calculateShipping(order, memberDiscount));\n// { item: \"Book\", weight: 2, shippingCost: 1, total: 21 }",
+      "explanation": "Each shipping strategy is a function with the same signature: accept a weight, return a cost. <code>calculateShipping</code> doesn't know or care <em>which</em> strategy it receives — it simply calls the function. To add a new shipping method, you write a new function; the existing code doesn't change. This is <strong>composition over inheritance</strong> in action: behavior is injected, not baked in.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Best Practice — Favor Composition Over Inheritance",
+      "content": "Inheritance (<code>extends</code>) creates rigid hierarchies that are hard to change later — a subclass is tightly coupled to its parent. <strong>Composition</strong> assembles behavior from small, independent pieces (functions, objects, mixins) that can be mixed and swapped freely.<ul><li><strong>Strategy</strong>: inject a function to choose an algorithm.</li><li><strong>Factory</strong>: compose an object from parts instead of subclassing.</li><li><strong>Decorator</strong>: wrap an object to add behavior without modifying its class.</li></ul>As a rule of thumb, prefer <em>\"has-a\"</em> (composition) over <em>\"is-a\"</em> (inheritance). Reserve <code>extends</code> for genuine <em>is-a</em> relationships where the child truly specialises the parent."
+    },
+    {
+      "type": "text",
+      "title": "Decorator — Enhancing Objects and Functions Dynamically",
+      "content": "<p>The <strong>Decorator</strong> pattern wraps an existing object or function to add new behavior <em>without modifying</em> the original. Think of it like adding toppings to a pizza — each topping enhances the base without changing it.</p><p>In JavaScript, function decorators are extremely common: you take a function, return a new function that does something extra (logging, caching, timing) before or after calling the original. This is a direct application of closures and higher-order functions.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Function Decorators — Logging and Memoization",
+      "code": "// --- withLogging: logs every call and result ---\nfunction withLogging(fn, label = fn.name) {\n  return function (...args) {\n    console.log(`→ ${label}(${args.join(\", \")})`);\n    const result = fn(...args);\n    console.log(`← ${label} returned: ${JSON.stringify(result)}`);\n    return result;\n  };\n}\n\nfunction add(a, b) { return a + b; }\nconst loggedAdd = withLogging(add);\nloggedAdd(3, 4);\n// → add(3, 4)\n// ← add returned: 7\n\n// --- withMemo: caches results for repeated calls ---\nfunction withMemo(fn) {\n  const cache = new Map();\n  return function (...args) {\n    const key = JSON.stringify(args);\n    if (cache.has(key)) {\n      console.log(`(cache hit for ${key})`);\n      return cache.get(key);\n    }\n    const result = fn(...args);\n    cache.set(key, result);\n    return result;\n  };\n}\n\nfunction slowSquare(n) {\n  // Simulate expensive work\n  let result = 0;\n  for (let i = 0; i < 1_000_000; i++) result = n * n;\n  return result;\n}\n\nconst memoSquare = withMemo(slowSquare);\nconsole.log(memoSquare(9));   // 81 (computed)\nconsole.log(memoSquare(9));   // 81 (cache hit)\nconsole.log(memoSquare(5));   // 25 (computed)\n\n// --- Stacking decorators ---\nconst smartSquare = withLogging(withMemo(slowSquare), \"smartSquare\");\nsmartSquare(7);\n// → smartSquare(7)\n// ← smartSquare returned: 49\nsmartSquare(7);\n// → smartSquare(7)\n// (cache hit for [7])\n// ← smartSquare returned: 49",
+      "explanation": "<code>withLogging</code> wraps a function to log its calls and return values. <code>withMemo</code> wraps a function to cache results in a <code>Map</code>, avoiding redundant computation. Both decorators return a new function that <strong>enhances</strong> the original without modifying it. You can even <strong>stack</strong> decorators — <code>withLogging(withMemo(fn))</code> — to compose multiple enhancements. Each decorator is a higher-order function that leverages closures to store extra state (the cache, the label).",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Observer Pattern",
+      "code": "class EventEmitter {\n  constructor() { this.listeners = {}; }\n  on(e, fn) {\n    (this.listeners[e] ||= []).push(fn);\n    return this;\n  }\n  off(e, fn) {\n    if (this.listeners[e]) {\n      this.listeners[e] = this.listeners[e].filter(f => f !== fn);\n    }\n    return this;\n  }\n  emit(e, ...args) {\n    (this.listeners[e] || []).forEach(fn => fn(...args));\n    return this;\n  }\n}\n\nconst bus = new EventEmitter();\nconst results = [];\n\nconst handler = (val) => results.push(val * 2);\nbus.on(\"data\", handler);\nbus.on(\"data\", (val) => results.push(val + 10));\n\nbus.emit(\"data\", 5);\nbus.off(\"data\", handler);\nbus.emit(\"data\", 3);\n\nconsole.log(results);",
+      "answer": "[10, 15, 13]",
+      "explanation": "First <code>emit(\"data\", 5)</code> fires both listeners: <code>handler</code> pushes <code>5 * 2 = 10</code>, the second pushes <code>5 + 10 = 15</code>. Then <code>handler</code> is removed with <code>off</code>. The second <code>emit(\"data\", 3)</code> fires only the remaining listener, which pushes <code>3 + 10 = 13</code>. The anonymous function is not removed because <code>off</code> compares by reference and it is a different function from <code>handler</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Middleware Chain",
+      "prompt": "<p>Implement a <strong>middleware chain</strong> — a pattern used in frameworks like Express.js and Koa. Each middleware function receives a <code>context</code> object and a <code>next</code> function. Calling <code>next()</code> passes control to the next middleware in the chain.</p><ol><li>Write a <code>createPipeline()</code> function that returns an object with <code>use(middlewareFn)</code> and <code>execute(context)</code> methods.</li><li><code>use(fn)</code> adds a middleware function <code>(context, next) => { ... }</code> to the chain.</li><li><code>execute(context)</code> runs all middleware in order. Each middleware can modify <code>context</code> and must call <code>next()</code> to continue. If a middleware does not call <code>next()</code>, the chain stops.</li><li>Add middleware for: <strong>logging</strong> (adds a <code>timestamp</code> property), <strong>authentication</strong> (checks <code>context.user</code> exists — if not, sets <code>context.error</code> and does <em>not</em> call <code>next()</code>), and <strong>processing</strong> (adds <code>context.processed = true</code>).</li></ol>",
+      "starterCode": "function createPipeline() {\n  const middlewares = [];\n\n  return {\n    use(fn) {\n      // Add middleware to the chain\n    },\n\n    execute(context) {\n      // Run middlewares in order, each receiving (context, next)\n    }\n  };\n}\n\n// --- Set up the pipeline ---\nconst pipeline = createPipeline();\n\n// Middleware 1: Logger — adds a timestamp\npipeline.use((context, next) => {\n  // Your code\n});\n\n// Middleware 2: Auth — checks context.user\npipeline.use((context, next) => {\n  // Your code\n});\n\n// Middleware 3: Process — marks context as processed\npipeline.use((context, next) => {\n  // Your code\n});\n\n// --- Test: authenticated user ---\nconst ctx1 = { user: \"Alice\", data: \"hello\" };\npipeline.execute(ctx1);\nconsole.log(ctx1);\n// Should have: user, data, timestamp, processed: true, no error\n\n// --- Test: unauthenticated user ---\nconst ctx2 = { data: \"secret\" };\npipeline.execute(ctx2);\nconsole.log(ctx2);\n// Should have: data, timestamp, error: \"Not authenticated\", NO processed property",
+      "validation": {
+        "tests": [
+          "typeof createPipeline === 'function'",
+          "typeof createPipeline().use === 'function'",
+          "typeof createPipeline().execute === 'function'",
+          "(() => { const p = createPipeline(); p.use((ctx, next) => { ctx.a = 1; next(); }); p.use((ctx, next) => { ctx.b = 2; next(); }); const c = {}; p.execute(c); return c.a === 1 && c.b === 2; })()",
+          "(() => { const p = createPipeline(); p.use((ctx, next) => { ctx.a = 1; }); p.use((ctx, next) => { ctx.b = 2; next(); }); const c = {}; p.execute(c); return c.a === 1 && c.b === undefined; })()",
+          "(() => { const p = createPipeline(); p.use((ctx, next) => { ctx.timestamp = '2026-02-26'; next(); }); p.use((ctx, next) => { if (!ctx.user) { ctx.error = 'Not authenticated'; return; } next(); }); p.use((ctx, next) => { ctx.processed = true; next(); }); const c1 = { user: 'Alice', data: 'hello' }; p.execute(c1); return c1.timestamp && c1.processed === true && !c1.error; })()",
+          "(() => { const p = createPipeline(); p.use((ctx, next) => { ctx.timestamp = '2026-02-26'; next(); }); p.use((ctx, next) => { if (!ctx.user) { ctx.error = 'Not authenticated'; return; } next(); }); p.use((ctx, next) => { ctx.processed = true; next(); }); const c2 = { data: 'secret' }; p.execute(c2); return c2.timestamp && c2.error === 'Not authenticated' && c2.processed === undefined; })()"
+        ]
+      },
+      "hints": [
+        "Store middleware functions in an array with <code>middlewares.push(fn)</code>.",
+        "In <code>execute</code>, create a recursive <code>runNext</code> function that tracks the current index. Each call increments the index and invokes the next middleware.",
+        "Define <code>function runNext(index) { if (index < middlewares.length) middlewares[index](context, () => runNext(index + 1)); }</code> — then call <code>runNext(0)</code>.",
+        "The logger middleware: set <code>context.timestamp = new Date().toISOString()</code>, then call <code>next()</code>.",
+        "The auth middleware: check <code>if (!context.user)</code> — if missing, set <code>context.error = 'Not authenticated'</code> and <strong>do not</strong> call <code>next()</code>. Otherwise call <code>next()</code>.",
+        "The process middleware: set <code>context.processed = true</code>, then call <code>next()</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What is the main purpose of the <strong>Singleton</strong> pattern?",
+          "options": [
+            "To create a new object every time getInstance() is called",
+            "To ensure a class has only one instance and provide global access to it",
+            "To enable a class to inherit from multiple parent classes",
+            "To wrap an object with additional behavior without modifying its source"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "In the <strong>Observer</strong> pattern, what happens when a publisher emits an event?",
+          "options": [
+            "Only the most recently added subscriber is notified",
+            "The publisher directly calls a specific named method on each subscriber object",
+            "All registered callback functions for that event are invoked with the provided data",
+            "The event is queued and subscribers must manually poll for updates"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which pattern is demonstrated when you pass a comparator function to <code>Array.prototype.sort()</code>?",
+          "options": [
+            "Singleton — sort reuses the same internal algorithm",
+            "Factory — sort creates a new sorted array object",
+            "Decorator — the comparator wraps the default sort behavior",
+            "Strategy — the comparator is a swappable algorithm injected at call time"
+          ],
+          "correct": 3
+        }
+      ]
+    }
+  ],
+  "summary": "You explored five foundational <strong>design patterns</strong> in JavaScript. The <strong>Singleton</strong> ensures only one instance of an object exists, using closures or module scope for lazy initialization. The <strong>Observer/PubSub</strong> pattern decouples event producers from consumers — publishers emit events, and any number of subscribers react independently. The <strong>Factory</strong> pattern encapsulates object creation behind a function, hiding construction details from callers. The <strong>Strategy</strong> pattern makes algorithms interchangeable by injecting behavior as functions — a core example of composition over inheritance. The <strong>Decorator</strong> pattern wraps objects or functions to add new behavior (logging, caching, validation) without modifying the original code. Remember: patterns are tools, not rules — apply them when they solve a genuine problem, and keep your code simple when they don't.",
+  "nextLesson": 46
+}

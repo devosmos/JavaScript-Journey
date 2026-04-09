@@ -1,0 +1,166 @@
+{
+  "id": 34,
+  "slug": "asynchronous-javascript",
+  "title": "Asynchronous JavaScript",
+  "phase": 4,
+  "group": "Async & OOP",
+  "bloomLevel": "Understand",
+  "prerequisites": [11, 12],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Explain the difference between synchronous (blocking) and asynchronous (non-blocking) code execution",
+    "Use setTimeout, setInterval, clearTimeout, and clearInterval to schedule and cancel timed operations",
+    "Recognise the callback pattern and describe how callbacks enable asynchronous programming",
+    "Identify callback hell (pyramid of doom) and explain why deeply nested callbacks are problematic",
+    "Describe the JavaScript event loop at a high level: call stack, Web APIs, task queue, and the loop itself",
+    "Explain what a Promise represents conceptually and why it improves on plain callbacks"
+  ],
+  "review": ["functions", "closures", "callbacks"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Synchronous vs Asynchronous",
+      "content": "<p>By default, JavaScript executes code <strong>synchronously</strong> — one statement at a time, top to bottom. Each line must finish before the next one begins. If a task takes a long time (loading a file, fetching data from a server, waiting for a timer), everything else <strong>blocks</strong> and must wait.</p><p><strong>Asynchronous</strong> code solves this. Instead of waiting for a slow task to finish, JavaScript can start the task, move on to other work, and come back to handle the result when it's ready. This is called <strong>non-blocking</strong> execution.</p><p>Think of it like ordering food at a restaurant. Synchronous: you stand at the counter until your meal is ready, blocking other customers. Asynchronous: you place your order, take a number, sit down, and they call your number when the food is ready.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "JavaScript Is Single-Threaded",
+      "content": "JavaScript runs on a <strong>single thread</strong> — it can only do one thing at a time. This makes async programming essential: without it, a slow network request would freeze your entire page. Asynchronous APIs let the browser handle waiting in the background while JavaScript's single thread stays free to respond to user interactions."
+    },
+    {
+      "type": "code-example",
+      "title": "Blocking vs Non-Blocking",
+      "code": "// Synchronous (blocking) — each log waits for the previous one\nconsole.log(\"1 - Start\");\nconsole.log(\"2 - Middle\");\nconsole.log(\"3 - End\");\n// Output order: 1, 2, 3 — always in this order\n\nconsole.log(\"---\");\n\n// Asynchronous (non-blocking) — setTimeout schedules for later\nconsole.log(\"A - Start\");\nsetTimeout(function () {\n  console.log(\"B - This runs later (after 0ms delay!)\");\n}, 0);\nconsole.log(\"C - End\");\n// Output order: A, C, B — the timeout runs AFTER all synchronous code",
+      "explanation": "Even with a delay of <code>0</code> milliseconds, <code>setTimeout</code> does <em>not</em> run immediately. It schedules the callback to run <strong>after</strong> the current synchronous code finishes. This demonstrates non-blocking behaviour: JavaScript doesn't wait for the timer — it moves on to the next line.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "The Callback Pattern",
+      "content": "<p>A <strong>callback</strong> is a function you pass to another function, to be called later — usually when an asynchronous task completes. Callbacks are the oldest and simplest async pattern in JavaScript.</p><p>You've already seen callbacks: event listeners like <code>button.addEventListener('click', handleClick)</code> and array methods like <code>arr.forEach(item => ...)</code> all use callbacks. For async work, the idea is the same: \"Here's a function — call it when you're done.\"</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "setTimeout and setInterval",
+      "code": "// setTimeout — run once after a delay (milliseconds)\nsetTimeout(function () {\n  console.log(\"This runs after 1 second\");\n}, 1000);\n\n// setInterval — run repeatedly at an interval\nlet count = 0;\nconst intervalId = setInterval(function () {\n  count++;\n  console.log(\"Tick #\" + count);\n  if (count >= 3) {\n    clearInterval(intervalId); // Stop after 3 ticks\n    console.log(\"Interval cleared!\");\n  }\n}, 500);\n\nconsole.log(\"Timers scheduled — this prints first!\");",
+      "explanation": "<code>setTimeout(callback, ms)</code> runs the callback once after <code>ms</code> milliseconds. <code>setInterval(callback, ms)</code> runs the callback repeatedly every <code>ms</code> milliseconds until you call <code>clearInterval(id)</code>. Both return an ID you can use to cancel them. Notice that <code>\"Timers scheduled\"</code> prints first because the timers are non-blocking.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Writing Your Own Callback-Based Function",
+      "code": "// A function that simulates fetching user data asynchronously\nfunction fetchUser(userId, callback) {\n  console.log(\"Fetching user \" + userId + \"...\");\n\n  setTimeout(function () {\n    // Simulate data arriving after a delay\n    const user = { id: userId, name: \"Alice\", role: \"admin\" };\n    callback(user); // Call the callback with the result\n  }, 1500);\n}\n\n// Usage — pass a function that handles the result\nfetchUser(42, function (user) {\n  console.log(\"Got user:\", user.name); // \"Got user: Alice\"\n  console.log(\"Role:\", user.role);     // \"Role: admin\"\n});\n\nconsole.log(\"Request sent — not blocking!\");",
+      "explanation": "<code>fetchUser</code> accepts a <code>callback</code> parameter. After a simulated delay (using <code>setTimeout</code>), it calls that callback with the result. The caller provides a function to handle the data. This is the fundamental async callback pattern — the same approach used by Node.js APIs, AJAX libraries, and many other tools.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Callback Hell — The Pyramid of Doom",
+      "content": "<p>Callbacks work fine for a single async operation. But what happens when you need to do several async tasks <em>in sequence</em> — where each step depends on the result of the previous one? You end up nesting callbacks inside callbacks inside callbacks. This is called <strong>callback hell</strong> (or the <strong>pyramid of doom</strong>) because of the ever-growing indentation.</p><p>Callback hell makes code hard to read, hard to debug, and hard to maintain. Error handling becomes especially painful because you must handle errors at every level of nesting.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Beware of Callback Hell",
+      "content": "Deeply nested callbacks create code that is difficult to read, test, and debug. Each level of nesting adds indentation and makes the flow harder to follow. If you find yourself nesting more than 2–3 callbacks deep, it's a strong signal you should use <strong>Promises</strong> or <strong>async/await</strong> instead (covered in the next lessons). Recognising callback hell is the first step toward writing cleaner async code."
+    },
+    {
+      "type": "code-example",
+      "title": "Callback Hell Example",
+      "code": "// Simulating sequential async steps with nested callbacks\nfunction step1(callback) {\n  setTimeout(function () {\n    console.log(\"Step 1: Get user ID\");\n    callback(101);\n  }, 500);\n}\n\nfunction step2(userId, callback) {\n  setTimeout(function () {\n    console.log(\"Step 2: Get profile for user \" + userId);\n    callback({ userId: userId, name: \"Alice\" });\n  }, 500);\n}\n\nfunction step3(profile, callback) {\n  setTimeout(function () {\n    console.log(\"Step 3: Get posts for \" + profile.name);\n    callback([\"Post A\", \"Post B\"]);\n  }, 500);\n}\n\n// The \"pyramid of doom\" — nested callbacks\nstep1(function (userId) {\n  step2(userId, function (profile) {\n    step3(profile, function (posts) {\n      console.log(\"Done! Posts:\", posts);\n      // Imagine even more nesting here...\n    });\n  });\n});",
+      "explanation": "Each step depends on the result of the previous one, forcing each callback to be nested inside the last. With just three levels it's already hard to follow. Real applications might have five, six, or more levels — plus error handling at each one. This motivated the creation of Promises.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Introduction to Promises",
+      "content": "<p>A <strong>Promise</strong> is an object that represents a value that may not be available yet but will be resolved (or rejected) at some point in the future. Think of it as a receipt from a coffee shop: you don't have your coffee yet, but you have a <em>promise</em> that it will be ready soon.</p><p>A Promise is always in one of three states:</p><ul><li><strong>Pending</strong> — the operation is still in progress.</li><li><strong>Fulfilled</strong> — the operation completed successfully, and the Promise holds the result.</li><li><strong>Rejected</strong> — the operation failed, and the Promise holds the error reason.</li></ul><p>Promises solve callback hell by allowing you to <strong>chain</strong> <code>.then()</code> calls instead of nesting callbacks. We'll dive deep into creating and using Promises in the next lesson — for now, just understand the concept and why they exist.</p>"
+    },
+    {
+      "type": "text",
+      "title": "The JavaScript Event Loop",
+      "content": "<p>How does single-threaded JavaScript handle asynchronous operations without blocking? The answer is the <strong>event loop</strong>. Here's a simplified view of how it works:</p><ol><li><strong>Call Stack</strong> — where JavaScript executes function calls, one at a time. When a function is called, it's pushed onto the stack; when it returns, it's popped off.</li><li><strong>Web APIs</strong> — when you call something like <code>setTimeout</code>, the browser takes over. The timer runs in the browser's Web API environment, <em>not</em> on the call stack. This is how async work happens outside the single thread.</li><li><strong>Task Queue (Callback Queue)</strong> — when a Web API finishes (e.g., the timer expires), it places the callback into the task queue.</li><li><strong>Event Loop</strong> — a loop that continuously checks: \"Is the call stack empty? If so, take the first callback from the task queue and push it onto the call stack.\"</li></ol><p>This is why <code>setTimeout(fn, 0)</code> doesn't run immediately — the callback must wait in the queue until the call stack is empty.</p>"
+    },
+    {
+      "type": "diagram",
+      "title": "The Event Loop",
+      "src": "assets/diagrams/event-loop.svg",
+      "alt": "Diagram showing call stack, Web APIs, task queue, and event loop"
+    },
+    {
+      "type": "code-example",
+      "title": "Seeing the Event Loop in Action",
+      "code": "console.log(\"1 — Synchronous: pushed onto call stack, runs immediately\");\n\nsetTimeout(function () {\n  console.log(\"2 — Timeout callback: was in the task queue, runs last\");\n}, 0);\n\nconsole.log(\"3 — Synchronous: runs before the timeout callback\");\n\n// Output order:\n// 1 — Synchronous: pushed onto call stack, runs immediately\n// 3 — Synchronous: runs before the timeout callback\n// 2 — Timeout callback: was in the task queue, runs last",
+      "explanation": "Line 1 runs immediately (call stack). <code>setTimeout</code> hands the callback to the Web API and moves on — it does <strong>not</strong> wait. Line 3 runs next (still on the call stack). Only after the call stack is empty does the event loop move the timeout callback from the task queue to the call stack, so it prints last — even though the delay is 0ms.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Timers in Depth",
+      "content": "<p>JavaScript provides several timer functions:</p><ul><li><code>setTimeout(callback, ms)</code> — executes <code>callback</code> once after at least <code>ms</code> milliseconds. Returns a timer ID.</li><li><code>clearTimeout(id)</code> — cancels a pending <code>setTimeout</code>.</li><li><code>setInterval(callback, ms)</code> — executes <code>callback</code> repeatedly every <code>ms</code> milliseconds. Returns a timer ID.</li><li><code>clearInterval(id)</code> — cancels a running <code>setInterval</code>.</li><li><code>requestAnimationFrame(callback)</code> — schedules <code>callback</code> to run before the next screen repaint (typically ~60 times per second). Ideal for smooth animations. Unlike <code>setInterval</code>, it automatically pauses when the tab is hidden, saving resources.</li></ul><p>Important: the delay you pass to <code>setTimeout</code> or <code>setInterval</code> is a <strong>minimum</strong>, not a guarantee. The actual execution may be slightly later if the call stack is busy.</p>"
+    },
+    {
+      "type": "predict",
+      "title": "What Order Do These Print?",
+      "code": "console.log(\"A\");\n\nsetTimeout(function () {\n  console.log(\"B\");\n}, 0);\n\nsetTimeout(function () {\n  console.log(\"C\");\n}, 0);\n\nconsole.log(\"D\");",
+      "answer": "A\nD\nB\nC",
+      "explanation": "<code>\"A\"</code> prints first (synchronous). Both <code>setTimeout</code> callbacks are handed off to the Web API with a 0ms delay — they go into the task queue in order. <code>\"D\"</code> prints next (synchronous). Only after the call stack is empty does the event loop process the task queue: <code>\"B\"</code> first, then <code>\"C\"</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Simple Task Scheduler",
+      "prompt": "Create a <code>TaskScheduler</code> object using an IIFE or plain object that manages a queue of named tasks. Implement:<ul><li><code>addTask(name, delayMs, callback)</code> — schedules <code>callback</code> to run after <code>delayMs</code> milliseconds. Before running the callback, it should log <code>\"Running: \"</code> followed by the task name. Store the timeout ID so tasks can be cancelled.</li><li><code>cancelTask(name)</code> — cancels a scheduled task by name (using <code>clearTimeout</code>) and logs <code>\"Cancelled: \"</code> followed by the name.</li><li><code>listTasks()</code> — logs all currently scheduled (not yet run or cancelled) task names.</li></ul><p>Then: add a task <code>\"sendEmail\"</code> with a 1000ms delay that logs <code>\"Email sent!\"</code>. Add a task <code>\"saveData\"</code> with a 500ms delay that logs <code>\"Data saved!\"</code>. Cancel <code>\"sendEmail\"</code>. Call <code>listTasks()</code> to show only <code>\"saveData\"</code> remains.</p>",
+      "starterCode": "// Build your TaskScheduler here\n\n\n// Test it:\n// 1. Add \"sendEmail\" (1000ms) — callback logs \"Email sent!\"\n// 2. Add \"saveData\" (500ms) — callback logs \"Data saved!\"\n// 3. Cancel \"sendEmail\"\n// 4. Call listTasks() — should show only \"saveData\"\n",
+      "validation": {
+        "expectedOutput": "Cancelled: sendEmail",
+        "mustInclude": ["addTask", "cancelTask", "clearTimeout", "setTimeout"]
+      },
+      "hints": [
+        "Use an object (like a Map or plain {}) to store task names mapped to their timeout IDs.",
+        "In addTask: const id = setTimeout(function () { console.log(\"Running: \" + name); delete tasks[name]; callback(); }, delayMs); tasks[name] = id;",
+        "In cancelTask: clearTimeout(tasks[name]); delete tasks[name]; console.log(\"Cancelled: \" + name);",
+        "In listTasks: console.log(\"Scheduled tasks:\", Object.keys(tasks));",
+        "Full solution:\nconst TaskScheduler = (function () {\n  const tasks = {};\n  return {\n    addTask(name, delayMs, callback) {\n      tasks[name] = setTimeout(function () {\n        console.log(\"Running: \" + name);\n        delete tasks[name];\n        callback();\n      }, delayMs);\n    },\n    cancelTask(name) {\n      clearTimeout(tasks[name]);\n      delete tasks[name];\n      console.log(\"Cancelled: \" + name);\n    },\n    listTasks() {\n      console.log(\"Scheduled tasks:\", Object.keys(tasks));\n    }\n  };\n})();"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Why does setTimeout(fn, 0) NOT execute the callback immediately?",
+          "options": [
+            "Because 0 milliseconds is rounded up to 1 millisecond by the browser",
+            "Because the callback is placed in the task queue and must wait until the call stack is empty",
+            "Because setTimeout always adds a minimum 4ms delay",
+            "Because JavaScript pauses for one event loop cycle before running any function"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What is 'callback hell'?",
+          "options": [
+            "When a callback function throws an error that crashes the program",
+            "When too many event listeners are added to a single DOM element",
+            "When multiple asynchronous callbacks are deeply nested, making code hard to read and maintain",
+            "When a callback is called before the asynchronous operation finishes"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which of the following correctly describes the three states of a Promise?",
+          "options": [
+            "Open, Closed, Error",
+            "Pending, Fulfilled, Rejected",
+            "Waiting, Resolved, Failed",
+            "Queued, Running, Complete"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You learned the difference between synchronous (blocking) and asynchronous (non-blocking) code, and why async is essential in single-threaded JavaScript. You explored the callback pattern — passing functions to be called later — and saw how deeply nesting callbacks creates 'callback hell.' You got a high-level introduction to Promises (pending, fulfilled, rejected) as a cleaner alternative. You studied the event loop: how the call stack, Web APIs, task queue, and the loop itself work together to handle async operations. Finally, you practiced with timer functions — setTimeout, setInterval, clearTimeout, clearInterval — and learned that requestAnimationFrame is preferred for animations.",
+  "nextLesson": 35
+}

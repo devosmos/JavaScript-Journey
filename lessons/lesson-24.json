@@ -1,0 +1,142 @@
+{
+  "id": 24,
+  "slug": "forms-and-validation",
+  "title": "Forms & Validation",
+  "phase": 3,
+  "group": "The DOM & Interactivity",
+  "bloomLevel": "Apply",
+  "prerequisites": [22, 23],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Access form elements using the form property, the elements collection, and standard DOM selectors",
+    "Read and set input values for text fields, checkboxes, radio buttons, and select menus",
+    "Handle form-related events including submit, input, change, focus, and blur",
+    "Prevent default form submission with event.preventDefault and explain why it is necessary for client-side handling",
+    "Apply built-in HTML validation attributes such as required, minlength, maxlength, and pattern",
+    "Use the Constraint Validation API (checkValidity, reportValidity, setCustomValidity, and the validity object) to implement custom validation logic",
+    "Build a complete validated form with real-time feedback and user-friendly error messages"
+  ],
+  "review": ["DOM events", "DOM creation", "regex"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why Forms Matter",
+      "content": "<p>Forms are the primary way users <strong>send data</strong> to a web application — login credentials, search queries, registration details, payment information. In plain HTML a form submits its data to a server and the entire page reloads. With JavaScript you can <strong>intercept that process</strong>, validate the data on the client side, provide instant feedback, and decide whether (and how) to send the data — all without a page refresh.</p><p>In this lesson you will learn to access form elements, listen for form events, prevent default submission, validate inputs using both HTML attributes and the Constraint Validation API, and build a polished registration form with real-time error messages.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Accessing Form Elements and Reading Values",
+      "code": "document.body.innerHTML = `\n  <form id=\"profile-form\">\n    <input name=\"username\" type=\"text\" value=\"alice\">\n    <input name=\"email\" type=\"email\" value=\"alice@example.com\">\n    <select name=\"role\">\n      <option value=\"user\">User</option>\n      <option value=\"admin\" selected>Admin</option>\n    </select>\n    <input name=\"agree\" type=\"checkbox\" checked>\n    <button type=\"submit\">Save</button>\n  </form>\n`;\n\n// 1. Grab the form element\nconst form = document.querySelector(\"#profile-form\");\n\n// 2. Access inputs via the \"elements\" collection (by name)\nconsole.log(form.elements.username.value);  // \"alice\"\nconsole.log(form.elements.email.value);     // \"alice@example.com\"\nconsole.log(form.elements.role.value);      // \"admin\"\nconsole.log(form.elements.agree.checked);   // true\n\n// 3. You can also use standard selectors\nconst emailInput = form.querySelector('[name=\"email\"]');\nconsole.log(emailInput.value); // \"alice@example.com\"\n\n// 4. Setting values works the same way\nform.elements.username.value = \"bob\";\nform.elements.role.value = \"user\";\nform.elements.agree.checked = false;\n\nconsole.log(form.elements.username.value); // \"bob\"\nconsole.log(form.elements.role.value);     // \"user\"\nconsole.log(form.elements.agree.checked);  // false",
+      "explanation": "Every <code>&lt;form&gt;</code> element has an <code>elements</code> collection that lets you access its controls by <code>name</code> attribute — no need for <code>querySelector</code> on each one. For text-like inputs and selects you read <code>.value</code>; for checkboxes and radios you read <code>.checked</code>. You can also <strong>set</strong> these properties to update the form programmatically.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Form Events and Preventing Default Submission",
+      "code": "document.body.innerHTML = `\n  <form id=\"search-form\">\n    <input name=\"query\" type=\"text\" value=\"\">\n    <button type=\"submit\">Search</button>\n  </form>\n  <div id=\"output\"></div>\n`;\n\nconst form = document.querySelector(\"#search-form\");\nconst output = document.querySelector(\"#output\");\nconst queryInput = form.elements.query;\n\n// \"input\" fires on every keystroke\nqueryInput.addEventListener(\"input\", function (event) {\n  console.log(\"Typing: \" + event.target.value);\n});\n\n// \"focus\" and \"blur\"\nqueryInput.addEventListener(\"focus\", function () {\n  console.log(\"Input focused\");\n});\nqueryInput.addEventListener(\"blur\", function () {\n  console.log(\"Input blurred\");\n});\n\n// \"submit\" fires when the form is submitted\nform.addEventListener(\"submit\", function (event) {\n  // Without this, the browser navigates to a new page!\n  event.preventDefault();\n\n  const query = form.elements.query.value.trim();\n  if (query) {\n    output.textContent = \"You searched for: \" + query;\n    console.log(\"Submitted query: \" + query);\n  } else {\n    output.textContent = \"Please enter a search term.\";\n    console.log(\"Empty query — not submitted.\");\n  }\n});\n\n// Simulate interactions\nqueryInput.focus();\nqueryInput.value = \"JavaScript forms\";\nqueryInput.dispatchEvent(new Event(\"input\"));\nqueryInput.blur();\nform.dispatchEvent(new Event(\"submit\", { cancelable: true }));\nconsole.log(output.textContent);",
+      "explanation": "<code>event.preventDefault()</code> inside the <code>submit</code> handler stops the browser from performing its default action — navigating to the form's <code>action</code> URL and reloading the page. This is <strong>essential</strong> for any client-side form handling. The <code>input</code> event fires on every keystroke (great for live feedback), while <code>focus</code> and <code>blur</code> fire when the field gains or loses focus.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Client-Side Validation with HTML Attributes",
+      "code": "document.body.innerHTML = `\n  <form id=\"signup-form\" novalidate>\n    <input id=\"user\" name=\"username\" type=\"text\"\n           required minlength=\"3\" maxlength=\"20\"\n           placeholder=\"Username (3-20 chars)\">\n    <input id=\"pw\" name=\"password\" type=\"password\"\n           required minlength=\"8\"\n           placeholder=\"Password (min 8 chars)\">\n    <input id=\"em\" name=\"email\" type=\"email\"\n           required\n           placeholder=\"Email\">\n    <input id=\"zip\" name=\"zip\" type=\"text\"\n           required pattern=\"[0-9]{5}\"\n           placeholder=\"ZIP code (5 digits)\">\n    <button type=\"submit\">Sign Up</button>\n  </form>\n  <pre id=\"result\"></pre>\n`;\n\nconst form = document.querySelector(\"#signup-form\");\nconst result = document.querySelector(\"#result\");\n\nform.addEventListener(\"submit\", function (event) {\n  event.preventDefault();\n\n  const errors = [];\n  const f = form.elements;\n\n  if (!f.username.value.trim()) {\n    errors.push(\"Username is required.\");\n  } else if (f.username.value.length < 3) {\n    errors.push(\"Username must be at least 3 characters.\");\n  }\n\n  if (f.password.value.length < 8) {\n    errors.push(\"Password must be at least 8 characters.\");\n  }\n\n  if (!f.email.value.includes(\"@\")) {\n    errors.push(\"Please enter a valid email address.\");\n  }\n\n  if (!/^[0-9]{5}$/.test(f.zip.value)) {\n    errors.push(\"ZIP code must be exactly 5 digits.\");\n  }\n\n  if (errors.length > 0) {\n    result.textContent = \"Errors:\\n\" + errors.join(\"\\n\");\n    console.log(errors.join(\"; \"));\n  } else {\n    result.textContent = \"All valid! Ready to submit.\";\n    console.log(\"Form is valid!\");\n  }\n});\n\n// Test with invalid data\nform.elements.username.value = \"ab\";\nform.elements.password.value = \"short\";\nform.elements.email.value = \"bad-email\";\nform.elements.zip.value = \"12\";\nform.dispatchEvent(new Event(\"submit\", { cancelable: true }));\n\n// Test with valid data\nform.elements.username.value = \"alice\";\nform.elements.password.value = \"secure123\";\nform.elements.email.value = \"alice@example.com\";\nform.elements.zip.value = \"90210\";\nform.dispatchEvent(new Event(\"submit\", { cancelable: true }));",
+      "explanation": "HTML attributes like <code>required</code>, <code>minlength</code>, <code>maxlength</code>, and <code>pattern</code> declare validation rules directly in the markup. Adding <code>novalidate</code> on the form disables the browser's built-in popup messages so you can handle validation entirely in JavaScript. Here we manually check each field and collect error messages into an array — a straightforward approach you will see refined with the Constraint Validation API shortly.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key — Always Validate on the Server Too",
+      "content": "Client-side validation provides a better user experience — instant feedback without a round-trip to the server. However, it can <strong>always be bypassed</strong>. A user can disable JavaScript, modify the page with DevTools, or send a crafted HTTP request directly. <strong>Never rely on client-side validation alone.</strong><br><br>Think of it as two layers of protection:<ul><li><strong>Client-side:</strong> Quick feedback for honest users — catches typos and missing fields before submission.</li><li><strong>Server-side:</strong> The real security gate — rejects invalid or malicious data regardless of what the client sends.</li></ul>Always validate on the server, even if the client checks are thorough."
+    },
+    {
+      "type": "code-example",
+      "title": "The Constraint Validation API",
+      "code": "document.body.innerHTML = `\n  <form id=\"api-form\" novalidate>\n    <input id=\"age\" name=\"age\" type=\"number\" required min=\"18\" max=\"120\">\n    <input id=\"website\" name=\"website\" type=\"url\" required>\n    <input id=\"code\" name=\"code\" type=\"text\" required pattern=\"[A-Z]{3}-[0-9]{4}\"\n           title=\"Format: ABC-1234\">\n    <button type=\"submit\">Submit</button>\n  </form>\n  <pre id=\"log\"></pre>\n`;\n\nconst form = document.querySelector(\"#api-form\");\nconst log = document.querySelector(\"#log\");\nconst messages = [];\n\nfunction showValidity(input) {\n  const v = input.validity;\n  const name = input.name;\n\n  if (v.valid) {\n    messages.push(name + \": valid\");\n  } else {\n    // The validity object has boolean flags for each failure type\n    if (v.valueMissing)    messages.push(name + \": required but empty\");\n    if (v.typeMismatch)    messages.push(name + \": wrong type (expected \" + input.type + \")\");\n    if (v.patternMismatch) messages.push(name + \": does not match pattern\");\n    if (v.rangeUnderflow)  messages.push(name + \": below minimum (\" + input.min + \")\");\n    if (v.rangeOverflow)   messages.push(name + \": above maximum (\" + input.max + \")\");\n    if (v.tooShort)        messages.push(name + \": too short\");\n    if (v.tooLong)         messages.push(name + \": too long\");\n  }\n}\n\n// Test 1 — empty fields\nfor (const input of form.querySelectorAll(\"input\")) {\n  showValidity(input);\n}\nconsole.log(\"--- Empty fields ---\");\nmessages.forEach(m => console.log(m));\n\n// checkValidity returns true/false for the whole form\nconsole.log(\"Form valid?\", form.checkValidity()); // false\n\n// Test 2 — fill with invalid data\nmessages.length = 0;\nform.elements.age.value = \"10\";\nform.elements.website.value = \"not-a-url\";\nform.elements.code.value = \"abc\";\nfor (const input of form.querySelectorAll(\"input\")) {\n  showValidity(input);\n}\nconsole.log(\"--- Invalid data ---\");\nmessages.forEach(m => console.log(m));\n\n// Test 3 — valid data\nmessages.length = 0;\nform.elements.age.value = \"25\";\nform.elements.website.value = \"https://example.com\";\nform.elements.code.value = \"ABC-1234\";\nfor (const input of form.querySelectorAll(\"input\")) {\n  showValidity(input);\n}\nconsole.log(\"--- Valid data ---\");\nmessages.forEach(m => console.log(m));\nconsole.log(\"Form valid?\", form.checkValidity()); // true",
+      "explanation": "The <strong>Constraint Validation API</strong> is built into the browser. Every input has a <code>validity</code> object with boolean flags like <code>valueMissing</code>, <code>typeMismatch</code>, <code>patternMismatch</code>, <code>rangeUnderflow</code>, and more — each corresponding to an HTML validation attribute. <code>input.checkValidity()</code> returns <code>true</code> or <code>false</code>. <code>form.checkValidity()</code> checks <strong>all</strong> fields at once. You can also call <code>input.setCustomValidity(\"message\")</code> to set a custom error, and <code>input.reportValidity()</code> to display the browser's validation popup.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Real-Time Validation with Error Messages",
+      "code": "document.body.innerHTML = `\n  <form id=\"live-form\" novalidate>\n    <div>\n      <label>Username</label>\n      <input name=\"username\" type=\"text\" required minlength=\"3\">\n      <span class=\"error\" id=\"err-user\"></span>\n    </div>\n    <div>\n      <label>Email</label>\n      <input name=\"email\" type=\"email\" required>\n      <span class=\"error\" id=\"err-email\"></span>\n    </div>\n    <div>\n      <label>Password</label>\n      <input name=\"password\" type=\"password\" required minlength=\"8\"\n             pattern=\"(?=.*[0-9])(?=.*[a-z])(?=.*[A-Z]).{8,}\"\n             title=\"At least 8 characters, with uppercase, lowercase, and a number\">\n      <span class=\"error\" id=\"err-pw\"></span>\n    </div>\n    <button type=\"submit\">Register</button>\n    <p id=\"form-status\"></p>\n  </form>\n`;\n\nconst form = document.querySelector(\"#live-form\");\nconst status = document.querySelector(\"#form-status\");\n\nfunction validateField(input) {\n  const errSpan = form.querySelector(\"#err-\" + {\n    username: \"user\", email: \"email\", password: \"pw\"\n  }[input.name]);\n\n  // Use setCustomValidity for custom messages\n  if (input.validity.valueMissing) {\n    input.setCustomValidity(input.name + \" is required.\");\n  } else if (input.validity.tooShort) {\n    input.setCustomValidity(\n      input.name + \" must be at least \" + input.minLength + \" characters.\"\n    );\n  } else if (input.validity.typeMismatch) {\n    input.setCustomValidity(\"Please enter a valid \" + input.type + \".\");\n  } else if (input.validity.patternMismatch) {\n    input.setCustomValidity(input.title || \"Invalid format.\");\n  } else {\n    input.setCustomValidity(\"\"); // Clear = valid\n  }\n\n  const msg = input.validationMessage;\n  errSpan.textContent = msg;\n  console.log(input.name + \": \" + (msg || \"OK\"));\n}\n\n// Validate on every keystroke for real-time feedback\nfor (const input of form.querySelectorAll(\"input\")) {\n  input.addEventListener(\"input\", function () {\n    validateField(input);\n  });\n}\n\nform.addEventListener(\"submit\", function (event) {\n  event.preventDefault();\n  for (const input of form.querySelectorAll(\"input\")) {\n    validateField(input);\n  }\n  if (form.checkValidity()) {\n    status.textContent = \"Form submitted successfully!\";\n    console.log(\"SUBMIT: valid\");\n  } else {\n    status.textContent = \"Please fix the errors above.\";\n    console.log(\"SUBMIT: invalid\");\n  }\n});\n\n// Simulate typing in invalid data then fixing it\nconst user = form.elements.username;\nuser.value = \"ab\";\nuser.dispatchEvent(new Event(\"input\"));\nuser.value = \"alice\";\nuser.dispatchEvent(new Event(\"input\"));\n\nconst email = form.elements.email;\nemail.value = \"bad\";\nemail.dispatchEvent(new Event(\"input\"));\nemail.value = \"alice@example.com\";\nemail.dispatchEvent(new Event(\"input\"));\n\nconst pw = form.elements.password;\npw.value = \"weak\";\npw.dispatchEvent(new Event(\"input\"));\npw.value = \"Strong1pass\";\npw.dispatchEvent(new Event(\"input\"));\n\nform.dispatchEvent(new Event(\"submit\", { cancelable: true }));",
+      "explanation": "This example combines everything: HTML validation attributes, the Constraint Validation API, and real-time feedback. <code>setCustomValidity(\"message\")</code> marks the input as invalid and stores the message in <code>validationMessage</code>. Passing an empty string (<code>\"\"</code>) clears the custom error and marks the input valid again. By listening to the <code>input</code> event on each field, the user sees errors disappear the moment they correct them — a much better experience than waiting until submission.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Tip — Real-Time Validation UX",
+      "content": "Showing error messages <strong>as the user types</strong> (on the <code>input</code> event) gives instant feedback, but it can feel aggressive on a field the user hasn't finished filling out yet. A common UX pattern is to:<ol><li>Wait until the user <strong>leaves the field</strong> (<code>blur</code> event) to show the first error.</li><li>Once an error has been shown, switch to <strong>real-time</strong> validation (<code>input</code> event) so the error clears as soon as the user corrects it.</li></ol><code>input.addEventListener(\"blur\", () => { showError(input); touched = true; });<br>input.addEventListener(\"input\", () => { if (touched) showError(input); });</code><br><br>This \"validate on blur, clear on input\" pattern avoids annoying users while still providing quick feedback."
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — checkValidity and setCustomValidity",
+      "code": "document.body.innerHTML = `\n  <form id=\"test-form\" novalidate>\n    <input id=\"code\" type=\"text\" required pattern=\"[A-Z]{3}\">\n  </form>\n`;\n\nconst input = document.querySelector(\"#code\");\n\nconsole.log(input.checkValidity());\n\ninput.value = \"AB\";\nconsole.log(input.validity.patternMismatch);\nconsole.log(input.checkValidity());\n\ninput.value = \"ABC\";\nconsole.log(input.checkValidity());\n\ninput.setCustomValidity(\"Custom error!\");\nconsole.log(input.checkValidity());\nconsole.log(input.validationMessage);\n\ninput.setCustomValidity(\"\");\nconsole.log(input.checkValidity());",
+      "answer": "false\ntrue\nfalse\ntrue\nfalse\nCustom error!\ntrue",
+      "explanation": "An empty required field is invalid → <code>false</code>. With <code>\"AB\"</code> the pattern <code>[A-Z]{3}</code> doesn't match (needs exactly 3 uppercase letters), so <code>patternMismatch</code> is <code>true</code> and <code>checkValidity()</code> returns <code>false</code>. With <code>\"ABC\"</code> the pattern matches → <code>true</code>. But calling <code>setCustomValidity(\"Custom error!\")</code> overrides validity — the input is now invalid even though it matches the pattern, and <code>validationMessage</code> returns the custom string. Calling <code>setCustomValidity(\"\")</code> clears the custom error, restoring validity to <code>true</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Registration Form with Validation",
+      "prompt": "Build a registration form with full client-side validation. You are given a form with four fields: <strong>username</strong>, <strong>email</strong>, <strong>password</strong>, and <strong>confirmPassword</strong>. Implement:<ol><li>A function <code>validateForm()</code> that checks all four fields and returns an object <code>{ valid: Boolean, errors: Array }</code>.</li><li><strong>Username:</strong> required, 3–20 characters, letters and numbers only (<code>/^[a-zA-Z0-9]{3,20}$/</code>).</li><li><strong>Email:</strong> required, must contain <code>@</code> with text on both sides (<code>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/</code>).</li><li><strong>Password:</strong> required, at least 8 characters, must include at least one uppercase letter, one lowercase letter, and one digit.</li><li><strong>Confirm Password:</strong> must match the password field exactly.</li><li>A <code>submit</code> listener that calls <code>validateForm()</code>, displays errors in <code>#error-list</code>, and shows a success message in <code>#status</code> when valid.</li></ol>",
+      "starterCode": "document.body.innerHTML = `\n  <form id=\"reg-form\" novalidate>\n    <input name=\"username\" type=\"text\" value=\"\">\n    <input name=\"email\" type=\"email\" value=\"\">\n    <input name=\"password\" type=\"password\" value=\"\">\n    <input name=\"confirmPassword\" type=\"password\" value=\"\">\n    <button type=\"submit\">Register</button>\n    <ul id=\"error-list\"></ul>\n    <p id=\"status\"></p>\n  </form>\n`;\n\nconst form = document.querySelector(\"#reg-form\");\nconst errorList = document.querySelector(\"#error-list\");\nconst status = document.querySelector(\"#status\");\n\nfunction validateForm() {\n  const errors = [];\n  const f = form.elements;\n\n  // Your code here:\n  // Check username (required, 3-20 chars, alphanumeric)\n\n  // Check email (required, valid format)\n\n  // Check password (required, 8+ chars, upper + lower + digit)\n\n  // Check confirmPassword (must match password)\n\n  return { valid: errors.length === 0, errors };\n}\n\n// Add a submit listener that calls validateForm\n// Show errors in #error-list, or success in #status\n// Your code here\n\n\n// Test your solution:\nform.elements.username.value = \"\";\nform.elements.email.value = \"bad\";\nform.elements.password.value = \"short\";\nform.elements.confirmPassword.value = \"nope\";\nform.dispatchEvent(new Event(\"submit\", { cancelable: true }));\nconsole.log(\"Errors:\", errorList.children.length); // should be > 0\n\nform.elements.username.value = \"alice\";\nform.elements.email.value = \"alice@example.com\";\nform.elements.password.value = \"Secure1pw\";\nform.elements.confirmPassword.value = \"Secure1pw\";\nform.dispatchEvent(new Event(\"submit\", { cancelable: true }));\nconsole.log(\"Status:\", status.textContent); // should indicate success",
+      "validation": {
+        "tests": [
+          "typeof validateForm === 'function'",
+          "form.elements.username.value = ''; const r1 = validateForm(); r1.valid === false && r1.errors.length > 0",
+          "form.elements.username.value = 'ab'; const r2 = validateForm(); r2.errors.some(e => e.toLowerCase().includes('username'))",
+          "form.elements.username.value = 'alice'; form.elements.email.value = 'bad'; const r3 = validateForm(); r3.errors.some(e => e.toLowerCase().includes('email'))",
+          "form.elements.username.value = 'alice'; form.elements.email.value = 'a@b.com'; form.elements.password.value = 'short'; const r4 = validateForm(); r4.errors.some(e => e.toLowerCase().includes('password'))",
+          "form.elements.username.value = 'alice'; form.elements.email.value = 'a@b.com'; form.elements.password.value = 'Secure1pw'; form.elements.confirmPassword.value = 'wrong'; const r5 = validateForm(); r5.errors.some(e => e.toLowerCase().includes('match'))",
+          "form.elements.username.value = 'alice'; form.elements.email.value = 'a@b.com'; form.elements.password.value = 'Secure1pw'; form.elements.confirmPassword.value = 'Secure1pw'; const r6 = validateForm(); r6.valid === true && r6.errors.length === 0"
+        ]
+      },
+      "hints": [
+        "Use <code>/^[a-zA-Z0-9]{3,20}$/.test(f.username.value)</code> to validate the username — it must be 3–20 alphanumeric characters.",
+        "For email, test with <code>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(f.email.value)</code>.",
+        "Check the password length first (<code>f.password.value.length >= 8</code>), then use regex tests: <code>/[A-Z]/.test(pw)</code>, <code>/[a-z]/.test(pw)</code>, <code>/[0-9]/.test(pw)</code>.",
+        "For confirm password, simply compare: <code>f.confirmPassword.value === f.password.value</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does <code>event.preventDefault()</code> do inside a form's <code>submit</code> event handler?",
+          "options": [
+            "It removes all event listeners from the form",
+            "It clears all input values in the form",
+            "It stops the browser from submitting the form and reloading the page",
+            "It prevents the form from firing any future events"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which property of an input's <code>validity</code> object is <code>true</code> when a <code>required</code> field is left empty?",
+          "options": [
+            "validity.typeMismatch",
+            "validity.valueMissing",
+            "validity.patternMismatch",
+            "validity.tooShort"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What happens when you call <code>input.setCustomValidity(\"Error!\")</code> followed by <code>input.checkValidity()</code>?",
+          "options": [
+            "checkValidity returns true because the custom message is just a label",
+            "checkValidity throws an error because custom messages are not allowed",
+            "checkValidity returns false because a non-empty custom validity string makes the input invalid",
+            "checkValidity ignores custom validity and only checks HTML attributes"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You can now access form controls through <code>form.elements</code> and read or set their values with <code>.value</code> and <code>.checked</code>. You know how to listen for key form events — <code>submit</code>, <code>input</code>, <code>change</code>, <code>focus</code>, and <code>blur</code> — and why <code>event.preventDefault()</code> is essential for client-side form handling. You can validate inputs using HTML attributes like <code>required</code>, <code>minlength</code>, and <code>pattern</code>, and enhance validation with the Constraint Validation API: <code>checkValidity()</code>, <code>reportValidity()</code>, <code>setCustomValidity()</code>, and the <code>validity</code> object's flags (<code>valueMissing</code>, <code>typeMismatch</code>, <code>patternMismatch</code>, and more). Most importantly, you learned to build forms with real-time error feedback — and to always validate on the server too, because client-side checks can be bypassed. These skills prepare you to handle user input in any web application.",
+  "nextLesson": 25
+}

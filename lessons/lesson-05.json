@@ -1,0 +1,162 @@
+{
+  "id": 5,
+  "slug": "strings-and-template-literals",
+  "title": "Strings & Template Literals",
+  "phase": 1,
+  "group": "Foundations & Primitives",
+  "bloomLevel": "Apply",
+  "prerequisites": [2, 4],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Create strings using single quotes, double quotes, and backticks",
+    "Access individual characters and determine string length",
+    "Use common string methods to search, extract, and transform text",
+    "Build dynamic strings with template literals and interpolation",
+    "Recognise tagged templates and understand their purpose",
+    "Use the Math object for rounding, random numbers, and other calculations"
+  ],
+  "review": ["variables", "operators"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Creating Strings",
+      "content": "<p>JavaScript gives you <strong>three</strong> ways to create a string literal:</p><ul><li><code>'single quotes'</code></li><li><code>\"double quotes\"</code></li><li><code>`backticks`</code> (template literals — ES6+)</li></ul><p>Single and double quotes behave identically. Backticks unlock <strong>interpolation</strong> and <strong>multi-line strings</strong>, which we'll explore shortly. Pick one quoting style for plain strings and stay consistent throughout a project.</p><p>Strings are <strong>sequences of UTF-16 code units</strong>. They are <em>primitives</em>, yet JavaScript auto-wraps them with a <code>String</code> object when you call methods on them, so you get the best of both worlds.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Three Ways to Write a String",
+      "code": "const single = 'Hello, world!';\nconst double = \"Hello, world!\";\nconst backtick = `Hello, world!`;\n\nconsole.log(single === double);   // true\nconsole.log(double === backtick); // true\n\n// Embed quotes easily by mixing styles\nconst phrase1 = \"It's a lovely day\";\nconst phrase2 = 'She said \"hello\"';\nconst phrase3 = `She said \"It's great\"`; // backticks handle both\n\nconsole.log(phrase1);\nconsole.log(phrase2);\nconsole.log(phrase3);",
+      "explanation": "All three syntaxes produce identical string values. Backticks are the most flexible because they can contain both single and double quotes without escaping, and they support interpolation.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "String Length & Character Access",
+      "content": "<p>Every string has a <code>.length</code> property that returns the number of UTF-16 code units. You can access individual characters with <strong>bracket notation</strong>, <code>.charAt()</code>, or the newer <code>.at()</code>.</p><table><tr><th>Syntax</th><th>Example</th><th>Negative Index?</th></tr><tr><td><code>str[i]</code></td><td><code>\"abc\"[0]</code> → <code>\"a\"</code></td><td>No — returns <code>undefined</code></td></tr><tr><td><code>str.charAt(i)</code></td><td><code>\"abc\".charAt(1)</code> → <code>\"b\"</code></td><td>No — returns <code>\"\"</code></td></tr><tr><td><code>str.at(i)</code></td><td><code>\"abc\".at(-1)</code> → <code>\"c\"</code></td><td><strong>Yes</strong> — counts from the end</td></tr></table><p><code>.at()</code> (ES2022) is handy when you need the last character without calculating <code>str.length - 1</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Length & Character Access",
+      "code": "const word = \"JavaScript\";\n\nconsole.log(word.length);    // 10\nconsole.log(word[0]);        // \"J\"\nconsole.log(word.charAt(4)); // \"S\"\nconsole.log(word.at(-1));    // \"t\" — last character\nconsole.log(word.at(-3));    // \"i\" — third from end\n\n// Out-of-range behaviour\nconsole.log(word[99]);        // undefined\nconsole.log(word.charAt(99)); // \"\" (empty string)\nconsole.log(word.at(99));     // undefined",
+      "explanation": "Bracket notation is the most common approach. Use <code>.at()</code> when you need to count from the end — <code>.at(-1)</code> is cleaner than <code>word[word.length - 1]</code>.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Strings Are Immutable",
+      "content": "Once a string is created, <strong>you cannot change its individual characters</strong>. Methods like <code>.toUpperCase()</code> or <code>.replace()</code> always return a <em>new</em> string — the original is never modified. For example: <code>let s = \"hello\"; s[0] = \"H\";</code> silently fails (or throws in strict mode). You must reassign: <code>s = \"H\" + s.slice(1);</code>."
+    },
+    {
+      "type": "text",
+      "title": "Common String Methods",
+      "content": "<p>JavaScript strings come with a rich set of built-in methods. Here are the ones you'll reach for most often:</p><h4>Case Conversion</h4><ul><li><code>.toUpperCase()</code> / <code>.toLowerCase()</code> — return a new string in the specified case.</li></ul><h4>Trimming Whitespace</h4><ul><li><code>.trim()</code> — removes whitespace from both ends.</li><li><code>.trimStart()</code> / <code>.trimEnd()</code> — remove from one side only.</li></ul><h4>Searching</h4><ul><li><code>.includes(sub)</code> — returns <code>true</code> if <code>sub</code> is found.</li><li><code>.startsWith(sub)</code> / <code>.endsWith(sub)</code> — checks the beginning or end.</li><li><code>.indexOf(sub)</code> — returns the first index where <code>sub</code> appears, or <code>-1</code>.</li></ul><h4>Extracting</h4><ul><li><code>.slice(start, end)</code> — extracts a section (supports negative indices).</li><li><code>.substring(start, end)</code> — similar to slice but no negative indices.</li></ul><h4>Replacing</h4><ul><li><code>.replace(search, replacement)</code> — replaces the <strong>first</strong> match.</li><li><code>.replaceAll(search, replacement)</code> — replaces <strong>every</strong> match.</li></ul><h4>Splitting & Repeating</h4><ul><li><code>.split(separator)</code> — splits the string into an array.</li><li><code>.repeat(n)</code> — repeats the string <code>n</code> times.</li></ul><h4>Padding</h4><ul><li><code>.padStart(len, fill)</code> / <code>.padEnd(len, fill)</code> — pad to a target length.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "String Methods in Action",
+      "code": "const greeting = \"  Hello, World!  \";\n\n// Case & trimming\nconsole.log(greeting.trim());              // \"Hello, World!\"\nconsole.log(greeting.trim().toUpperCase()); // \"HELLO, WORLD!\"\nconsole.log(greeting.trim().toLowerCase()); // \"hello, world!\"\n\n// Searching\nconsole.log(\"JavaScript\".includes(\"Script\")); // true\nconsole.log(\"JavaScript\".startsWith(\"Java\")); // true\nconsole.log(\"JavaScript\".endsWith(\"pt\"));     // true\nconsole.log(\"JavaScript\".indexOf(\"a\"));       // 1 (first occurrence)\n\n// Extracting\nconsole.log(\"JavaScript\".slice(0, 4));  // \"Java\"\nconsole.log(\"JavaScript\".slice(-6));    // \"Script\"\n\n// Replacing\nconsole.log(\"aabbcc\".replace(\"b\", \"X\"));    // \"aaXbcc\" — first only\nconsole.log(\"aabbcc\".replaceAll(\"b\", \"X\")); // \"aaXXcc\" — all\n\n// Split, repeat, pad\nconsole.log(\"a-b-c\".split(\"-\"));       // [\"a\", \"b\", \"c\"]\nconsole.log(\"ha\".repeat(3));            // \"hahaha\"\nconsole.log(\"42\".padStart(5, \"0\"));     // \"00042\"\nconsole.log(\"hi\".padEnd(6, \"!\"));       // \"hi!!!!\"",
+      "explanation": "Every method returns a <em>new</em> string (remember: strings are immutable). <code>.slice()</code> is generally preferred over <code>.substring()</code> because it supports negative indices. <code>.replaceAll()</code> (ES2021) saves you from using a regex with the global flag.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Template Literals & Interpolation",
+      "content": "<p><strong>Template literals</strong> (backtick strings) have two superpowers over regular quotes:</p><ol><li><strong>Expression interpolation</strong> — embed any JavaScript expression inside <code>${ }</code>.</li><li><strong>Multi-line strings</strong> — line breaks are preserved as-is without needing <code>\\n</code>.</li></ol><p>Any valid expression can go inside <code>${ }</code>: variables, arithmetic, function calls, ternaries — anything that produces a value.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Template Literals & Interpolation",
+      "code": "const name = \"Alice\";\nconst age = 30;\n\n// Interpolation replaces string concatenation\nconsole.log(`Hello, ${name}! You are ${age} years old.`);\n// \"Hello, Alice! You are 30 years old.\"\n\n// Expressions inside ${ }\nconsole.log(`Next year you'll be ${age + 1}.`);\nconsole.log(`Name uppercased: ${name.toUpperCase()}`);\nconsole.log(`Status: ${age >= 18 ? \"adult\" : \"minor\"}`);\n\n// Multi-line strings\nconst html = `\n<div class=\"card\">\n  <h2>${name}</h2>\n  <p>Age: ${age}</p>\n</div>\n`;\nconsole.log(html);",
+      "explanation": "Template literals make string building readable and concise. Before ES6, you had to use awkward concatenation: <code>\"Hello, \" + name + \"! You are \" + age + \" years old.\"</code>. With backticks, everything flows naturally.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Prefer Template Literals for Dynamic Strings",
+      "content": "Whenever you need to combine variables or expressions into a string, reach for backticks instead of <code>+</code> concatenation. Template literals are easier to read, less error-prone (no missing spaces), and handle multi-line text without <code>\\n</code>. Reserve single or double quotes for simple, static strings."
+    },
+    {
+      "type": "text",
+      "title": "Tagged Templates (Brief Intro)",
+      "content": "<p>A <strong>tagged template</strong> is a template literal prefixed with a function name — the function receives the string pieces and the interpolated values as separate arguments, letting you customise how the final string is built.</p><pre><code>function tag(strings, ...values) { /* ... */ }\ntag`Hello ${name}, you are ${age}.`;</code></pre><p>The <code>strings</code> parameter is an array of the static parts (<code>[\"Hello \", \", you are \", \".\"]</code>) and <code>values</code> receives each interpolated expression. Tagged templates power many popular libraries — for example, <code>styled-components</code> uses them for CSS-in-JS, and GraphQL libraries use <code>gql`...`</code>.</p><p>You don't need to write your own tagged templates yet, but <strong>recognising the syntax</strong> will help you understand many real-world codebases.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Tagged Template Example",
+      "code": "function highlight(strings, ...values) {\n  let result = \"\";\n  strings.forEach((str, i) => {\n    result += str;\n    if (i < values.length) {\n      result += `**${values[i]}**`; // wrap each value in **\n    }\n  });\n  return result;\n}\n\nconst item = \"JavaScript\";\nconst price = 0; // it's free!\n\nconst message = highlight`Learning ${item} costs ${price} dollars!`;\nconsole.log(message);\n// \"Learning **JavaScript** costs **0** dollars!\"",
+      "explanation": "The <code>highlight</code> tag function receives the static string fragments and the interpolated values separately. It wraps every interpolated value in <code>**</code> markers. This pattern is the foundation of many libraries — <code>styled-components</code>, <code>lit-html</code>, and <code>graphql-tag</code> all use tagged templates under the hood.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "The Math Object",
+      "content": "<p>JavaScript has no dedicated math syntax beyond arithmetic operators. Instead, the built-in <code>Math</code> object provides constants and static methods for common mathematical operations.</p><table><tr><th>Method / Constant</th><th>Description</th><th>Example</th></tr><tr><td><code>Math.PI</code></td><td>π ≈ 3.14159</td><td><code>Math.PI</code></td></tr><tr><td><code>Math.abs(x)</code></td><td>Absolute value</td><td><code>Math.abs(-7)</code> → <code>7</code></td></tr><tr><td><code>Math.round(x)</code></td><td>Round to nearest integer</td><td><code>Math.round(4.5)</code> → <code>5</code></td></tr><tr><td><code>Math.floor(x)</code></td><td>Round <strong>down</strong></td><td><code>Math.floor(4.9)</code> → <code>4</code></td></tr><tr><td><code>Math.ceil(x)</code></td><td>Round <strong>up</strong></td><td><code>Math.ceil(4.1)</code> → <code>5</code></td></tr><tr><td><code>Math.max(...)</code></td><td>Largest of given values</td><td><code>Math.max(3, 7, 2)</code> → <code>7</code></td></tr><tr><td><code>Math.min(...)</code></td><td>Smallest of given values</td><td><code>Math.min(3, 7, 2)</code> → <code>2</code></td></tr><tr><td><code>Math.sqrt(x)</code></td><td>Square root</td><td><code>Math.sqrt(25)</code> → <code>5</code></td></tr><tr><td><code>Math.pow(b, e)</code></td><td>Power (<code>b ** e</code>)</td><td><code>Math.pow(2, 3)</code> → <code>8</code></td></tr><tr><td><code>Math.random()</code></td><td>Random float in [0, 1)</td><td><code>Math.random()</code></td></tr></table><p><code>Math.random()</code> returns a number ≥ 0 and &lt; 1. To get a random <em>integer</em> in a range, combine it with <code>Math.floor()</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "The Math Object in Practice",
+      "code": "// Constants\nconsole.log(Math.PI);           // 3.141592653589793\n\n// Rounding\nconsole.log(Math.round(4.5));   // 5\nconsole.log(Math.floor(4.9));   // 4\nconsole.log(Math.ceil(4.1));    // 5\n\n// Min, Max, Abs\nconsole.log(Math.max(10, 5, 8));  // 10\nconsole.log(Math.min(10, 5, 8));  // 5\nconsole.log(Math.abs(-42));       // 42\n\n// Square root & power\nconsole.log(Math.sqrt(64));     // 8\nconsole.log(Math.pow(3, 4));    // 81  (same as 3 ** 4)\n\n// Random integer between 1 and 6 (inclusive) — a dice roll!\nconst die = Math.floor(Math.random() * 6) + 1;\nconsole.log(`You rolled a ${die}`);",
+      "explanation": "<code>Math.floor(Math.random() * 6) + 1</code> is the classic formula for a random integer in a range. <code>Math.random()</code> gives a decimal from 0 (inclusive) to 1 (exclusive), multiplying by 6 gives 0–5.999…, flooring gives 0–5, and adding 1 shifts it to 1–6.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output",
+      "code": "const lang = \"JavaScript\";\nconsole.log(lang.slice(4));\nconsole.log(lang.includes(\"script\"));\nconsole.log(`${lang.length} chars`);\nconsole.log(\"ha\".repeat(2) + \"!\");",
+      "answer": "Script\nfalse\n10 chars\nhaha!",
+      "explanation": "<code>lang.slice(4)</code> extracts from index 4 to the end → <code>\"Script\"</code>. <code>.includes(\"script\")</code> is <strong>case-sensitive</strong> — the capital \"S\" in the original means lowercase <code>\"script\"</code> is not found, so it returns <code>false</code>. <code>lang.length</code> is <code>10</code>, which gets interpolated into the template literal → <code>\"10 chars\"</code>. <code>\"ha\".repeat(2)</code> produces <code>\"haha\"</code>, then <code>+ \"!\"</code> gives <code>\"haha!\"</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Random Integer Greeting",
+      "prompt": "Write a function called <code>randomGreeting</code> that takes a <code>name</code> parameter and returns a template-literal string in the format:<br><code>\"Hello, NAME! Your lucky number is X.\"</code><br>where <code>NAME</code> is the name converted to <strong>uppercase</strong> and <code>X</code> is a random integer between <strong>1 and 100</strong> (inclusive). Use <code>Math.floor()</code> and <code>Math.random()</code>. Then call the function with <code>\"Alice\"</code> and log the result.",
+      "starterCode": "// 1. Define the function randomGreeting(name)\n\n\n// 2. Inside: generate a random integer 1–100\n\n\n// 3. Return a template literal with the uppercased name and the number\n\n\n// 4. Call the function and log the result\nconsole.log(randomGreeting(\"Alice\"));\n",
+      "validation": "output.includes('Hello, ALICE!') && output.includes('lucky number is') && code.includes('Math.floor') && code.includes('Math.random') && code.includes('toUpperCase')",
+      "hints": [
+        "Random integer 1–100: Math.floor(Math.random() * 100) + 1",
+        "Uppercase the name with name.toUpperCase() inside the template literal.",
+        "function randomGreeting(name) {\n  const num = Math.floor(Math.random() * 100) + 1;\n  return `Hello, ${name.toUpperCase()}! Your lucky number is ${num}.`;\n}\nconsole.log(randomGreeting(\"Alice\"));"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Which method returns true if a string contains a given substring (case-sensitive)?",
+          "options": [
+            ".indexOf()",
+            ".includes()",
+            ".search()",
+            ".match()"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What does `\"hello\".slice(1, 3)` return?",
+          "options": [
+            "\"hel\"",
+            "\"ell\"",
+            "\"el\"",
+            "\"llo\""
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which expression produces a random integer from 0 to 9 (inclusive)?",
+          "options": [
+            "Math.random() * 10",
+            "Math.round(Math.random() * 10)",
+            "Math.floor(Math.random() * 10)",
+            "Math.ceil(Math.random() * 10)"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You explored JavaScript strings in depth — from creation with single quotes, double quotes, and backticks, through character access (.charAt, bracket notation, .at), to a toolkit of methods for searching (.includes, .startsWith, .indexOf), extracting (.slice, .substring), transforming (.toUpperCase, .replace, .replaceAll, .split, .trim, .repeat, .padStart, .padEnd), and more. Template literals with ${} make dynamic strings clean and readable, while tagged templates unlock advanced patterns used by popular libraries. Finally, the Math object gives you rounding (floor, ceil, round), random numbers, min/max, absolute values, and more — with the classic Math.floor(Math.random() * range) + min formula for random integers.",
+  "nextLesson": 6
+}

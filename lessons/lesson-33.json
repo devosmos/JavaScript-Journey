@@ -1,0 +1,150 @@
+{
+  "id": 33,
+  "slug": "modules",
+  "title": "Modules",
+  "phase": 4,
+  "group": "Async & OOP",
+  "bloomLevel": "Understand",
+  "prerequisites": [11, 32],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Explain why modules exist and the problems they solve (global scope pollution, code organization, reusability)",
+    "Read and write ES Module syntax including named exports, default exports, and various import forms",
+    "Distinguish between named and default exports and apply conventions for choosing between them",
+    "Describe how module scope differs from script scope and why modules run in strict mode by default",
+    "Explain how dynamic import() enables lazy loading and code splitting"
+  ],
+  "review": ["functions", "classes", "scope"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why Modules?",
+      "content": "<p>As applications grow, putting all code in one file — or loading many scripts that share the global scope — becomes unmanageable. Variables collide, dependencies are unclear, and reusing code across projects means copy-pasting.</p><p><strong>Modules</strong> solve these problems by giving each file its own scope. A module explicitly <strong>exports</strong> the values it wants to share and <strong>imports</strong> only what it needs from other modules. This provides:</p><ul><li><strong>Encapsulation</strong> — internal details stay private.</li><li><strong>Clear dependencies</strong> — imports at the top of the file show exactly what a module relies on.</li><li><strong>Reusability</strong> — export once, import anywhere.</li><li><strong>No global pollution</strong> — top-level variables are scoped to the module, not the global object.</li></ul>"
+    },
+    {
+      "type": "text",
+      "title": "ES Module Syntax Overview",
+      "content": "<p>Since ES2015, JavaScript has a native module system built into the language: <strong>ES Modules</strong> (ESM). In the browser you load a module with <code>&lt;script type=\"module\" src=\"app.js\"&gt;</code>. In Node.js you use <code>.mjs</code> files or set <code>\"type\": \"module\"</code> in <code>package.json</code>.</p><p>The two key statements are <code>export</code> (make a value available to other modules) and <code>import</code> (bring in a value from another module). Let's look at the syntax in detail.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Named Exports and Imports",
+      "code": "// ---- math.js ----\n// Named exports: each value is exported by name\nexport const PI = 3.14159;\n\nexport function add(a, b) {\n  return a + b;\n}\n\nexport function multiply(a, b) {\n  return a * b;\n}\n\n// ---- app.js ----\n// Import specific named exports (using curly braces)\nimport { PI, add, multiply } from './math.js';\n\nconsole.log(PI);            // 3.14159\nconsole.log(add(2, 3));     // 5\nconsole.log(multiply(4, 5)); // 20\n\n// You can also rename imports with 'as'\nimport { add as sum } from './math.js';\nconsole.log(sum(10, 20));   // 30\n\n// Or import everything as a namespace object\nimport * as MathUtils from './math.js';\nconsole.log(MathUtils.PI);          // 3.14159\nconsole.log(MathUtils.multiply(3, 7)); // 21",
+      "explanation": "Named exports use the <code>export</code> keyword before a declaration. Importers pull in specific names using curly braces <code>{ }</code>. You can rename with <code>as</code>, or grab everything into a namespace object with <code>* as Name</code>. This code shows the syntax but cannot run in the sandbox because modules require separate files loaded by the browser's module system.",
+      "runnable": false
+    },
+    {
+      "type": "code-example",
+      "title": "Default Exports and Imports",
+      "code": "// ---- Logger.js ----\n// A module can have ONE default export\nexport default class Logger {\n  constructor(prefix) {\n    this.prefix = prefix;\n  }\n\n  log(message) {\n    console.log(`[${this.prefix}] ${message}`);\n  }\n}\n\n// ---- app.js ----\n// Default imports do NOT use curly braces\n// You can name the import anything you like\nimport Logger from './Logger.js';\n\nconst logger = new Logger('App');\nlogger.log('Started'); // [App] Started\n\n// You can combine default and named imports\n// import Logger, { helperFn } from './Logger.js';",
+      "explanation": "A <strong>default export</strong> is the \"main\" value a module provides. Each module may have at most one. When importing, you omit the curly braces and can choose any name. Default exports are common for modules that export a single class or function.",
+      "runnable": false
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Prefer Named Exports",
+      "content": "Named exports make refactoring safer because your editor can auto-complete and rename them across files. Default exports can be imported under <em>any</em> name, which can lead to inconsistency (<code>import Foo from './Logger.js'</code> works just fine). A widely used convention: <strong>use named exports by default</strong> and reserve default exports for modules that genuinely export a single primary value, such as a class or a component."
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Module Scope and Strict Mode",
+      "content": "Every ES Module gets its own <strong>top-level scope</strong>. A variable declared at the top of a module is <em>not</em> added to the global <code>window</code> object — it is only visible inside that module (and to anything that explicitly imports it). Additionally, modules run in <strong>strict mode automatically</strong>; you do not need to write <code>\"use strict\";</code>. This means common mistakes like assigning to undeclared variables or using <code>with</code> will throw errors immediately."
+    },
+    {
+      "type": "text",
+      "title": "Dynamic Imports",
+      "content": "<p>Static <code>import</code> declarations must appear at the top level of a module and are resolved before any code runs. Sometimes you want to load a module <strong>on demand</strong> — for example, only when a user clicks a button or navigates to a certain page. This is called <strong>dynamic import</strong>.</p><p>The <code>import()</code> expression (note the parentheses — it looks like a function call) returns a <strong>Promise</strong> that resolves to the module's namespace object. Because it returns a Promise, you can use <code>.then()</code> or <code>await</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Dynamic import() Syntax",
+      "code": "// Static import — resolved at load time, must be top-level\nimport { add } from './math.js';\n\n// Dynamic import — resolved at runtime, returns a Promise\nbutton.addEventListener('click', async () => {\n  const { multiply } = await import('./math.js');\n  console.log(multiply(6, 7)); // 42\n});\n\n// You can also use .then() instead of await\nimport('./math.js').then(module => {\n  console.log(module.add(10, 20)); // 30\n});",
+      "explanation": "Dynamic <code>import()</code> is useful for <strong>code splitting</strong> — loading parts of your application only when needed. Bundlers like Webpack and Vite recognise <code>import()</code> calls and automatically split those modules into separate files. The result is a namespace object containing all the module's exports.",
+      "runnable": false
+    },
+    {
+      "type": "text",
+      "title": "Module Patterns Before ES Modules",
+      "content": "<p>Before ES Modules existed, developers used clever patterns to simulate module behaviour. Two of the most common are the <strong>IIFE (Immediately Invoked Function Expression)</strong> and the <strong>Revealing Module Pattern</strong>. Both rely on the fact that functions create their own scope — variables declared inside a function are not visible outside it.</p><p>You may encounter these in older codebases or libraries. Understanding them also reinforces how scope and closures work.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "IIFE — The Original Module",
+      "code": "// An IIFE creates a private scope\nconst Counter = (function () {\n  // Private — not accessible outside the IIFE\n  let count = 0;\n\n  // Return an object with public methods (a \"module\")\n  return {\n    increment() {\n      count++;\n      return count;\n    },\n    decrement() {\n      count--;\n      return count;\n    },\n    getCount() {\n      return count;\n    }\n  };\n})();\n\nconsole.log(Counter.increment()); // 1\nconsole.log(Counter.increment()); // 2\nconsole.log(Counter.decrement()); // 1\nconsole.log(Counter.getCount());  // 1\n\n// The private variable is truly hidden\nconsole.log(Counter.count);       // undefined",
+      "explanation": "The function executes immediately and returns an object whose methods close over <code>count</code>. Outside code can use <code>Counter.increment()</code> but cannot access <code>count</code> directly — it is private thanks to the function scope and closure. This is the same encapsulation concept that ES Modules provide natively.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Revealing Module Pattern",
+      "code": "const UserManager = (function () {\n  const users = [];\n\n  function addUser(name) {\n    users.push({ name, id: users.length + 1 });\n    return users[users.length - 1];\n  }\n\n  function getUser(id) {\n    return users.find(u => u.id === id) || null;\n  }\n\n  function getUserCount() {\n    return users.length;\n  }\n\n  // \"Reveal\" only the public API\n  return { addUser, getUser, getUserCount };\n})();\n\nconsole.log(UserManager.addUser(\"Alice\")); // { name: \"Alice\", id: 1 }\nconsole.log(UserManager.addUser(\"Bob\"));   // { name: \"Bob\", id: 2 }\nconsole.log(UserManager.getUserCount());   // 2\nconsole.log(UserManager.getUser(1));       // { name: \"Alice\", id: 1 }\n\n// Internal array is hidden\nconsole.log(UserManager.users);            // undefined",
+      "explanation": "The Revealing Module Pattern defines all functions privately, then returns an object that maps public names to those functions. This makes it clear at a glance which functions are part of the public API. The internal <code>users</code> array is completely hidden — only the three returned methods can access it.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "What Gets Logged?",
+      "code": "const Toolkit = (function () {\n  let version = \"1.0\";\n\n  function getVersion() {\n    return version;\n  }\n\n  function upgrade() {\n    version = \"2.0\";\n  }\n\n  return { getVersion, upgrade };\n})();\n\nconsole.log(Toolkit.getVersion());\nToolkit.upgrade();\nconsole.log(Toolkit.getVersion());\nconsole.log(Toolkit.version);",
+      "answer": "1.0\n2.0\nundefined",
+      "explanation": "Initially <code>version</code> is <code>\"1.0\"</code>, so the first call returns <code>\"1.0\"</code>. Calling <code>upgrade()</code> changes the closed-over <code>version</code> variable to <code>\"2.0\"</code>, so the second call returns <code>\"2.0\"</code>. However, <code>Toolkit.version</code> is <code>undefined</code> because <code>version</code> was never exposed as a property of the returned object — it is private to the IIFE."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Refactor to a Module Pattern",
+      "prompt": "The code below uses global variables and functions with no encapsulation. Refactor it into a <strong>Revealing Module Pattern</strong> (IIFE) called <code>TaskManager</code>.<ul><li>The <code>tasks</code> array should be <strong>private</strong> (not accessible from outside).</li><li>Expose three public methods: <code>addTask(title)</code> — pushes <code>{ title, done: false }</code> onto tasks and returns the new task; <code>completeTask(index)</code> — sets <code>tasks[index].done = true</code>; <code>getSummary()</code> — returns a string like <code>\"1/2 tasks completed\"</code>.</li></ul><p>Then add two tasks (<code>\"Learn modules\"</code> and <code>\"Practice IIFE\"</code>), complete the first one, and log the summary.</p>",
+      "starterCode": "// Original global code — refactor this into a module pattern!\n// let tasks = [];\n// function addTask(title) { ... }\n// function completeTask(index) { ... }\n// function getSummary() { ... }\n\n// Write your TaskManager IIFE here\n\n\n// Add tasks, complete one, and log the summary\n",
+      "validation": {
+        "expectedOutput": "1/2 tasks completed",
+        "mustInclude": ["TaskManager", "addTask", "completeTask", "getSummary", "return"]
+      },
+      "hints": [
+        "Start with: const TaskManager = (function () { ... })();",
+        "Declare let tasks = []; inside the IIFE — this makes it private.",
+        "addTask: function addTask(title) { const task = { title, done: false }; tasks.push(task); return task; }",
+        "completeTask: function completeTask(index) { tasks[index].done = true; }",
+        "getSummary: const done = tasks.filter(t => t.done).length; return `${done}/${tasks.length} tasks completed`;",
+        "Return { addTask, completeTask, getSummary } from the IIFE."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What is the key difference between named exports and a default export?",
+          "options": [
+            "Named exports can only export functions, default exports can export anything",
+            "A module can have many named exports but at most one default export",
+            "Default exports are faster to load than named exports",
+            "Named exports must be imported with 'import *' syntax"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What does the dynamic import() expression return?",
+          "options": [
+            "The exported value directly",
+            "A callback function",
+            "A Promise that resolves to the module's namespace object",
+            "An array of all the module's exports"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Why do ES Modules NOT need 'use strict'; at the top of the file?",
+          "options": [
+            "Modules ignore strict mode entirely",
+            "Strict mode is automatically enabled in all ES Modules",
+            "The 'type=\"module\"' attribute on the script tag replaces 'use strict'",
+            "Modules use a different set of syntax rules unrelated to strict mode"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You learned why modules are essential for organising JavaScript applications — they provide encapsulation, clear dependencies, reusability, and eliminate global scope pollution. You explored ES Module syntax: <code>export</code> and <code>import</code> for named exports, <code>export default</code> for a single primary export, <code>import * as</code> for namespace imports, and renaming with <code>as</code>. You saw that modules automatically run in strict mode and have their own scope. You learned that <code>import()</code> enables lazy loading via a Promise. Finally, you studied the IIFE and Revealing Module Pattern — pre-ES Module approaches that use closures to achieve the same encapsulation.",
+  "nextLesson": 34
+}

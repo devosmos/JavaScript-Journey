@@ -1,0 +1,149 @@
+{
+  "id": 6,
+  "slug": "date-and-time",
+  "title": "Date & Time",
+  "phase": 1,
+  "group": "Foundations & Primitives",
+  "bloomLevel": "Apply",
+  "prerequisites": [4, 5],
+  "estimatedMinutes": 20,
+  "objectives": [
+    "Create Date objects using different constructor forms",
+    "Retrieve date and time components with getter methods",
+    "Modify dates using setter methods",
+    "Format dates for display using toLocaleString methods and Intl.DateTimeFormat",
+    "Perform date arithmetic using timestamps and calculate differences between dates"
+  ],
+  "review": ["strings", "methods", "Math object"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Creating Date Objects",
+      "content": "<p>JavaScript represents dates and times with the built-in <code>Date</code> object. There are several ways to create one:</p><ul><li><code>new Date()</code> — current date and time.</li><li><code>new Date(\"2025-06-15\")</code> — from a date string (ISO 8601 format is safest).</li><li><code>new Date(year, monthIndex, day, hours, minutes, seconds, ms)</code> — from individual components.</li><li><code>new Date(milliseconds)</code> — from a Unix timestamp (ms since 1 Jan 1970 UTC).</li></ul><p>A <code>Date</code> object internally stores a single number — the number of <strong>milliseconds</strong> since the <em>Unix epoch</em> (1 January 1970, 00:00:00 UTC). Every method you call on a Date simply reads or modifies that underlying timestamp.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Months Are 0-Indexed!",
+      "content": "When using the multi-argument constructor, <strong>months start at 0</strong>, not 1. January is <code>0</code>, February is <code>1</code>, … December is <code>11</code>. This is one of JavaScript's most notorious gotchas. <code>new Date(2025, 5, 15)</code> creates <strong>June</strong> 15, not May 15! Always double-check your month values."
+    },
+    {
+      "type": "code-example",
+      "title": "Creating Dates",
+      "code": "// 1. Current date and time\nconst now = new Date();\nconsole.log(\"Now:\", now.toString());\n\n// 2. From an ISO string\nconst fromString = new Date(\"2025-12-25T10:30:00\");\nconsole.log(\"Christmas:\", fromString.toString());\n\n// 3. From components (month is 0-indexed!)\nconst newYear = new Date(2026, 0, 1); // January = 0\nconsole.log(\"New Year 2026:\", newYear.toString());\n\nconst july4 = new Date(2025, 6, 4); // 6 = July, NOT June\nconsole.log(\"July 4th:\", july4.toString());\n\n// 4. From a timestamp (ms since epoch)\nconst epoch = new Date(0);\nconsole.log(\"Epoch:\", epoch.toUTCString());\n\nconst oneDay = new Date(86400000); // 24 * 60 * 60 * 1000\nconsole.log(\"One day after epoch:\", oneDay.toUTCString());",
+      "explanation": "The ISO string format (<code>YYYY-MM-DDTHH:mm:ss</code>) is the most reliable for parsing. When using numeric arguments, remember that month <code>0</code> is January and <code>11</code> is December. The timestamp constructor is useful when you already have a millisecond value from an API or calculation.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Getting Date Components",
+      "content": "<p>Once you have a <code>Date</code> object, you can extract individual parts using <strong>getter methods</strong>. All of these return values in <em>local</em> time (the user's time zone) unless you use the UTC variant (e.g. <code>.getUTCFullYear()</code>).</p><table><tr><th>Method</th><th>Returns</th><th>Range</th></tr><tr><td><code>.getFullYear()</code></td><td>4-digit year</td><td>e.g. 2025</td></tr><tr><td><code>.getMonth()</code></td><td>Month index</td><td>0–11</td></tr><tr><td><code>.getDate()</code></td><td>Day of the month</td><td>1–31</td></tr><tr><td><code>.getDay()</code></td><td>Day of the week</td><td>0 (Sun) – 6 (Sat)</td></tr><tr><td><code>.getHours()</code></td><td>Hours</td><td>0–23</td></tr><tr><td><code>.getMinutes()</code></td><td>Minutes</td><td>0–59</td></tr><tr><td><code>.getSeconds()</code></td><td>Seconds</td><td>0–59</td></tr><tr><td><code>.getMilliseconds()</code></td><td>Milliseconds</td><td>0–999</td></tr><tr><td><code>.getTime()</code></td><td>Timestamp (ms since epoch)</td><td>—</td></tr></table><p>Note: <code>.getDay()</code> returns the <em>day of the week</em> (0 = Sunday), not the day of the month — that's <code>.getDate()</code>. Don't mix them up!</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Reading Date Components",
+      "code": "const date = new Date(2025, 11, 25, 14, 30, 0); // Dec 25, 2025 at 14:30\n\nconsole.log(\"Full Year:\", date.getFullYear());   // 2025\nconsole.log(\"Month (0-indexed):\", date.getMonth()); // 11 (December)\nconsole.log(\"Date (day of month):\", date.getDate()); // 25\nconsole.log(\"Day (weekday):\", date.getDay());     // 4 (Thursday)\nconsole.log(\"Hours:\", date.getHours());        // 14\nconsole.log(\"Minutes:\", date.getMinutes());    // 30\nconsole.log(\"Seconds:\", date.getSeconds());    // 0\n\n// Map day number to a name\nconst days = [\"Sun\", \"Mon\", \"Tue\", \"Wed\", \"Thu\", \"Fri\", \"Sat\"];\nconsole.log(\"Weekday name:\", days[date.getDay()]); // \"Thu\"",
+      "explanation": "Getter methods let you pull apart a date into its pieces. Remember: <code>.getMonth()</code> returns 0–11 (not 1–12), and <code>.getDay()</code> gives the weekday (0 = Sunday), not the day of the month.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Setting Date Components",
+      "content": "<p>Date objects are <strong>mutable</strong> — you can change their value in place using <strong>setter methods</strong>. Each setter corresponds to a getter:</p><ul><li><code>.setFullYear(year)</code></li><li><code>.setMonth(monthIndex)</code></li><li><code>.setDate(day)</code></li><li><code>.setHours(hours)</code></li><li><code>.setMinutes(minutes)</code></li><li><code>.setSeconds(seconds)</code></li><li><code>.setMilliseconds(ms)</code></li><li><code>.setTime(timestamp)</code></li></ul><p>Setters <strong>modify the original Date</strong> and return the new timestamp. JavaScript automatically handles overflow — for example, setting the date to 32 rolls over to the next month.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Modifying Dates with Setters",
+      "code": "const meeting = new Date(2025, 5, 15, 9, 0); // June 15, 2025 at 09:00\nconsole.log(\"Original:\", meeting.toString());\n\n// Push the meeting to July\nmeeting.setMonth(6); // 6 = July\nconsole.log(\"New month:\", meeting.toString());\n\n// Move to 3 PM\nmeeting.setHours(15);\nconsole.log(\"New time:\", meeting.toString());\n\n// Overflow handling: set date to 32 in July → rolls to Aug 1\nmeeting.setDate(32);\nconsole.log(\"After overflow:\", meeting.toString());\n\n// Jump forward 7 days from current date\nconst today = new Date();\ntoday.setDate(today.getDate() + 7);\nconsole.log(\"One week from now:\", today.toString());",
+      "explanation": "Setters modify the Date in place. The overflow trick (<code>setDate(today.getDate() + 7)</code>) is a convenient way to add days without manual timestamp math — JavaScript handles month and year boundaries automatically.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Formatting Dates",
+      "content": "<p>The default <code>.toString()</code> output is long and locale-specific. JavaScript offers several built-in formatting options:</p><table><tr><th>Method</th><th>Example Output</th></tr><tr><td><code>.toLocaleDateString()</code></td><td><code>\"6/15/2025\"</code> (varies by locale)</td></tr><tr><td><code>.toLocaleTimeString()</code></td><td><code>\"2:30:00 PM\"</code></td></tr><tr><td><code>.toLocaleString()</code></td><td><code>\"6/15/2025, 2:30:00 PM\"</code></td></tr><tr><td><code>.toISOString()</code></td><td><code>\"2025-06-15T14:30:00.000Z\"</code></td></tr><tr><td><code>.toUTCString()</code></td><td><code>\"Sun, 15 Jun 2025 14:30:00 GMT\"</code></td></tr></table><p>For full control over the output format, use the <code>Intl.DateTimeFormat</code> API — it lets you specify locale, date style, time style, and individual components.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Formatting Dates for Display",
+      "code": "const date = new Date(2025, 5, 15, 14, 30, 0); // June 15, 2025\n\n// Built-in formatting methods\nconsole.log(date.toLocaleDateString());  // locale-dependent, e.g. \"6/15/2025\"\nconsole.log(date.toLocaleTimeString());  // e.g. \"2:30:00 PM\"\nconsole.log(date.toISOString());         // \"2025-06-15T...Z\" (always UTC)\n\n// toLocaleDateString with options\nconsole.log(date.toLocaleDateString(\"en-US\", {\n  weekday: \"long\",\n  year: \"numeric\",\n  month: \"long\",\n  day: \"numeric\"\n})); // \"Sunday, June 15, 2025\"\n\n// Intl.DateTimeFormat for reusable formatters\nconst formatter = new Intl.DateTimeFormat(\"en-GB\", {\n  dateStyle: \"full\",\n  timeStyle: \"short\"\n});\nconsole.log(formatter.format(date)); // \"Sunday, 15 June 2025 at 14:30\"\n\n// Different locale\nconst frenchFmt = new Intl.DateTimeFormat(\"fr-FR\", {\n  dateStyle: \"long\"\n});\nconsole.log(frenchFmt.format(date)); // \"15 juin 2025\"",
+      "explanation": "<code>Intl.DateTimeFormat</code> is the most powerful formatting tool. You create a reusable formatter with your preferred locale and options, then call <code>.format(date)</code> on any Date. The <code>dateStyle</code> and <code>timeStyle</code> shortcuts (<code>\"full\"</code>, <code>\"long\"</code>, <code>\"medium\"</code>, <code>\"short\"</code>) cover most use cases.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Prefer Intl.DateTimeFormat for Locale-Aware Formatting",
+      "content": "Instead of manually building date strings with concatenation, use <code>Intl.DateTimeFormat</code>. It respects the user's locale, handles month/day names in any language, and correctly applies regional conventions (e.g. day/month/year in Europe vs. month/day/year in the US). Create one formatter and reuse it across your app for consistent output."
+    },
+    {
+      "type": "text",
+      "title": "Date Arithmetic & Timestamps",
+      "content": "<p>Under the hood, every Date is just a <strong>number of milliseconds</strong>. This makes comparison and arithmetic straightforward:</p><ul><li><code>date.getTime()</code> — returns the timestamp in milliseconds.</li><li><code>Date.now()</code> — returns the current timestamp without creating a Date object.</li><li><strong>Comparing dates</strong> — use <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> (they compare timestamps). For equality, compare <code>.getTime()</code> values.</li><li><strong>Difference</strong> — subtract two dates to get the difference in milliseconds, then convert.</li></ul><p>Key conversion constants:</p><ul><li>1 second = <code>1000</code> ms</li><li>1 minute = <code>60,000</code> ms</li><li>1 hour = <code>3,600,000</code> ms</li><li>1 day = <code>86,400,000</code> ms</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Timestamps & Date Arithmetic",
+      "code": "// Current timestamp (no Date object needed)\nconsole.log(\"Timestamp:\", Date.now());\n\n// Comparing dates\nconst d1 = new Date(2025, 0, 1); // Jan 1, 2025\nconst d2 = new Date(2025, 11, 31); // Dec 31, 2025\nconsole.log(\"d1 < d2:\", d1 < d2);   // true\nconsole.log(\"d1 > d2:\", d1 > d2);   // false\n\n// Equality requires getTime()\nconsole.log(d1 === new Date(2025, 0, 1)); // false (different objects)\nconsole.log(d1.getTime() === new Date(2025, 0, 1).getTime()); // true\n\n// Calculating the difference in days\nconst start = new Date(2025, 0, 1);   // Jan 1\nconst end   = new Date(2025, 6, 4);   // Jul 4\nconst diffMs = end - start;           // difference in ms\nconst diffDays = Math.round(diffMs / (1000 * 60 * 60 * 24));\nconsole.log(`Days between: ${diffDays}`); // 184\n\n// Simple timer\nconst t0 = Date.now();\nfor (let i = 0; i < 1_000_000; i++) {} // busy work\nconst t1 = Date.now();\nconsole.log(`Loop took ${t1 - t0} ms`);",
+      "explanation": "Subtracting two Date objects gives you the difference in milliseconds. Divide by <code>86,400,000</code> (or <code>1000 * 60 * 60 * 24</code>) to convert to days. For equality checks, always compare <code>.getTime()</code> values — two different Date objects with the same time are not <code>===</code> to each other because they are separate objects in memory.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output",
+      "code": "const d = new Date(2025, 0, 31);\nd.setMonth(1);\nconsole.log(d.getMonth());\nconsole.log(d.getDate());",
+      "answer": "2\n3",
+      "explanation": "We start with January 31, 2025. Setting the month to <code>1</code> (February) causes an overflow because February doesn't have 31 days. JavaScript auto-adjusts: February has 28 days in 2025, so 31 − 28 = 3 extra days, rolling into March 3. <code>getMonth()</code> returns <code>2</code> (March) and <code>getDate()</code> returns <code>3</code>. This is a common gotcha when shifting months on dates near the end of a month."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Days Until Birthday",
+      "prompt": "Write a function called <code>daysUntilBirthday</code> that takes <code>month</code> (1–12, human-friendly) and <code>day</code> parameters. It should calculate how many days from <strong>today</strong> until the next occurrence of that birthday. If the birthday already happened this year, use next year's date. Return a string: <code>\"Your birthday is in X days!\"</code>.<br><br>Hints: use <code>new Date()</code> for today, build the birthday date for this year, compare, and if it's in the past, set it to next year. Calculate the difference in days using <code>Math.ceil()</code>.",
+      "starterCode": "function daysUntilBirthday(month, day) {\n  // 1. Get today's date (hours zeroed out for clean comparison)\n  const today = new Date();\n  today.setHours(0, 0, 0, 0);\n\n  // 2. Build this year's birthday (remember: months are 0-indexed!)\n\n\n  // 3. If the birthday already passed this year, use next year\n\n\n  // 4. Calculate difference in days\n\n\n  // 5. Return the message\n\n}\n\nconsole.log(daysUntilBirthday(12, 25)); // days until Dec 25\n",
+      "validation": "output.includes('birthday is in') && output.includes('days!') && code.includes('getTime') && code.includes('new Date') && (code.includes('setFullYear') || code.includes('getFullYear'))",
+      "hints": [
+        "Remember to subtract 1 from the month parameter: new Date(year, month - 1, day)",
+        "To check if the birthday passed: if (birthday < today) birthday.setFullYear(birthday.getFullYear() + 1);",
+        "function daysUntilBirthday(month, day) {\n  const today = new Date();\n  today.setHours(0, 0, 0, 0);\n  const birthday = new Date(today.getFullYear(), month - 1, day);\n  if (birthday < today) {\n    birthday.setFullYear(birthday.getFullYear() + 1);\n  }\n  const diffMs = birthday.getTime() - today.getTime();\n  const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));\n  return `Your birthday is in ${diffDays} days!`;\n}\nconsole.log(daysUntilBirthday(12, 25));"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does `new Date(2025, 3, 10)` create?",
+          "options": [
+            "March 10, 2025",
+            "April 10, 2025",
+            "October 3, 2025",
+            "October 4, 2025"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Which method returns the current timestamp in milliseconds without creating a Date object?",
+          "options": [
+            "Date.timestamp()",
+            "Date.now()",
+            "new Date().getTimestamp()",
+            "Date.current()"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Why does `new Date(2025, 0, 1) === new Date(2025, 0, 1)` return false?",
+          "options": [
+            "The dates represent different times",
+            "You must use == instead of ===",
+            "They are two separate objects; compare with .getTime() instead",
+            "The month index is wrong"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned how to work with dates and times in JavaScript. You can create Date objects from strings, numeric components (with 0-indexed months!), or timestamps. Getter methods like getFullYear(), getMonth(), getDate(), and getDay() extract components, while corresponding setters modify dates in place with automatic overflow handling. For display, toLocaleDateString() and Intl.DateTimeFormat give you locale-aware formatting. Under the hood, dates are millisecond timestamps — subtract two dates to get a difference in ms, divide by 86,400,000 for days, and use Date.now() for efficient timestamp snapshots. Always compare dates with .getTime() for equality checks.",
+  "nextLesson": 7
+}

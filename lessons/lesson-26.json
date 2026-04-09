@@ -1,0 +1,161 @@
+{
+  "id": 26,
+  "slug": "recursion",
+  "title": "Recursion",
+  "phase": 3,
+  "group": "The DOM & Interactivity",
+  "bloomLevel": "Analyze",
+  "prerequisites": [11, 12],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Define recursion and explain how a function can call itself to solve a problem",
+    "Identify the base case and recursive case as the two essential parts of every recursive function",
+    "Implement classic recursive algorithms such as factorial, Fibonacci, and countdown",
+    "Apply recursion to traverse and transform nested data structures like objects and arrays",
+    "Compare recursion with iteration and choose the right approach based on readability, performance, and data shape",
+    "Explain how the call stack limits recursion depth and describe strategies to avoid stack overflow"
+  ],
+  "review": ["functions", "scope", "closures", "call stack"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Is Recursion?",
+      "content": "<p><strong>Recursion</strong> is a technique where a function calls <em>itself</em> to solve a problem. Each call works on a smaller or simpler version of the original problem until it reaches a case simple enough to answer directly.</p><p>Recursion appears everywhere in the real world:</p><ul><li><strong>Russian nesting dolls (matryoshka)</strong> — open a doll and find a smaller doll inside; keep going until you reach the tiniest one.</li><li><strong>A mirror facing a mirror</strong> — the reflection contains a smaller copy of itself, repeating endlessly.</li><li><strong>Folder structures</strong> — a folder can contain files <em>and more folders</em>, each of which can contain files and more folders.</li></ul><p>In programming, recursion is especially useful when a problem naturally breaks down into smaller copies of itself — for example, traversing a tree, exploring nested data, or computing mathematical sequences.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "A Simple Recursive Countdown",
+      "code": "function countdown(n) {\n  if (n <= 0) {\n    console.log(\"Done!\");\n    return;\n  }\n  console.log(n);\n  countdown(n - 1);\n}\n\ncountdown(5);\n// 5\n// 4\n// 3\n// 2\n// 1\n// Done!",
+      "explanation": "<code>countdown</code> prints <code>n</code> and then calls itself with <code>n - 1</code>. Each call works on a smaller number until <code>n</code> reaches 0, at which point it prints <code>\"Done!\"</code> and stops. This is the simplest form of recursion — the function reduces the problem (counting down) by one step each time and eventually hits a stopping condition.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Base Case and Recursive Case",
+      "content": "<p>Every recursive function has <strong>two essential parts</strong>:</p><ol><li><strong>Base case</strong> — the condition under which the function stops calling itself and returns a result directly. Without a base case, the function would call itself forever.</li><li><strong>Recursive case</strong> — the part where the function calls itself with a <em>modified</em> argument, moving closer to the base case with each call.</li></ol><p>Think of it like climbing down a ladder: the recursive case is each step downward, and the base case is the ground. You must always reach the ground, or you will be climbing forever.</p><pre><code>function recurse(input) {\n  if (/* base case condition */) {\n    return /* direct answer */;\n  }\n  // recursive case: call recurse with smaller input\n  return recurse(/* smaller input */);\n}</code></pre>"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key — Every Recursive Function Needs a Base Case",
+      "content": "The <strong>base case</strong> is the most important part of any recursive function. It is the condition that tells the function to <strong>stop calling itself</strong> and return a concrete value. Without it, you get <strong>infinite recursion</strong>, which quickly crashes your program with a stack overflow error. Always write the base case <em>first</em> when designing a recursive function, then add the recursive case below it."
+    },
+    {
+      "type": "code-example",
+      "title": "Classic Example — Factorial",
+      "code": "// factorial(n) = n * (n-1) * (n-2) * ... * 1\n// factorial(0) = 1  (base case)\n\nfunction factorial(n) {\n  // Base case\n  if (n <= 1) return 1;\n\n  // Recursive case\n  return n * factorial(n - 1);\n}\n\nconsole.log(factorial(0)); // 1\nconsole.log(factorial(1)); // 1\nconsole.log(factorial(5)); // 120  (5 * 4 * 3 * 2 * 1)\nconsole.log(factorial(7)); // 5040\n\n// Trace: factorial(4)\n// factorial(4) = 4 * factorial(3)\n//              = 4 * 3 * factorial(2)\n//              = 4 * 3 * 2 * factorial(1)\n//              = 4 * 3 * 2 * 1\n//              = 24",
+      "explanation": "Factorial is the classic recursion example. The base case is <code>n &lt;= 1</code> → return <code>1</code>. The recursive case multiplies <code>n</code> by <code>factorial(n - 1)</code>. Each call brings <code>n</code> one step closer to the base case. The trace at the bottom shows how the recursive calls expand and then collapse as each one returns.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Classic Example — Fibonacci",
+      "code": "// Fibonacci: 0, 1, 1, 2, 3, 5, 8, 13, 21, ...\n// fib(0) = 0, fib(1) = 1  (base cases)\n// fib(n) = fib(n-1) + fib(n-2)\n\nfunction fibonacci(n) {\n  if (n <= 0) return 0;\n  if (n === 1) return 1;\n  return fibonacci(n - 1) + fibonacci(n - 2);\n}\n\nfor (let i = 0; i <= 10; i++) {\n  console.log(`fib(${i}) = ${fibonacci(i)}`);\n}\n// fib(0) = 0\n// fib(1) = 1\n// fib(2) = 1\n// fib(3) = 2\n// fib(4) = 3\n// fib(5) = 5\n// fib(6) = 8\n// fib(7) = 13\n// fib(8) = 21\n// fib(9) = 34\n// fib(10) = 55",
+      "explanation": "Fibonacci has <strong>two base cases</strong>: <code>fib(0) = 0</code> and <code>fib(1) = 1</code>. The recursive case adds the two previous values. Note that this simple implementation is <em>inefficient</em> because it recalculates the same values many times — <code>fib(5)</code> calls <code>fib(3)</code> twice. For large inputs, memoisation or an iterative approach is faster. But the recursive version beautifully mirrors the mathematical definition.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Recursive Data Structures",
+      "content": "<p>Recursion truly shines when your <strong>data itself is recursive</strong> — meaning a structure that contains smaller copies of itself. Common examples include:</p><ul><li><strong>Nested objects</strong> — an object whose properties may themselves be objects, nested arbitrarily deep.</li><li><strong>Nested arrays</strong> — an array that can contain other arrays: <code>[1, [2, [3, 4]], 5]</code>.</li><li><strong>File system trees</strong> — a directory contains files and subdirectories, which contain more files and subdirectories.</li><li><strong>DOM trees</strong> — an HTML element contains child elements, each of which can contain more children.</li></ul><p>When the depth of nesting is unknown or variable, a loop is awkward or impossible — but a recursive function handles it naturally by calling itself for each nested level.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Traversing Nested Data",
+      "code": "// A nested file-system-like structure\nconst fileSystem = {\n  name: \"root\",\n  children: [\n    { name: \"index.html\", children: [] },\n    {\n      name: \"src\",\n      children: [\n        { name: \"app.js\", children: [] },\n        {\n          name: \"components\",\n          children: [\n            { name: \"Header.js\", children: [] },\n            { name: \"Footer.js\", children: [] }\n          ]\n        }\n      ]\n    },\n    { name: \"README.md\", children: [] }\n  ]\n};\n\n// Recursively list all file/folder names with indentation\nfunction listFiles(node, depth = 0) {\n  const indent = \"  \".repeat(depth);\n  console.log(indent + node.name);\n  for (const child of node.children) {\n    listFiles(child, depth + 1);\n  }\n}\n\nlistFiles(fileSystem);\n// root\n//   index.html\n//   src\n//     app.js\n//     components\n//       Header.js\n//       Footer.js\n//   README.md",
+      "explanation": "The <code>listFiles</code> function prints a node's name, then calls itself for each child. Each recursive call increases the depth by 1, adding more indentation. The base case is implicit: when <code>node.children</code> is empty, the <code>for</code> loop simply doesn't execute, and the function returns. This pattern works no matter how deeply nested the tree is — three levels, thirty levels, or three hundred.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Recursive Call Trace",
+      "code": "function sumNested(arr) {\n  let total = 0;\n  for (const item of arr) {\n    if (Array.isArray(item)) {\n      total += sumNested(item);\n    } else {\n      total += item;\n    }\n  }\n  return total;\n}\n\nconsole.log(sumNested([1, [2, [3, 4]], 5]));",
+      "answer": "15",
+      "explanation": "The function walks through <code>[1, [2, [3, 4]], 5]</code>. It adds <code>1</code> directly. Then it encounters <code>[2, [3, 4]]</code> — a nested array — so it recurses. Inside, it adds <code>2</code>, then encounters <code>[3, 4]</code> and recurses again, adding <code>3 + 4 = 7</code>. That returns <code>9</code> to the middle call, which returns <code>9</code> (since <code>2 + 7 = 9</code>). Back in the outer call, it adds <code>5</code>. Total: <code>1 + 9 + 5 = 15</code>."
+    },
+    {
+      "type": "text",
+      "title": "Recursion vs Iteration",
+      "content": "<p>Any recursive algorithm can be rewritten with a loop (iteration), and vice versa. So when should you prefer one over the other?</p><table><thead><tr><th></th><th><strong>Recursion</strong></th><th><strong>Iteration</strong></th></tr></thead><tbody><tr><td><strong>Best for</strong></td><td>Tree/graph traversal, nested data, divide-and-conquer problems</td><td>Simple counting, linear sequences, performance-critical paths</td></tr><tr><td><strong>Readability</strong></td><td>Often mirrors the problem's natural structure</td><td>Can be simpler for straightforward loops</td></tr><tr><td><strong>Performance</strong></td><td>Each call adds a frame to the call stack; risk of stack overflow</td><td>No extra stack frames; generally faster</td></tr><tr><td><strong>Memory</strong></td><td>Uses stack space proportional to depth</td><td>Constant extra memory (usually)</td></tr></tbody></table><p><strong>Rule of thumb:</strong> if the data is flat and the problem is linear (e.g., summing an array), use a loop. If the data is nested or the problem naturally divides into sub-problems (e.g., tree search, merge sort), recursion is usually clearer and more maintainable.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Recursion vs Iteration — Factorial Side by Side",
+      "code": "// --- Recursive factorial ---\nfunction factorialRecursive(n) {\n  if (n <= 1) return 1;\n  return n * factorialRecursive(n - 1);\n}\n\n// --- Iterative factorial ---\nfunction factorialIterative(n) {\n  let result = 1;\n  for (let i = 2; i <= n; i++) {\n    result *= i;\n  }\n  return result;\n}\n\nconsole.log(\"Recursive:\", factorialRecursive(6)); // 720\nconsole.log(\"Iterative:\", factorialIterative(6)); // 720\n\n// Both produce the same result.\n// The iterative version uses constant memory.\n// The recursive version uses stack frames proportional to n.",
+      "explanation": "For a simple problem like factorial, both approaches produce the same answer. The iterative version uses a single <code>result</code> variable and a <code>for</code> loop — no extra stack frames. The recursive version creates <code>n</code> stack frames before unwinding. For small <code>n</code>, the difference is negligible. For very large <code>n</code>, the iterative version is safer. Choose the style that is clearest for your specific problem.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Stack Overflow and Tail Call Optimisation",
+      "content": "<p>Every time a function calls itself, JavaScript adds a new <strong>stack frame</strong> to the <strong>call stack</strong>. Each frame stores the function's local variables and its place in the code. If the recursion goes too deep — typically around 10,000 to 15,000 frames depending on the engine — the call stack runs out of space, and you get a <strong>RangeError: Maximum call stack size exceeded</strong> (commonly called a <em>stack overflow</em>).</p><p><strong>Tail call optimisation (TCO)</strong> is a technique where, if the recursive call is the very <em>last</em> thing a function does (a <em>tail call</em>), the engine can reuse the current stack frame instead of adding a new one. In theory this allows unlimited recursion depth. However, in practice <strong>only Safari supports TCO</strong> as of 2026 — Chrome, Firefox, and Node.js do not.</p><p><strong>Practical strategies to avoid stack overflow:</strong></p><ul><li>Prefer <strong>iteration</strong> for problems with potentially deep recursion (e.g., processing a list of 100,000 items).</li><li>Add a <strong>depth limit</strong> parameter and throw a meaningful error if it's exceeded.</li><li>Use <strong>trampolining</strong> — a technique that wraps recursive calls in thunks and processes them in a loop.</li><li>For tree structures, consider an explicit <strong>stack or queue</strong> (iterative DFS or BFS) instead of recursion.</li></ul>"
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Warning — Stack Overflow",
+      "content": "If you forget the base case or the recursive call does not move closer to the base case, your function will call itself <strong>infinitely</strong> and immediately crash with:<br><br><code>RangeError: Maximum call stack size exceeded</code><br><br>Always double-check two things before running a recursive function:<ol><li>Does the base case exist and is it <strong>reachable</strong>?</li><li>Does each recursive call <strong>reduce</strong> the problem — bringing it closer to the base case?</li></ol>A common beginner mistake is writing <code>return factorial(n)</code> instead of <code>return factorial(n - 1)</code> — the argument never changes, so the base case is never reached."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Flatten a Nested Array",
+      "prompt": "Write a function <code>deepFlatten(arr)</code> that takes a nested array of any depth and returns a single flat array containing all the values in order.<ol><li>Create a result array.</li><li>Loop through each item in <code>arr</code>.</li><li>If the item is an array (<code>Array.isArray(item)</code>), recursively flatten it and add its elements to the result.</li><li>Otherwise, add the item directly to the result.</li><li>Return the flat result array.</li></ol>",
+      "starterCode": "function deepFlatten(arr) {\n  // Your code here\n}\n\n// --- Tests ---\nconsole.log(deepFlatten([1, 2, 3]));\n// [1, 2, 3]\n\nconsole.log(deepFlatten([1, [2, 3], 4]));\n// [1, 2, 3, 4]\n\nconsole.log(deepFlatten([1, [2, [3, [4, 5]]], 6]));\n// [1, 2, 3, 4, 5, 6]\n\nconsole.log(deepFlatten([[[[1]]], [2], [3, [4]]]));\n// [1, 2, 3, 4]\n\nconsole.log(deepFlatten([]));\n// []",
+      "validation": {
+        "tests": [
+          "typeof deepFlatten === 'function'",
+          "JSON.stringify(deepFlatten([1, 2, 3])) === '[1,2,3]'",
+          "JSON.stringify(deepFlatten([1, [2, 3], 4])) === '[1,2,3,4]'",
+          "JSON.stringify(deepFlatten([1, [2, [3, [4, 5]]], 6])) === '[1,2,3,4,5,6]'",
+          "JSON.stringify(deepFlatten([[[[1]]], [2], [3, [4]]])) === '[1,2,3,4]'",
+          "JSON.stringify(deepFlatten([])) === '[]'",
+          "JSON.stringify(deepFlatten([[], [[], []], 1])) === '[1]'"
+        ]
+      },
+      "hints": [
+        "Start with <code>const result = [];</code> and return it at the end.",
+        "Use a <code>for...of</code> loop to iterate over each item.",
+        "Use <code>Array.isArray(item)</code> to check whether an item is an array.",
+        "For nested arrays, call <code>deepFlatten(item)</code> recursively and spread or concat the returned array into <code>result</code>: <code>result.push(...deepFlatten(item));</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What are the two essential parts of every recursive function?",
+          "options": [
+            "A loop and a counter variable",
+            "A base case and a recursive case",
+            "A try block and a catch block",
+            "A parameter and a return type"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What happens if a recursive function has no base case?",
+          "options": [
+            "It returns undefined automatically",
+            "JavaScript adds a default base case",
+            "It calls itself infinitely and causes a stack overflow",
+            "It runs once and then stops"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which problem is best solved with recursion rather than a simple loop?",
+          "options": [
+            "Summing all numbers in a flat array",
+            "Counting from 1 to 100",
+            "Searching through a deeply nested object tree",
+            "Reversing a string"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "Recursion is a technique where a function <strong>calls itself</strong> to solve a problem by breaking it into smaller, identical sub-problems. Every recursive function must have a <strong>base case</strong> (the stopping condition) and a <strong>recursive case</strong> (where the function calls itself with a simpler input). Classic examples like <strong>factorial</strong> and <strong>Fibonacci</strong> illustrate the pattern, but recursion is most powerful when applied to <strong>recursive data structures</strong> — nested objects, arrays of arrays, and tree-like hierarchies such as file systems or the DOM. While any recursive solution can be rewritten iteratively, recursion often produces <strong>clearer, more elegant code</strong> for tree traversal and divide-and-conquer problems. However, every recursive call adds a frame to the <strong>call stack</strong>, so excessively deep recursion causes a <strong>stack overflow</strong>. In practice, prefer iteration for flat, linear data and recursion for nested, tree-shaped data — and always make sure your base case is reachable.",
+  "nextLesson": 27
+}

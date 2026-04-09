@@ -1,0 +1,157 @@
+{
+  "id": 7,
+  "slug": "conditionals",
+  "title": "Conditionals",
+  "phase": 1,
+  "group": "Foundations & Primitives",
+  "bloomLevel": "Apply",
+  "prerequisites": [3, 4],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Write if, if...else, and if...else if...else statements to control program flow",
+    "Evaluate conditions using truthy and falsy values in if statements",
+    "Use switch statements with break and default to handle multiple discrete cases",
+    "Recognize and avoid common pitfalls like missing braces and switch fall-through",
+    "Apply guard clause and early return patterns to simplify conditional logic"
+  ],
+  "review": ["comparison operators", "logical operators", "truthy/falsy"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "The if Statement",
+      "content": "<p>The <code>if</code> statement is the most fundamental control-flow tool in JavaScript. It lets you run a block of code <strong>only when a condition is true</strong>.</p><p>Basic syntax:</p><pre><code>if (condition) {\n  // runs when condition is truthy\n}</code></pre><p>The <code>condition</code> inside the parentheses is evaluated as a boolean. If the result is <strong>truthy</strong>, the code block executes; if <strong>falsy</strong>, it's skipped entirely.</p><p>Technically, you can omit the braces for a single statement — but this is widely discouraged because it's error-prone. Always use braces.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Basic if Statement",
+      "code": "const temperature = 35;\n\nif (temperature > 30) {\n  console.log(\"It's hot outside!\");\n}\n\nconst username = \"Alice\";\n\nif (username) {\n  console.log(`Welcome back, ${username}!`);\n}\n\nconst score = 0;\n\nif (score) {\n  console.log(\"You have points!\"); // never runs — 0 is falsy\n}\n\nconsole.log(\"Program continues...\");",
+      "explanation": "The first <code>if</code> uses a comparison (<code>temperature > 30</code>). The second relies on <strong>truthiness</strong> — a non-empty string is truthy, so the greeting prints. The third never runs because <code>0</code> is falsy. After the <code>if</code> blocks, the program continues normally.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Always Use Braces with if Statements",
+      "content": "JavaScript allows you to write <code>if (x) doSomething();</code> without braces, but this is a major source of bugs. If you later add a second line and forget to add braces, that line will <strong>always</strong> run regardless of the condition. Always wrap the body of <code>if</code>, <code>else if</code>, and <code>else</code> in curly braces <code>{ }</code> — even for single-line bodies. Most style guides (Airbnb, Google, StandardJS) enforce this rule."
+    },
+    {
+      "type": "text",
+      "title": "if...else and if...else if...else",
+      "content": "<p>Use <code>else</code> to provide an alternative path when the <code>if</code> condition is falsy. Use <code>else if</code> to chain multiple conditions — JavaScript evaluates them <strong>top to bottom</strong> and runs the <em>first</em> block whose condition is truthy.</p><pre><code>if (condition1) {\n  // runs if condition1 is truthy\n} else if (condition2) {\n  // runs if condition1 is falsy AND condition2 is truthy\n} else {\n  // runs if ALL conditions above are falsy\n}</code></pre><p>Only <strong>one</strong> block in an <code>if...else if...else</code> chain ever executes. Once a match is found, the rest are skipped.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "if...else if...else Chains",
+      "code": "const hour = 14;\nlet greeting;\n\nif (hour < 12) {\n  greeting = \"Good morning!\";\n} else if (hour < 18) {\n  greeting = \"Good afternoon!\";\n} else {\n  greeting = \"Good evening!\";\n}\n\nconsole.log(greeting); // \"Good afternoon!\"\n\n// Nested example — checking multiple criteria\nconst age = 20;\nconst hasID = true;\n\nif (age >= 18) {\n  if (hasID) {\n    console.log(\"Entry allowed.\");\n  } else {\n    console.log(\"Please show your ID.\");\n  }\n} else {\n  console.log(\"You must be 18 or older.\");\n}",
+      "explanation": "The time-of-day example shows a classic <code>else if</code> chain — only one greeting is assigned. The nested example shows that <code>if</code> statements can go inside other <code>if</code> blocks, though deep nesting is often a sign you should refactor.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Truthy & Falsy in Conditions (Review)",
+      "content": "<p>Recall from Lesson 3: JavaScript has exactly <strong>8 falsy values</strong>: <code>false</code>, <code>0</code>, <code>-0</code>, <code>0n</code>, <code>\"\"</code>, <code>null</code>, <code>undefined</code>, and <code>NaN</code>. <strong>Everything else is truthy.</strong></p><p>This means you can use variables directly in <code>if</code> conditions without explicit comparisons:</p><ul><li><code>if (username)</code> — checks if <code>username</code> is not empty/null/undefined</li><li><code>if (items.length)</code> — checks if an array has any elements (0 is falsy, any positive number is truthy)</li><li><code>if (error)</code> — checks if an error value exists</li></ul><p>Be careful with values like <code>0</code> and <code>\"\"</code> that might be valid data but are falsy!</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Truthy/Falsy in Practice",
+      "code": "// Common pattern: check if a value exists before using it\nconst userInput = \"\";\n\nif (userInput) {\n  console.log(`You entered: ${userInput}`);\n} else {\n  console.log(\"No input provided.\"); // this runs — \"\" is falsy\n}\n\n// Gotcha: 0 is a valid value but it's falsy!\nconst itemCount = 0;\n\nif (itemCount) {\n  console.log(`You have ${itemCount} items.`);\n} else {\n  console.log(\"Your cart is empty.\"); // runs even though 0 is valid!\n}\n\n// Fix: be explicit when 0 is a valid value\nif (itemCount !== undefined && itemCount !== null) {\n  console.log(`You have ${itemCount} items.`); // now 0 works correctly\n}",
+      "explanation": "Using values directly in conditions is concise and idiomatic, but be aware of edge cases. When <code>0</code> or <code>\"\"</code> are legitimate values in your program, use explicit comparisons like <code>!== null</code> or <code>!== undefined</code> instead of relying on truthiness.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output",
+      "code": "const value = \"0\";\n\nif (value) {\n  console.log(\"A\");\n} else {\n  console.log(\"B\");\n}\n\nif (value == false) {\n  console.log(\"C\");\n} else {\n  console.log(\"D\");\n}\n\nif (value === false) {\n  console.log(\"E\");\n} else {\n  console.log(\"F\");\n}",
+      "answer": "A\nC\nF",
+      "explanation": "The string <code>\"0\"</code> is <strong>truthy</strong> (it's a non-empty string), so the first <code>if</code> prints <code>\"A\"</code>. However, with loose equality (<code>==</code>), <code>\"0\" == false</code> is <code>true</code> because both are coerced to the number <code>0</code> — so it prints <code>\"C\"</code>. With strict equality (<code>===</code>), <code>\"0\" === false</code> is <code>false</code> because a string is never strictly equal to a boolean — so it prints <code>\"F\"</code>. This demonstrates why truthy/falsy and <code>==</code> can give contradictory results, and why <code>===</code> is preferred."
+    },
+    {
+      "type": "text",
+      "title": "The switch Statement",
+      "content": "<p>When you need to compare a single value against <strong>many possible matches</strong>, a <code>switch</code> statement can be cleaner than a long <code>if...else if</code> chain.</p><pre><code>switch (expression) {\n  case value1:\n    // runs if expression === value1\n    break;\n  case value2:\n    // runs if expression === value2\n    break;\n  default:\n    // runs if no case matched\n}</code></pre><p>Key details:</p><ul><li><code>switch</code> uses <strong>strict equality (<code>===</code>)</strong> for comparisons.</li><li>Each <code>case</code> needs a <code>break;</code> statement — without it, execution <strong>falls through</strong> to the next case.</li><li>The <code>default</code> case is optional but recommended as a catch-all.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "switch Statement Basics",
+      "code": "const day = \"Wednesday\";\n\nswitch (day) {\n  case \"Monday\":\n    console.log(\"Start of the work week.\");\n    break;\n  case \"Tuesday\":\n  case \"Wednesday\":\n  case \"Thursday\":\n    console.log(\"Midweek — keep going!\");\n    break;\n  case \"Friday\":\n    console.log(\"Almost the weekend!\");\n    break;\n  case \"Saturday\":\n  case \"Sunday\":\n    console.log(\"Weekend — enjoy!\");\n    break;\n  default:\n    console.log(\"That's not a valid day.\");\n}\n\n// switch uses strict equality\nconst num = \"3\";\nswitch (num) {\n  case 3:\n    console.log(\"number three\"); // won't match — \"3\" !== 3\n    break;\n  case \"3\":\n    console.log(\"string three\"); // this matches\n    break;\n}",
+      "explanation": "The Tuesday/Wednesday/Thursday cases are grouped by intentionally <strong>not</strong> using <code>break</code> between them — they all fall through to the same code. The second example demonstrates that <code>switch</code> uses <code>===</code>, so the string <code>\"3\"</code> does not match the number <code>3</code>.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Watch Out for Switch Fall-Through",
+      "content": "If you forget <code>break;</code> in a <code>case</code>, JavaScript doesn't stop — it <strong>falls through</strong> and runs the next case's code too, regardless of whether it matches. This is one of the most common bugs with <code>switch</code> statements. Intentional fall-through (grouping cases) should always be marked with a comment like <code>// falls through</code> to signal it's deliberate."
+    },
+    {
+      "type": "code-example",
+      "title": "Conditional Patterns: Guard Clauses",
+      "code": "// Without guard clauses — deeply nested\nfunction processOrder(order) {\n  if (order) {\n    if (order.items.length > 0) {\n      if (order.paymentConfirmed) {\n        console.log(\"Processing order...\");\n        return true;\n      } else {\n        console.log(\"Payment not confirmed.\");\n        return false;\n      }\n    } else {\n      console.log(\"Order has no items.\");\n      return false;\n    }\n  } else {\n    console.log(\"No order provided.\");\n    return false;\n  }\n}\n\n// With guard clauses — flat and readable\nfunction processOrderClean(order) {\n  if (!order) {\n    console.log(\"No order provided.\");\n    return false;\n  }\n  if (order.items.length === 0) {\n    console.log(\"Order has no items.\");\n    return false;\n  }\n  if (!order.paymentConfirmed) {\n    console.log(\"Payment not confirmed.\");\n    return false;\n  }\n\n  console.log(\"Processing order...\");\n  return true;\n}\n\nconst myOrder = { items: [\"Book\"], paymentConfirmed: true };\nprocessOrderClean(myOrder);",
+      "explanation": "A <strong>guard clause</strong> checks for an invalid or edge-case condition and returns early, rather than wrapping the main logic in nested <code>if</code> blocks. This pattern eliminates deep nesting and makes code much easier to read. You'll use this pattern extensively as you write more functions.",
+      "runnable": true
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Grade Calculator",
+      "prompt": "Write a function called <code>getGrade</code> that takes a numeric <code>score</code> (0–100) and returns a letter grade string:<ul><li>90–100 → <code>\"A\"</code></li><li>80–89 → <code>\"B\"</code></li><li>70–79 → <code>\"C\"</code></li><li>60–69 → <code>\"D\"</code></li><li>Below 60 → <code>\"F\"</code></li></ul>If the score is less than 0 or greater than 100, return <code>\"Invalid score\"</code>. Log the result of calling the function with the scores <code>95</code>, <code>72</code>, and <code>45</code>.",
+      "starterCode": "function getGrade(score) {\n  // Handle invalid scores first\n\n\n  // Use if...else if...else to determine the grade\n\n\n}\n\nconsole.log(getGrade(95));\nconsole.log(getGrade(72));\nconsole.log(getGrade(45));\n",
+      "validation": "output.includes('A') && output.includes('C') && output.includes('F') && (code.includes('else if') || code.includes('else  if'))",
+      "hints": [
+        "Start with the guard clause: if (score < 0 || score > 100) return \"Invalid score\";",
+        "Check from highest grade down: if (score >= 90) return \"A\"; else if (score >= 80) return \"B\"; ...",
+        "function getGrade(score) {\n  if (score < 0 || score > 100) return \"Invalid score\";\n  if (score >= 90) return \"A\";\n  else if (score >= 80) return \"B\";\n  else if (score >= 70) return \"C\";\n  else if (score >= 60) return \"D\";\n  else return \"F\";\n}\nconsole.log(getGrade(95));\nconsole.log(getGrade(72));\nconsole.log(getGrade(45));"
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "fix-bug",
+      "title": "Fix the Broken Switch",
+      "prompt": "The function below should return a fruit's color, but it has a bug — every fruit returns <code>\"unknown\"</code> regardless of the input. Find and fix the problem so each fruit returns its correct color.",
+      "starterCode": "function getFruitColor(fruit) {\n  let color;\n\n  switch (fruit) {\n    case \"apple\":\n      color = \"red\";\n    case \"banana\":\n      color = \"yellow\";\n    case \"blueberry\":\n      color = \"blue\";\n    case \"lime\":\n      color = \"green\";\n    default:\n      color = \"unknown\";\n  }\n\n  return color;\n}\n\nconsole.log(getFruitColor(\"apple\"));     // should be \"red\"\nconsole.log(getFruitColor(\"banana\"));    // should be \"yellow\"\nconsole.log(getFruitColor(\"blueberry\")); // should be \"blue\"\nconsole.log(getFruitColor(\"lime\"));      // should be \"green\"\n",
+      "validation": "output.includes('red') && output.includes('yellow') && output.includes('blue') && output.includes('green') && code.includes('break')",
+      "hints": [
+        "Run the code as-is and notice every fruit returns 'unknown'. Without break, execution falls through ALL remaining cases until it reaches default.",
+        "Without break, execution falls through ALL remaining cases. Add break; after each color assignment.",
+        "function getFruitColor(fruit) {\n  let color;\n  switch (fruit) {\n    case \"apple\":\n      color = \"red\";\n      break;\n    case \"banana\":\n      color = \"yellow\";\n      break;\n    case \"blueberry\":\n      color = \"blue\";\n      break;\n    case \"lime\":\n      color = \"green\";\n      break;\n    default:\n      color = \"unknown\";\n  }\n  return color;\n}\nconsole.log(getFruitColor(\"apple\"));\nconsole.log(getFruitColor(\"banana\"));\nconsole.log(getFruitColor(\"blueberry\"));\nconsole.log(getFruitColor(\"lime\"));"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What is the output of: if (\"\" ) { console.log(\"yes\"); } else { console.log(\"no\"); }",
+          "options": [
+            "\"yes\"",
+            "\"no\"",
+            "undefined",
+            "TypeError"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What happens if you omit `break` in a switch case?",
+          "options": [
+            "JavaScript throws a SyntaxError",
+            "Only the matched case runs",
+            "Execution falls through to subsequent cases until a break or the end",
+            "The default case runs instead"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which comparison does the switch statement use?",
+          "options": [
+            "Loose equality (==)",
+            "Strict equality (===)",
+            "Object.is()",
+            "It depends on the data type"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You learned how to control program flow with if, if...else, and if...else if...else statements. You reviewed how truthy and falsy values work inside conditions and saw the tricky interaction between truthiness and loose equality. You explored the switch statement for matching a value against many cases — remembering that it uses === and requires break to prevent fall-through. Finally, you saw the guard clause pattern, which uses early returns to keep code flat and readable. These conditional tools are essential building blocks you'll use in nearly every program you write.",
+  "nextLesson": 8
+}

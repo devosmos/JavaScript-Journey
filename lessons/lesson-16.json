@@ -1,0 +1,140 @@
+{
+  "id": 16,
+  "slug": "destructuring-and-spread",
+  "title": "Destructuring & Spread",
+  "phase": 2,
+  "group": "Functions & Data Structures",
+  "bloomLevel": "Apply",
+  "prerequisites": [13, 15],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Extract values from arrays using array destructuring with defaults, skipping, and the rest element",
+    "Extract properties from objects using object destructuring with renaming and default values",
+    "Apply nested destructuring to complex data structures",
+    "Use destructuring in function parameters for cleaner APIs",
+    "Copy and merge arrays and objects using the spread operator",
+    "Distinguish between rest syntax and spread syntax based on context"
+  ],
+  "review": ["arrays", "objects", "function parameters"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why Destructuring?",
+      "content": "<p><strong>Destructuring</strong> is a concise syntax for unpacking values from arrays or properties from objects into individual variables. Instead of accessing each value one at a time, you declare the variables you need and JavaScript fills them in automatically.</p><p>Combined with the <strong>spread</strong> and <strong>rest</strong> operators (<code>...</code>), destructuring makes your code shorter, more readable, and less error-prone — especially when working with function parameters, API responses, and complex data.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Array Destructuring — Basics, Skipping & Defaults",
+      "code": "// Basic array destructuring\nconst colors = [\"red\", \"green\", \"blue\"];\nconst [first, second, third] = colors;\nconsole.log(first);  // \"red\"\nconsole.log(second); // \"green\"\nconsole.log(third);  // \"blue\"\n\n// Skipping elements with empty commas\nconst scores = [95, 82, 74, 88, 91];\nconst [gold, , bronze] = scores;\nconsole.log(gold);   // 95\nconsole.log(bronze); // 74\n\n// Default values — used when the element is undefined\nconst pair = [10];\nconst [x, y = 0] = pair;\nconsole.log(x); // 10\nconsole.log(y); // 0 (default, since pair[1] is undefined)\n\n// Swapping variables without a temp variable\nlet a = 1;\nlet b = 2;\n[a, b] = [b, a];\nconsole.log(a); // 2\nconsole.log(b); // 1",
+      "explanation": "Wrap variable names in <code>[ ]</code> on the left side of an assignment to destructure an array. Variables are matched to elements <strong>by position</strong>. Use commas with no name to skip elements, and <code>= value</code> to provide defaults for missing entries. The swap trick <code>[a, b] = [b, a]</code> is a clean one-liner that avoids a temporary variable.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Array Rest Element & Object Destructuring",
+      "code": "// Rest element — collect remaining items into an array\nconst languages = [\"JavaScript\", \"Python\", \"Rust\", \"Go\", \"Swift\"];\nconst [primary, secondary, ...others] = languages;\nconsole.log(primary);   // \"JavaScript\"\nconsole.log(secondary); // \"Python\"\nconsole.log(others);    // [\"Rust\", \"Go\", \"Swift\"]\n\n// Basic object destructuring\nconst user = { name: \"Alice\", age: 28, role: \"admin\" };\nconst { name, age, role } = user;\nconsole.log(name); // \"Alice\"\nconsole.log(age);  // 28\nconsole.log(role); // \"admin\"\n\n// Renaming variables with colon syntax\nconst { name: userName, role: userRole } = user;\nconsole.log(userName); // \"Alice\"\nconsole.log(userRole); // \"admin\"\n\n// Default values\nconst config = { theme: \"dark\" };\nconst { theme, lang = \"en\", fontSize = 14 } = config;\nconsole.log(theme);    // \"dark\"\nconsole.log(lang);     // \"en\" (default)\nconsole.log(fontSize); // 14  (default)",
+      "explanation": "The <strong>rest element</strong> (<code>...others</code>) must come last and gathers all remaining items into a new array. For objects, wrap property names in <code>{ }</code> — variables are matched <strong>by name</strong>, not position. Use <code>propertyName: newName</code> to rename, and <code>= value</code> for defaults. You can even combine both: <code>{ name: n = \"Unknown\" }</code>.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Nested Destructuring",
+      "code": "const company = {\n  name: \"Acme Corp\",\n  address: {\n    city: \"Portland\",\n    state: \"OR\",\n    zip: \"97201\"\n  },\n  founders: [\"Alice\", \"Bob\", \"Charlie\"]\n};\n\n// Nested object destructuring\nconst {\n  name: companyName,\n  address: { city, state },\n  founders: [lead, ...coFounders]\n} = company;\n\nconsole.log(companyName);  // \"Acme Corp\"\nconsole.log(city);         // \"Portland\"\nconsole.log(state);        // \"OR\"\nconsole.log(lead);         // \"Alice\"\nconsole.log(coFounders);   // [\"Bob\", \"Charlie\"]\n\n// Nested array destructuring\nconst matrix = [[1, 2], [3, 4], [5, 6]];\nconst [[a, b], , [e, f]] = matrix;\nconsole.log(a, b); // 1 2\nconsole.log(e, f); // 5 6",
+      "explanation": "You can destructure as deeply as your data goes. For nested objects, add another <code>{ }</code> after the property name. For nested arrays, add another <code>[ ]</code> at the corresponding position. You can freely mix object and array destructuring in the same pattern, as shown above where we destructure into <code>address: { city, state }</code> and <code>founders: [lead, ...coFounders]</code> in one statement.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Tip — Destructuring in Function Parameters",
+      "content": "Instead of accepting a large object and pulling out properties inside the function body, destructure directly in the parameter list:<br><br><code>// Without destructuring</code><br><code>function greet(user) {</code><br><code>&nbsp;&nbsp;return `Hello, ${user.name}! Age: ${user.age}`;</code><br><code>}</code><br><br><code>// With destructuring</code><br><code>function greet({ name, age }) {</code><br><code>&nbsp;&nbsp;return `Hello, ${name}! Age: ${age}`;</code><br><code>}</code><br><br>This makes the function's expected input immediately clear and reduces repetitive <code>obj.property</code> access. You can also add defaults: <code>function greet({ name, age = 0 }) { ... }</code>."
+    },
+    {
+      "type": "code-example",
+      "title": "Destructuring in Function Parameters",
+      "code": "// Object destructuring in parameters\nfunction createGreeting({ name, age, role = \"member\" }) {\n  return `${name} (${age}) — ${role}`;\n}\n\nconst user = { name: \"Alice\", age: 28, role: \"admin\" };\nconsole.log(createGreeting(user)); // \"Alice (28) — admin\"\n\nconst guest = { name: \"Bob\", age: 22 };\nconsole.log(createGreeting(guest)); // \"Bob (22) — member\" (default role)\n\n// Array destructuring in parameters\nfunction distance([x1, y1], [x2, y2]) {\n  return Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);\n}\n\nconsole.log(distance([0, 0], [3, 4])); // 5\n\n// Destructuring in a forEach / map callback\nconst entries = [[\"name\", \"Alice\"], [\"age\", 28], [\"city\", \"Portland\"]];\n\nentries.forEach(([key, value]) => {\n  console.log(`${key}: ${value}`);\n});\n// name: Alice\n// age: 28\n// city: Portland",
+      "explanation": "Destructuring in parameters is especially powerful with <strong>options objects</strong> — functions that accept a single object with named properties instead of many positional arguments. Array destructuring in parameters works great with coordinate pairs, key-value tuples, and callbacks like <code>Object.entries().forEach()</code>.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Spread Operator — Arrays & Objects",
+      "code": "// Spread with arrays — copy, merge, insert\nconst nums = [1, 2, 3];\nconst copy = [...nums];\nconsole.log(copy);            // [1, 2, 3]\nconsole.log(copy === nums);   // false (new array)\n\nconst more = [0, ...nums, 4, 5];\nconsole.log(more); // [0, 1, 2, 3, 4, 5]\n\nconst merged = [...[1, 2], ...[3, 4]];\nconsole.log(merged); // [1, 2, 3, 4]\n\n// Spread with objects — copy, merge, override\nconst defaults = { theme: \"light\", lang: \"en\", fontSize: 14 };\nconst userPrefs = { theme: \"dark\", fontSize: 18 };\n\nconst settings = { ...defaults, ...userPrefs };\nconsole.log(settings);\n// { theme: \"dark\", lang: \"en\", fontSize: 18 }\n\n// Adding / overriding specific properties\nconst product = { name: \"Widget\", price: 9.99 };\nconst updated = { ...product, price: 12.99, inStock: true };\nconsole.log(updated);\n// { name: \"Widget\", price: 12.99, inStock: true }\n\n// Spread in function calls\nconst values = [5, 12, 8, 3, 17];\nconsole.log(Math.max(...values)); // 17",
+      "explanation": "The <strong>spread operator</strong> (<code>...</code>) expands an iterable (array, string) or object into individual elements or properties. For arrays, it's useful for copying, merging, and passing elements as separate arguments. For objects, later properties override earlier ones — making it perfect for merging defaults with user preferences.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key Concept — Rest vs Spread",
+      "content": "Rest and spread use the <strong>same syntax</strong> (<code>...</code>) but serve <strong>opposite purposes</strong> depending on context:<br><br><strong>Rest</strong> — <em>collects</em> multiple elements into one array or object. Appears on the <strong>left</strong> side of an assignment or in function <strong>parameters</strong>.<br><code>const [first, ...rest] = [1, 2, 3]; // rest = [2, 3]</code><br><code>function sum(...nums) { }           // nums = array of all args</code><br><br><strong>Spread</strong> — <em>expands</em> an array or object into individual elements. Appears on the <strong>right</strong> side of an assignment or in function <strong>arguments</strong>.<br><code>const merged = [...arr1, ...arr2];   // expands both arrays</code><br><code>console.log(...arr);                 // passes elements as args</code><br><br><strong>Rule of thumb:</strong> if <code>...</code> is <em>receiving</em> values, it's <strong>rest</strong>. If it's <em>giving</em> values, it's <strong>spread</strong>."
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Spread & Destructuring",
+      "code": "const config = { a: 1, b: 2, c: 3 };\nconst { a, ...rest } = config;\n\nconst updated = { ...rest, c: 99, d: 4 };\n\nconsole.log(a);\nconsole.log(rest);\nconsole.log(updated);",
+      "answer": "1\n{ b: 2, c: 3 }\n{ b: 2, c: 99, d: 4 }",
+      "explanation": "First, <code>{ a, ...rest } = config</code> extracts <code>a</code> (which is <code>1</code>) and gathers the remaining properties into <code>rest</code> — <code>{ b: 2, c: 3 }</code>.<br><br>Then <code>{ ...rest, c: 99, d: 4 }</code> spreads <code>rest</code> into a new object and overrides <code>c</code> with <code>99</code> (because later properties win), and adds <code>d: 4</code>. The result is <code>{ b: 2, c: 99, d: 4 }</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Extract & Transform User Data",
+      "prompt": "Write a function called <code>transformUser</code> that takes a user object with the shape <code>{ firstName, lastName, age, email, address: { city, state, zip } }</code> and returns a <strong>new</strong> object with:<ul><li><code>fullName</code> — the first and last name joined with a space.</li><li><code>age</code> — copied directly.</li><li><code>contact</code> — an object containing only <code>email</code>.</li><li><code>location</code> — a string in the format <code>\"city, state\"</code>.</li></ul><p>Use destructuring (including nested destructuring) in the function parameters or body. Use the spread operator if helpful.</p>",
+      "starterCode": "function transformUser(user) {\n  // Your code here — use destructuring!\n}\n\n// Test your solution:\nconst user = {\n  firstName: \"Alice\",\n  lastName: \"Smith\",\n  age: 28,\n  email: \"alice@example.com\",\n  address: {\n    city: \"Portland\",\n    state: \"OR\",\n    zip: \"97201\"\n  }\n};\n\nconsole.log(transformUser(user));\n// {\n//   fullName: \"Alice Smith\",\n//   age: 28,\n//   contact: { email: \"alice@example.com\" },\n//   location: \"Portland, OR\"\n// }",
+      "validation": {
+        "tests": [
+          "typeof transformUser === 'function'",
+          "typeof transformUser({ firstName: 'A', lastName: 'B', age: 1, email: 'x', address: { city: 'C', state: 'S', zip: '0' } }) === 'object'",
+          "transformUser({ firstName: 'Alice', lastName: 'Smith', age: 28, email: 'a@b.com', address: { city: 'Portland', state: 'OR', zip: '97201' } }).fullName === 'Alice Smith'",
+          "transformUser({ firstName: 'A', lastName: 'B', age: 30, email: 'x@y.com', address: { city: 'C', state: 'S', zip: '0' } }).age === 30",
+          "transformUser({ firstName: 'A', lastName: 'B', age: 1, email: 'test@test.com', address: { city: 'C', state: 'S', zip: '0' } }).contact.email === 'test@test.com'",
+          "transformUser({ firstName: 'A', lastName: 'B', age: 1, email: 'x', address: { city: 'Seattle', state: 'WA', zip: '0' } }).location === 'Seattle, WA'"
+        ]
+      },
+      "hints": [
+        "Destructure the parameter: <code>function transformUser({ firstName, lastName, age, email, address: { city, state } }) { ... }</code>",
+        "Build <code>fullName</code> with a template literal: <code>`${firstName} ${lastName}`</code>.",
+        "Return a new object literal with the transformed properties.",
+        "The <code>contact</code> property can use property shorthand: <code>{ email }</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What is the value of <code>b</code> after this code runs?<br><code>const [a, , b] = [10, 20, 30, 40];</code>",
+          "options": [
+            "20",
+            "30",
+            "40",
+            "undefined"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Which of the following correctly renames the <code>name</code> property to <code>title</code> during object destructuring?",
+          "options": [
+            "const { title: name } = obj;",
+            "const { name: title } = obj;",
+            "const { name = title } = obj;",
+            "const { name -> title } = obj;"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "In which context does <code>...</code> act as the <strong>rest</strong> operator rather than the spread operator?",
+          "options": [
+            "const merged = [...arr1, ...arr2];",
+            "console.log(...values);",
+            "function sum(...nums) { }",
+            "const copy = { ...original };"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You can now unpack arrays by position with <code>const [a, b] = arr</code> and objects by name with <code>const { x, y } = obj</code>, using defaults, renaming, skipping, and nested patterns as needed. Destructuring in function parameters makes APIs cleaner and self-documenting. The spread operator (<code>...</code>) expands arrays and objects for copying, merging, and passing arguments, while the rest syntax — identical in appearance — collects remaining elements into a new array or object. Remember: <code>...</code> on the receiving side is <strong>rest</strong>; on the giving side it's <strong>spread</strong>. Both spread and rest create <strong>shallow</strong> copies, so nested references are still shared.",
+  "nextLesson": 17
+}

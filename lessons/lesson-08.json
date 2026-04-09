@@ -1,0 +1,180 @@
+{
+  "id": 8,
+  "slug": "loops",
+  "title": "Loops",
+  "phase": 1,
+  "group": "Foundations & Primitives",
+  "bloomLevel": "Apply",
+  "prerequisites": [4, 7],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Write for, while, and do...while loops to repeat actions a specific number of times or until a condition is met",
+    "Use break and continue to control loop execution flow",
+    "Identify and avoid infinite loop pitfalls",
+    "Construct nested loops and understand their execution order",
+    "Iterate over strings and arrays using for...of loops",
+    "Apply common loop patterns such as counting, summing, and building strings"
+  ],
+  "review": ["conditionals", "comparison operators", "let/const"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why Loops?",
+      "content": "<p>Programs often need to perform the same action <strong>many times</strong>. Instead of copying and pasting code, we use <em>loops</em> to repeat a block of code while a condition remains true.</p><p>JavaScript provides several loop constructs. In this lesson you'll learn the three classic loops — <code>for</code>, <code>while</code>, and <code>do...while</code> — plus the modern <code>for...of</code> loop, and the control keywords <code>break</code> and <code>continue</code>.</p>"
+    },
+    {
+      "type": "text",
+      "title": "The for Loop",
+      "content": "<p>The <code>for</code> loop is the most common loop in JavaScript. It packs three expressions into a single line:</p><pre><code>for (initialization; condition; update) {\n  // loop body\n}</code></pre><ol><li><strong>Initialization</strong> — runs once before the loop starts (e.g., <code>let i = 0</code>).</li><li><strong>Condition</strong> — checked before each iteration. If falsy, the loop stops.</li><li><strong>Update</strong> — runs at the end of each iteration (e.g., <code>i++</code>).</li></ol><p>The loop variable (commonly <code>i</code>) acts as a <strong>counter</strong> that tracks how many times the loop has run.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Basic for Loop",
+      "code": "// Print the numbers 1 through 5\nfor (let i = 1; i <= 5; i++) {\n  console.log(\"Iteration:\", i);\n}\n\nconsole.log(\"Loop finished!\");\n\n// Counting down\nfor (let i = 5; i >= 1; i--) {\n  console.log(\"Countdown:\", i);\n}\nconsole.log(\"Liftoff!\");",
+      "explanation": "The first loop starts <code>i</code> at 1, checks <code>i &lt;= 5</code> before each iteration, and increments <code>i</code> after each iteration. Once <code>i</code> becomes 6 the condition is false and the loop exits. The second loop counts <strong>down</strong> by decrementing with <code>i--</code>.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "The while Loop",
+      "content": "<p>The <code>while</code> loop is simpler — it only has a condition:</p><pre><code>while (condition) {\n  // loop body\n}</code></pre><p>The condition is evaluated <strong>before</strong> each iteration. If it is falsy on the very first check, the body never runs at all. Use <code>while</code> when you don't know in advance how many iterations you need.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "while Loop — Sum of Digits",
+      "code": "// Sum the digits of a number using a while loop\nlet num = 4821;\nlet sum = 0;\n\nwhile (num > 0) {\n  sum += num % 10;   // add the last digit\n  num = Math.floor(num / 10); // remove the last digit\n}\n\nconsole.log(\"Sum of digits:\", sum); // 4 + 8 + 2 + 1 = 15",
+      "explanation": "We don't know beforehand how many digits <code>num</code> has, so a <code>while</code> loop is a natural choice. Each iteration peels off the last digit with <code>% 10</code> and then removes it with <code>Math.floor(num / 10)</code>. The loop ends when <code>num</code> reaches 0.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "The do...while Loop",
+      "content": "<p>The <code>do...while</code> loop is similar to <code>while</code>, but it checks the condition <strong>after</strong> each iteration, guaranteeing the body runs <strong>at least once</strong>:</p><pre><code>do {\n  // loop body\n} while (condition);</code></pre><p>Use <code>do...while</code> when the first execution must always happen — for example, prompting a user for valid input.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "do...while Loop",
+      "code": "// Simulate rolling a die until we get a 6\nlet roll;\nlet attempts = 0;\n\ndo {\n  roll = Math.floor(Math.random() * 6) + 1;\n  attempts++;\n  console.log(`Roll ${attempts}: ${roll}`);\n} while (roll !== 6);\n\nconsole.log(`Got a 6 after ${attempts} roll(s)!`);",
+      "explanation": "We need to roll at least once before we can check whether we rolled a 6, making <code>do...while</code> the perfect fit. The body executes first, then the condition <code>roll !== 6</code> is evaluated. If the condition is true the loop repeats; if false it exits.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "danger",
+      "title": "Beware of Infinite Loops!",
+      "content": "An <strong>infinite loop</strong> occurs when the loop's condition <em>never</em> becomes false. This freezes your program (and possibly your browser tab).<br><br>Common causes:<ul><li>Forgetting to update the loop variable: <code>while (i &lt; 10) { console.log(i); }</code> — <code>i</code> never changes!</li><li>Updating the variable in the wrong direction: incrementing when you should decrement.</li><li>Using <code>=</code> (assignment) instead of <code>==</code> or <code>===</code> in the condition.</li></ul>Always double-check that your loop <strong>makes progress toward termination</strong> on every iteration."
+    },
+    {
+      "type": "text",
+      "title": "break and continue",
+      "content": "<p>Two keywords let you alter the normal flow of a loop:</p><ul><li><code>break</code> — <strong>immediately exits</strong> the loop entirely. Execution jumps to the first line after the loop.</li><li><code>continue</code> — <strong>skips the rest of the current iteration</strong> and jumps to the next one (back to the condition check).</li></ul><p>Both work in <code>for</code>, <code>while</code>, and <code>do...while</code> loops.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "break and continue in Action",
+      "code": "// break — find the first number divisible by 7\nfor (let i = 1; i <= 100; i++) {\n  if (i % 7 === 0) {\n    console.log(\"First multiple of 7:\", i);\n    break; // exit the loop immediately\n  }\n}\n\n// continue — print only odd numbers from 1 to 10\nfor (let i = 1; i <= 10; i++) {\n  if (i % 2 === 0) {\n    continue; // skip even numbers\n  }\n  console.log(\"Odd:\", i);\n}",
+      "explanation": "In the first loop, <code>break</code> stops the loop as soon as we find 7 — we don't need to check the remaining 93 numbers. In the second loop, <code>continue</code> skips the <code>console.log</code> for even values of <code>i</code>, so only odd numbers are printed.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — break & continue",
+      "code": "for (let i = 1; i <= 6; i++) {\n  if (i === 3) {\n    continue;\n  }\n  if (i === 5) {\n    break;\n  }\n  console.log(i);\n}",
+      "answer": "1\n2\n4",
+      "explanation": "When <code>i</code> is 1 and 2, neither condition is hit, so they print. When <code>i</code> is 3, <code>continue</code> skips the rest of the body (no print). When <code>i</code> is 4, neither condition matches, so it prints. When <code>i</code> is 5, <code>break</code> exits the loop entirely. The value 6 is never reached."
+    },
+    {
+      "type": "text",
+      "title": "Nested Loops",
+      "content": "<p>You can place a loop inside another loop. The <strong>inner loop runs completely</strong> for every single iteration of the outer loop. This means if the outer loop runs <em>m</em> times and the inner loop runs <em>n</em> times, the body of the inner loop executes <em>m × n</em> times total.</p><p>A common use of nested loops is building grids, tables, or checking combinations.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Nested Loops — Multiplication Table",
+      "code": "// Print a small multiplication table (1-4)\nfor (let row = 1; row <= 4; row++) {\n  let line = \"\";\n  for (let col = 1; col <= 4; col++) {\n    const product = row * col;\n    // Pad single-digit numbers for alignment\n    line += (product < 10 ? \" \" : \"\") + product + \"  \";\n  }\n  console.log(line);\n}",
+      "explanation": "The outer loop controls the row (1–4) and the inner loop controls the column (1–4). For each row, the inner loop builds a string of products. After the inner loop finishes, that row string is printed with <code>console.log</code>. The result is a neatly formatted 4×4 multiplication table.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "The for...of Loop (Preview)",
+      "content": "<p>When you want to iterate over items in an <strong>array</strong> or characters in a <strong>string</strong>, the <code>for...of</code> loop is cleaner than a classic <code>for</code>:</p><pre><code>for (const item of iterable) {\n  // use item\n}</code></pre><p>You get each value directly — no index management needed. We'll use <code>for...of</code> extensively once we cover arrays, but it works great with strings too.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "for...of with Strings and Arrays",
+      "code": "// Iterate over characters in a string\nconst word = \"Hello\";\nfor (const char of word) {\n  console.log(char);\n}\n\n// Iterate over an array of values\nconst colors = [\"red\", \"green\", \"blue\"];\nfor (const color of colors) {\n  console.log(\"Color:\", color);\n}",
+      "explanation": "With <code>for...of</code> you don't need to manage an index variable — the loop hands you each value directly. For the string <code>\"Hello\"</code>, each character is logged one at a time. For the array, each element is assigned to <code>color</code> in order.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Choosing the Right Loop",
+      "content": "<strong>Use <code>for</code></strong> when you know exactly how many iterations you need, or when you need the index.<br><strong>Use <code>while</code></strong> when the number of iterations depends on a condition that may change unpredictably.<br><strong>Use <code>do...while</code></strong> when the body must execute at least once before checking.<br><strong>Use <code>for...of</code></strong> when iterating over arrays, strings, or other iterables — it's cleaner and less error-prone than a manual index.<br><br>When in doubt, start with <code>for</code> — it's the most versatile."
+    },
+    {
+      "type": "text",
+      "title": "Common Loop Patterns",
+      "content": "<p>Many real-world tasks follow predictable loop patterns:</p><ul><li><strong>Counting</strong> — increment a counter each time a condition is met.</li><li><strong>Summing / accumulating</strong> — add values to a running total.</li><li><strong>Finding</strong> — search for the first item that matches, then <code>break</code>.</li><li><strong>Building strings</strong> — concatenate pieces together each iteration.</li></ul><p>Recognizing these patterns will help you write loops faster and more confidently.</p>"
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "FizzBuzz",
+      "prompt": "Write a <code>for</code> loop that iterates from 1 to 20. For each number:<ul><li>If divisible by both 3 and 5, log <code>\"FizzBuzz\"</code>.</li><li>Else if divisible by 3, log <code>\"Fizz\"</code>.</li><li>Else if divisible by 5, log <code>\"Buzz\"</code>.</li><li>Otherwise, log the number itself.</li></ul>",
+      "starterCode": "for (let i = 1; i <= 20; i++) {\n  // Your code here\n}",
+      "validation": "output.includes('1') && output.includes('Fizz') && output.includes('Buzz') && output.includes('FizzBuzz') && !output.includes('15')",
+      "hints": [
+        "Check divisibility with the modulo operator: <code>i % 3 === 0</code>.",
+        "Check the 'both' condition FIRST — if you check <code>i % 3 === 0</code> first, you'll catch 15 as just \"Fizz\".",
+        "The numbers 3, 6, 9, 12, 18 should produce \"Fizz\". The numbers 5, 10, 20 should produce \"Buzz\". The number 15 should produce \"FizzBuzz\"."
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "fill-blank",
+      "title": "Complete the for Loop",
+      "prompt": "Fill in the blanks to create a <code>for</code> loop that prints every even number from 2 to 10 (inclusive).",
+      "starterCode": "for (let i = ___; i ___ 10; i += ___) {\n  console.log(i);\n}",
+      "validation": "output.includes('2') && output.includes('4') && output.includes('6') && output.includes('8') && output.includes('10') && !output.includes('1') && !output.includes('3')",
+      "hints": [
+        "The loop should start at 2 — the first even number.",
+        "We want to include 10, so the condition should use <code>&lt;=</code>.",
+        "Even numbers are 2 apart, so increment by 2."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "How many times does the following loop body execute?\n<code>for (let i = 0; i < 5; i++) { console.log(i); }</code>",
+          "options": ["4 times", "5 times", "6 times", "It runs forever"],
+          "correct": 1
+        },
+        {
+          "question": "What is the key difference between a <code>while</code> loop and a <code>do...while</code> loop?",
+          "options": [
+            "A while loop can use break but do...while cannot",
+            "A do...while loop always executes its body at least once",
+            "A while loop is faster than a do...while loop",
+            "A do...while loop does not need a condition"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What does the <code>continue</code> keyword do inside a loop?",
+          "options": [
+            "Exits the loop entirely",
+            "Restarts the loop from the beginning (resets the counter)",
+            "Skips the rest of the current iteration and moves to the next one",
+            "Pauses the loop for one second"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You can now use <code>for</code>, <code>while</code>, <code>do...while</code>, and <code>for...of</code> loops to repeat actions in JavaScript. You learned how <code>break</code> exits a loop early and <code>continue</code> skips to the next iteration. You also practised common patterns like counting, summing, and FizzBuzz. In the next lesson we'll dive into functions — reusable blocks of code you can call by name.",
+  "nextLesson": 9
+}

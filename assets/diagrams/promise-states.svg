@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 200" fill="none">
+  <style>
+    text { font-family: 'Inter', system-ui, sans-serif; }
+    .title { font-size: 13px; fill: #1E1B2E; font-weight: 700; }
+    .label { font-size: 11px; fill: #1E1B2E; font-weight: 600; }
+    .code { font-size: 10px; fill: #6B7280; font-family: 'Fira Code', monospace; }
+  </style>
+
+  <!-- Pending -->
+  <rect x="10" y="60" width="110" height="60" rx="10" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="32" y="87" class="label" fill="#92400E">⏳ Pending</text>
+  <text x="28" y="106" class="code" fill="#92400E">awaiting result</text>
+
+  <!-- Arrow to Fulfilled -->
+  <line x1="120" y1="75" x2="155" y2="55" stroke="#10B981" stroke-width="2" marker-end="url(#gArr)"/>
+  <text x="124" y="58" class="code" fill="#10B981">resolve(value)</text>
+
+  <!-- Arrow to Rejected -->
+  <line x1="120" y1="105" x2="155" y2="135" stroke="#EF4444" stroke-width="2" marker-end="url(#rArr)"/>
+  <text x="124" y="142" class="code" fill="#EF4444">reject(error)</text>
+
+  <!-- Fulfilled -->
+  <rect x="160" y="20" width="120" height="60" rx="10" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>
+  <text x="178" y="47" class="label" fill="#065F46">✓ Fulfilled</text>
+  <text x="174" y="66" class="code" fill="#065F46">has a value</text>
+
+  <!-- Rejected -->
+  <rect x="160" y="110" width="120" height="60" rx="10" fill="#FEF2F2" stroke="#EF4444" stroke-width="2"/>
+  <text x="180" y="137" class="label" fill="#9F1239">✗ Rejected</text>
+  <text x="176" y="156" class="code" fill="#9F1239">has a reason</text>
+
+  <!-- .then() -->
+  <line x1="280" y1="50" x2="310" y2="50" stroke="#7C3AED" stroke-width="2" marker-end="url(#pArr)"/>
+  <rect x="315" y="25" width="90" height="50" rx="8" fill="#EDE8FF" stroke="#7C3AED" stroke-width="2"/>
+  <text x="332" y="47" class="code" fill="#5B21B6">.then(fn)</text>
+  <text x="326" y="63" class="code" fill="#6B7280">next Promise</text>
+
+  <!-- .catch() -->
+  <line x1="280" y1="140" x2="310" y2="140" stroke="#7C3AED" stroke-width="2" marker-end="url(#pArr)"/>
+  <rect x="315" y="115" width="90" height="50" rx="8" fill="#EDE8FF" stroke="#7C3AED" stroke-width="2"/>
+  <text x="328" y="137" class="code" fill="#5B21B6">.catch(fn)</text>
+  <text x="326" y="153" class="code" fill="#6B7280">handle error</text>
+
+  <!-- Title -->
+  <text x="130" y="192" class="title" fill="#7C3AED">Promise Lifecycle</text>
+
+  <defs>
+    <marker id="gArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#10B981"/>
+    </marker>
+    <marker id="rArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#EF4444"/>
+    </marker>
+    <marker id="pArr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#7C3AED"/>
+    </marker>
+  </defs>
+</svg>

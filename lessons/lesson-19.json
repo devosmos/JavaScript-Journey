@@ -1,0 +1,193 @@
+{
+  "id": 19,
+  "slug": "practice-functions-and-data",
+  "title": "Practice: Functions & Data",
+  "phase": 2,
+  "group": "Functions & Data Structures",
+  "bloomLevel": "Apply",
+  "prerequisites": [18],
+  "estimatedMinutes": 35,
+  "objectives": [
+    "Write functions that combine array methods to compute statistics from data",
+    "Recognize and fix closure-related bugs by tracing variable scope",
+    "Implement recursive solutions for nested data structures",
+    "Predict the results of destructuring and spread operations",
+    "Transform collections of objects using map, filter, and reduce",
+    "Use regular expressions to build a simple template engine"
+  ],
+  "review": ["functions", "closures", "arrays", "array methods", "objects", "destructuring", "JSON", "regex"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Time to Practice!",
+      "content": "<p>You've completed all the <strong>Phase 2</strong> material — functions, closures, arrays, array methods, objects, destructuring, JSON, and regular expressions. This lesson is <em>exercise-heavy by design</em> and brings those topics together in realistic challenges.</p><p>Each exercise combines multiple concepts. Take your time, plan before you code, and use the hints if you get stuck. If a topic feels fuzzy, revisit the relevant lesson (11–18) and then come back.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Combine, Don't Memorize",
+      "content": "Real-world code rarely uses a single concept in isolation. The exercises below intentionally mix functions, array methods, objects, closures, and regex so you build the habit of <strong>combining tools</strong>.<ul><li><strong>Plan</strong> your approach in plain English before writing code.</li><li><strong>Break</strong> the problem into smaller helper functions.</li><li><strong>Test</strong> each piece independently before combining them.</li></ul>If your first solution works, try refactoring — can you solve it with a single <code>reduce</code> instead of a loop?"
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Array Statistics",
+      "prompt": "Write three functions that accept an array of numbers:<ol><li><code>mean(nums)</code> — returns the arithmetic mean (average).</li><li><code>median(nums)</code> — returns the median. Sort a copy of the array first. For an even-length array, return the average of the two middle values.</li><li><code>mode(nums)</code> — returns the value that appears most often. If there is a tie, return the smallest value among the tied modes.</li></ol><p>Do not mutate the original array.</p>",
+      "starterCode": "function mean(nums) {\n  // Your code here\n}\n\nfunction median(nums) {\n  // Your code here — remember to sort a COPY\n}\n\nfunction mode(nums) {\n  // Your code here\n}\n\nconsole.log(mean([1, 2, 3, 4, 5]));       // 3\nconsole.log(median([5, 1, 3]));           // 3\nconsole.log(median([4, 1, 7, 2]));        // 3 (average of 2 and 4)\nconsole.log(mode([1, 2, 2, 3, 3, 3, 4])); // 3\nconsole.log(mode([5, 5, 1, 1]));          // 1 (tie — return smallest)",
+      "validation": {
+        "tests": [
+          "typeof mean === 'function'",
+          "typeof median === 'function'",
+          "typeof mode === 'function'",
+          "mean([1, 2, 3, 4, 5]) === 3",
+          "median([5, 1, 3]) === 3",
+          "median([4, 1, 7, 2]) === 3",
+          "mode([1, 2, 2, 3, 3, 3, 4]) === 3",
+          "mode([5, 5, 1, 1]) === 1"
+        ]
+      },
+      "hints": [
+        "For <code>mean</code>, use <code>nums.reduce((sum, n) => sum + n, 0) / nums.length</code>.",
+        "For <code>median</code>, create a sorted copy with <code>[...nums].sort((a, b) => a - b)</code>. If the length is odd, return the middle element. If even, average the two middle elements.",
+        "For <code>mode</code>, build a frequency map using an object or <code>reduce</code>. Then find the highest count and, among entries with that count, return the smallest key.",
+        "Converting object keys to numbers: <code>Object.entries(freq).map(([k, v]) => [Number(k), v])</code>."
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "fix-bug",
+      "title": "Fix the Closure: Unique ID Generators",
+      "prompt": "The code below is supposed to create <strong>independent</strong> ID generators. Each call to <code>createIdGenerator(prefix)</code> should return a function that produces IDs like <code>\"user_1\"</code>, <code>\"user_2\"</code>, etc., with its own counter. However, <strong>three bugs</strong> prevent it from working correctly. Find and fix them.",
+      "starterCode": "function createIdGenerator(prefix) {\n  count = 0;\n\n  return function() {\n    return prefix + count;\n  };\n}\n\nconst userGen = createIdGenerator(\"user_\");\nconst orderGen = createIdGenerator(\"order_\");\n\nconsole.log(userGen());  // Should be \"user_1\"\nconsole.log(userGen());  // Should be \"user_2\"\nconsole.log(orderGen()); // Should be \"order_1\"\nconsole.log(orderGen()); // Should be \"order_2\"",
+      "validation": "output.includes('user_1') && output.includes('user_2') && output.includes('order_1') && output.includes('order_2')",
+      "hints": [
+        "Bug 1: <code>count</code> has no <code>let</code> keyword, so it becomes a global variable shared by all generators. Add <code>let</code> to make it local to each closure.",
+        "Bug 2: The inner function never increments <code>count</code>. Add <code>count++</code> or <code>++count</code> inside the returned function.",
+        "Bug 3: The counter starts at <code>0</code> but the first ID should be <code>1</code>. Use <code>++count</code> (pre-increment) so it increments before being used in the returned string."
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Deep Flatten",
+      "prompt": "Write a function <code>deepFlatten(arr)</code> that takes an arbitrarily nested array and returns a new <strong>flat</strong> array containing all non-array values in order.<br><br>For example:<br><code>deepFlatten([1, [2, [3, [4]], 5]])</code> → <code>[1, 2, 3, 4, 5]</code><br><code>deepFlatten([[1, 2], [3, [4, [5, [6]]]]])</code> → <code>[1, 2, 3, 4, 5, 6]</code><br><br>Do <strong>not</strong> use the built-in <code>Array.prototype.flat()</code> method — implement it yourself using recursion.",
+      "starterCode": "function deepFlatten(arr) {\n  // Your code here — use recursion!\n}\n\nconsole.log(deepFlatten([1, [2, [3, [4]], 5]]));\n// [1, 2, 3, 4, 5]\n\nconsole.log(deepFlatten([[1, 2], [3, [4, [5, [6]]]]]));\n// [1, 2, 3, 4, 5, 6]\n\nconsole.log(deepFlatten([[], [1], [[], [2, []]]])); \n// [1, 2]",
+      "validation": {
+        "tests": [
+          "typeof deepFlatten === 'function'",
+          "Array.isArray(deepFlatten([]))",
+          "deepFlatten([]).length === 0",
+          "deepFlatten([1, 2, 3]).join(',') === '1,2,3'",
+          "deepFlatten([1, [2, [3, [4]], 5]]).join(',') === '1,2,3,4,5'",
+          "deepFlatten([[1, 2], [3, [4, [5, [6]]]]]).join(',') === '1,2,3,4,5,6'",
+          "deepFlatten([[], [1], [[], [2, []]]]).join(',') === '1,2'"
+        ]
+      },
+      "hints": [
+        "Create a result array. Loop through each element of <code>arr</code>.",
+        "If the element <code>Array.isArray(el)</code>, recursively call <code>deepFlatten(el)</code> and spread or concat the result into your result array.",
+        "If the element is not an array, push it directly to the result.",
+        "Alternatively, use <code>reduce</code>: <code>arr.reduce((flat, el) => flat.concat(Array.isArray(el) ? deepFlatten(el) : el), [])</code>."
+      ]
+    },
+    {
+      "type": "predict",
+      "title": "Predict: Destructuring & Spread",
+      "code": "const arr = [10, 20, 30, 40, 50];\nconst [a, , b, ...rest] = arr;\nconsole.log(a);          // Line 1\nconsole.log(b);          // Line 2\nconsole.log(rest);       // Line 3\n\nconst obj = { x: 1, y: 2, z: 3 };\nconst { z, ...remaining } = obj;\nconsole.log(z);          // Line 4\nconsole.log(remaining);  // Line 5\n\nconst merged = { ...obj, y: 99, w: 4 };\nconsole.log(merged);     // Line 6",
+      "answer": "10\n30\n[40, 50]\n3\n{ x: 1, y: 2 }\n{ x: 1, y: 99, z: 3, w: 4 }",
+      "explanation": "<strong>Line 1:</strong> <code>a</code> gets the first element, <code>10</code>.<br><strong>Line 2:</strong> The empty slot <code>,&nbsp,</code> skips index 1 (<code>20</code>), so <code>b</code> is index 2: <code>30</code>.<br><strong>Line 3:</strong> The rest element collects everything after <code>b</code>: <code>[40, 50]</code>.<br><strong>Line 4:</strong> Object destructuring extracts <code>z</code> by property name: <code>3</code>.<br><strong>Line 5:</strong> The rest collects the remaining properties: <code>{ x: 1, y: 2 }</code>.<br><strong>Line 6:</strong> Spreading <code>obj</code> copies all properties, then <code>y: 99</code> overwrites the original <code>y: 2</code>, and <code>w: 4</code> is added: <code>{ x: 1, y: 99, z: 3, w: 4 }</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Object Transformer: Sales Summary",
+      "prompt": "You are given an array of sale objects. Each sale has <code>category</code> (string), <code>product</code> (string), <code>quantity</code> (number), and <code>price</code> (number).<br><br>Write a function <code>salesSummary(sales)</code> that returns an array of summary objects — one per category — sorted alphabetically by category name. Each summary has:<ul><li><code>category</code> — the category name.</li><li><code>totalRevenue</code> — sum of <code>quantity × price</code> for all sales in that category.</li><li><code>itemCount</code> — number of sales in that category.</li></ul><p>Use <code>reduce</code> to group, then <code>Object.entries</code> and <code>map</code> to transform, and <code>sort</code> to order the result.</p>",
+      "starterCode": "function salesSummary(sales) {\n  // Your code here\n}\n\nconst sales = [\n  { category: \"Electronics\", product: \"Phone\",   quantity: 2, price: 500 },\n  { category: \"Books\",       product: \"Novel\",   quantity: 5, price: 15  },\n  { category: \"Electronics\", product: \"Tablet\",  quantity: 1, price: 300 },\n  { category: \"Books\",       product: \"Textbook\",quantity: 2, price: 40  },\n  { category: \"Clothing\",    product: \"T-Shirt\", quantity: 4, price: 25  }\n];\n\nconsole.log(salesSummary(sales));\n// [\n//   { category: \"Books\",       totalRevenue: 155,  itemCount: 2 },\n//   { category: \"Clothing\",    totalRevenue: 100,  itemCount: 1 },\n//   { category: \"Electronics\", totalRevenue: 1300, itemCount: 2 }\n// ]",
+      "validation": {
+        "tests": [
+          "typeof salesSummary === 'function'",
+          "Array.isArray(salesSummary([]))",
+          "salesSummary(sales).length === 3",
+          "salesSummary(sales)[0].category === 'Books'",
+          "salesSummary(sales)[0].totalRevenue === 155",
+          "salesSummary(sales)[0].itemCount === 2",
+          "salesSummary(sales)[1].category === 'Clothing'",
+          "salesSummary(sales)[1].totalRevenue === 100",
+          "salesSummary(sales)[2].category === 'Electronics'",
+          "salesSummary(sales)[2].totalRevenue === 1300"
+        ]
+      },
+      "hints": [
+        "First, use <code>sales.reduce((acc, sale) => { ... }, {})</code> to build an object keyed by category. In each iteration, initialize the category entry if it doesn't exist, then add to <code>totalRevenue</code> and <code>itemCount</code>.",
+        "Then use <code>Object.entries(grouped).map(([category, data]) => ({ category, ...data }))</code> to convert the grouped object into an array of summary objects.",
+        "Finally, sort alphabetically: <code>.sort((a, b) => a.category.localeCompare(b.category))</code>.",
+        "Revenue for one sale is <code>sale.quantity * sale.price</code>."
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Simple Template Engine",
+      "prompt": "Write a function <code>renderTemplate(template, data)</code> that replaces every <code>{{key}}</code> placeholder in the template string with the corresponding value from the <code>data</code> object. If a key is not found in <code>data</code>, leave the placeholder unchanged.<br><br>Use a regular expression with <code>.replace()</code> and a callback function.<br><br>Example:<br><code>renderTemplate(\"Hello, {{name}}!\", { name: \"Alice\" })</code> → <code>\"Hello, Alice!\"</code>",
+      "starterCode": "function renderTemplate(template, data) {\n  // Your code here\n  // Hint: use template.replace(/regex/, callback)\n}\n\nconsole.log(renderTemplate(\n  \"Hello, {{name}}! You have {{count}} messages.\",\n  { name: \"Alice\", count: 5 }\n));\n// \"Hello, Alice! You have 5 messages.\"\n\nconsole.log(renderTemplate(\n  \"{{greeting}}, {{name}}! Today is {{day}}.\",\n  { greeting: \"Hi\", name: \"Bob\" }\n));\n// \"Hi, Bob! Today is {{day}}.\"  (day not in data — left unchanged)\n\nconsole.log(renderTemplate(\n  \"No placeholders here.\",\n  { name: \"Charlie\" }\n));\n// \"No placeholders here.\"",
+      "validation": {
+        "tests": [
+          "typeof renderTemplate === 'function'",
+          "renderTemplate('{{a}}', { a: 1 }) === '1'",
+          "renderTemplate('{{a}} {{b}}', { a: 'x', b: 'y' }) === 'x y'",
+          "renderTemplate('{{a}}', {}) === '{{a}}'",
+          "renderTemplate('no placeholders', { a: 1 }) === 'no placeholders'",
+          "renderTemplate('Hello, {{name}}!', { name: 'Alice' }) === 'Hello, Alice!'"
+        ]
+      },
+      "hints": [
+        "The regex to match <code>{{key}}</code> is: <code>/\\{\\{(\\w+)\\}\\}/g</code>. The capturing group <code>(\\w+)</code> grabs the key name.",
+        "Use <code>.replace(regex, (match, key) => { ... })</code> — the second argument to the callback is the captured group.",
+        "Inside the callback, check if <code>key</code> exists in <code>data</code> using <code>key in data</code> or <code>data.hasOwnProperty(key)</code>.",
+        "If the key exists, return <code>data[key]</code> (this replaces the placeholder). If not, return <code>match</code> (the original <code>{{key}}</code> text) to leave it unchanged."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What is a <strong>closure</strong> in JavaScript?",
+          "options": [
+            "A function that is called immediately after it is defined",
+            "A function that retains access to variables from its outer (enclosing) scope even after that scope has finished executing",
+            "A function that cannot access any external variables",
+            "A syntax for creating private classes in JavaScript"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What does <code>[1, 2, 3].reduce((acc, n) => acc + n, 0)</code> return?",
+          "options": ["[1, 2, 3]", "0", "6", "\"123\""],
+          "correct": 2
+        },
+        {
+          "question": "Given <code>const { a, b = 10 } = { a: 1 };</code>, what is the value of <code>b</code>?",
+          "options": ["undefined", "null", "10", "1"],
+          "correct": 2
+        },
+        {
+          "question": "Which array method returns a <strong>new array</strong> containing only elements that pass a test function?",
+          "options": ["map()", "forEach()", "filter()", "reduce()"],
+          "correct": 2
+        },
+        {
+          "question": "What does <code>JSON.parse(JSON.stringify({ a: 1, b: undefined }))</code> produce?",
+          "options": [
+            "{ a: 1, b: undefined }",
+            "{ a: 1 }",
+            "An error is thrown",
+            "{ a: 1, b: null }"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You've combined your Phase 2 skills — functions, closures, arrays, array methods, objects, destructuring, JSON, and regex — into challenging, realistic exercises. You computed statistics with array methods, debugged closures, recursively flattened nested arrays, predicted destructuring behavior, transformed data with map/filter/reduce, and built a template engine with regular expressions. If any exercise was tough, revisit the relevant lesson (11–18) and try again. Next up: the DOM!",
+  "nextLesson": 20
+}

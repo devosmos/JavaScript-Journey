@@ -1,0 +1,148 @@
+{
+  "id": 23,
+  "slug": "dom-creating-modifying",
+  "title": "DOM: Creating & Modifying Elements",
+  "phase": 3,
+  "group": "The DOM & Interactivity",
+  "bloomLevel": "Apply",
+  "prerequisites": [21, 22],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Create new DOM elements and text nodes using createElement and createTextNode",
+    "Insert elements into the DOM using appendChild, append, prepend, insertBefore, after, and before",
+    "Remove elements from the DOM using remove and removeChild",
+    "Clone existing elements with cloneNode and understand shallow vs deep cloning",
+    "Modify element styles using the style property and classList methods (add, remove, toggle, contains, replace)",
+    "Compare innerHTML and createElement approaches for building DOM content, including security and performance trade-offs",
+    "Use DocumentFragment to batch-insert multiple elements efficiently"
+  ],
+  "review": ["DOM selecting", "events", "template literals"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Creating Elements — The Building Blocks",
+      "content": "<p>In the previous lessons you learned to <strong>find</strong> elements in the DOM and <strong>listen</strong> for events on them. Now it's time to <strong>create</strong> brand-new elements with JavaScript and add them to the page.</p><p>The two fundamental creation methods are:</p><ul><li><code>document.createElement(tagName)</code> — creates a new element node (e.g., a <code>&lt;div&gt;</code>, <code>&lt;p&gt;</code>, <code>&lt;li&gt;</code>).</li><li><code>document.createTextNode(text)</code> — creates a plain text node.</li></ul><p>A newly created element exists <strong>only in memory</strong> — it is not visible on the page until you explicitly <strong>insert it into the DOM tree</strong>. Think of <code>createElement</code> as building a piece of furniture in your workshop; you still need to carry it into the room (the DOM) and place it somewhere.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "createElement and createTextNode",
+      "code": "document.body.innerHTML = `\n  <ul id=\"fruits\"></ul>\n`;\n\nconst list = document.querySelector(\"#fruits\");\n\n// Create a new <li> element\nconst li = document.createElement(\"li\");\n\n// Create a text node and append it to the <li>\nconst text = document.createTextNode(\"Apple\");\nli.appendChild(text);\n\n// Add the <li> to the list\nlist.appendChild(li);\n\n// Shortcut: set textContent directly instead of createTextNode\nconst li2 = document.createElement(\"li\");\nli2.textContent = \"Banana\";\nlist.appendChild(li2);\n\n// You can also set attributes on new elements\nconst li3 = document.createElement(\"li\");\nli3.textContent = \"Cherry\";\nli3.classList.add(\"favorite\");\nli3.dataset.id = \"3\";\nlist.appendChild(li3);\n\nconsole.log(list.children.length); // 3\nconsole.log(list.innerHTML);\n// <li>Apple</li><li>Banana</li><li class=\"favorite\" data-id=\"3\">Cherry</li>",
+      "explanation": "<code>document.createElement(\"li\")</code> creates an empty <code>&lt;li&gt;</code> in memory. You then populate it — either by appending a text node created with <code>createTextNode()</code>, or more commonly by setting <code>textContent</code> directly. You can also configure attributes, classes, or data properties before inserting the element. Nothing appears on the page until you call a method like <code>appendChild</code> to attach the element to the DOM tree.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Insertion Methods — appendChild, append, prepend, before, after",
+      "code": "document.body.innerHTML = `\n  <ul id=\"colors\">\n    <li id=\"green\">Green</li>\n  </ul>\n`;\n\nconst list = document.querySelector(\"#colors\");\nconst green = document.querySelector(\"#green\");\n\n// appendChild — adds to the END of the parent's children\nconst blue = document.createElement(\"li\");\nblue.textContent = \"Blue\";\nlist.appendChild(blue);\n\n// prepend — inserts at the BEGINNING of the parent's children\nconst red = document.createElement(\"li\");\nred.textContent = \"Red\";\nlist.prepend(red);\n\n// append — like appendChild but accepts multiple nodes and strings\nconst yellow = document.createElement(\"li\");\nyellow.textContent = \"Yellow\";\nlist.append(yellow); // adds after Blue\n\n// before — inserts just BEFORE the reference element\nconst orange = document.createElement(\"li\");\norange.textContent = \"Orange\";\ngreen.before(orange); // Orange appears before Green\n\n// after — inserts just AFTER the reference element\nconst teal = document.createElement(\"li\");\nteal.textContent = \"Teal\";\ngreen.after(teal); // Teal appears after Green\n\n// insertBefore — parent.insertBefore(newNode, referenceNode)\nconst purple = document.createElement(\"li\");\npurple.textContent = \"Purple\";\nlist.insertBefore(purple, blue); // Purple before Blue\n\n// Final order:\nfor (const li of list.children) {\n  console.log(li.textContent);\n}\n// Red, Orange, Green, Teal, Purple, Blue, Yellow",
+      "explanation": "There are several ways to insert elements: <code>appendChild</code> and <code>append</code> add to the end; <code>prepend</code> adds to the beginning; <code>before</code> and <code>after</code> insert relative to a sibling; and <code>insertBefore(newNode, refNode)</code> inserts before a specific child within a parent. The newer methods (<code>append</code>, <code>prepend</code>, <code>before</code>, <code>after</code>) also accept plain strings, which are inserted as text nodes automatically.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Removing and Cloning Elements",
+      "code": "document.body.innerHTML = `\n  <ul id=\"tasks\">\n    <li id=\"t1\">Buy groceries</li>\n    <li id=\"t2\">Walk the dog</li>\n    <li id=\"t3\">Write code</li>\n  </ul>\n`;\n\nconst list = document.querySelector(\"#tasks\");\nconst t1 = document.querySelector(\"#t1\");\nconst t2 = document.querySelector(\"#t2\");\nconst t3 = document.querySelector(\"#t3\");\n\n// remove() — the element removes itself from the DOM\nt2.remove();\nconsole.log(list.children.length); // 2\n\n// removeChild() — the parent removes a specific child\nlist.removeChild(t1);\nconsole.log(list.children.length); // 1\nconsole.log(list.firstElementChild.textContent); // \"Write code\"\n\n// cloneNode(false) — shallow clone (element only, no children)\nconst shallowCopy = t3.cloneNode(false);\nconsole.log(shallowCopy.id);          // \"t3\"\nconsole.log(shallowCopy.textContent);  // \"\" (no text — shallow)\n\n// cloneNode(true) — deep clone (element + all descendants)\nconst deepCopy = t3.cloneNode(true);\nconsole.log(deepCopy.textContent); // \"Write code\"\n\n// Clones are independent — changing one doesn't affect the other\ndeepCopy.id = \"t3-copy\";\ndeepCopy.textContent = \"Cloned task\";\nlist.appendChild(deepCopy);\n\nconsole.log(list.children.length); // 2\nfor (const li of list.children) {\n  console.log(li.id + \": \" + li.textContent);\n}\n// t3: Write code\n// t3-copy: Cloned task",
+      "explanation": "<code>element.remove()</code> removes an element from the DOM in one step. The older <code>parent.removeChild(child)</code> does the same thing but requires a reference to the parent. <code>cloneNode(false)</code> creates a <strong>shallow</strong> copy — the element itself with its attributes but none of its children or text. <code>cloneNode(true)</code> creates a <strong>deep</strong> copy that includes all descendants. Clones are fully independent of the original.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Modifying Styles — style Property and classList",
+      "code": "document.body.innerHTML = `\n  <div id=\"box\" class=\"card\" style=\"padding: 10px;\">\n    Hello, styled world!\n  </div>\n`;\n\nconst box = document.querySelector(\"#box\");\n\n// --- Inline styles via the style property ---\n// CSS property names become camelCase in JavaScript\nbox.style.backgroundColor = \"lightblue\";\nbox.style.border = \"2px solid navy\";\nbox.style.fontSize = \"18px\";\nconsole.log(box.style.backgroundColor); // \"lightblue\"\nconsole.log(box.style.padding);         // \"10px\" (from the original HTML)\n\n// --- classList — add, remove, toggle, contains, replace ---\nconsole.log(box.classList.contains(\"card\"));    // true\nconsole.log(box.classList.contains(\"active\"));  // false\n\nbox.classList.add(\"active\", \"visible\");\nconsole.log(box.className); // \"card active visible\"\n\nbox.classList.remove(\"visible\");\nconsole.log(box.className); // \"card active\"\n\n// toggle — adds if missing, removes if present\nbox.classList.toggle(\"active\");\nconsole.log(box.classList.contains(\"active\")); // false (was present, so removed)\n\nbox.classList.toggle(\"active\");\nconsole.log(box.classList.contains(\"active\")); // true (was absent, so added)\n\n// replace — swap one class for another\nbox.classList.replace(\"card\", \"panel\");\nconsole.log(box.className); // \"panel active\"",
+      "explanation": "You can modify an element's appearance in two ways. The <code>style</code> property sets <strong>inline styles</strong> — CSS property names are written in camelCase (<code>background-color</code> → <code>backgroundColor</code>). For toggling predefined CSS classes, <code>classList</code> is far more maintainable: <code>add()</code> and <code>remove()</code> manage classes, <code>toggle()</code> flips a class on or off, <code>contains()</code> checks membership, and <code>replace()</code> swaps one class for another. Prefer <code>classList</code> over <code>style</code> whenever possible — it keeps styling in your CSS and logic in your JavaScript.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "danger",
+      "title": "Security Warning — innerHTML and XSS",
+      "content": "Setting <code>innerHTML</code> with user-supplied data is <strong>dangerous</strong>. Any HTML in the string is parsed and rendered. While <code>&lt;script&gt;</code> tags inserted via <code>innerHTML</code> do not execute in modern browsers, inline event handlers like <code>onerror</code> and <code>onload</code> <strong>do</strong> fire:<br><br><code>// NEVER do this with untrusted input!<br>const userInput = '&lt;img src=\"x\" onerror=\"alert(document.cookie)\"&gt;';<br>div.innerHTML = userInput; // XSS vulnerability!</code><br><br>This is called a <strong>Cross-Site Scripting (XSS)</strong> attack. An attacker can inject malicious scripts that steal cookies, redirect users, or modify the page.<br><br><strong>Safe alternatives:</strong><ul><li>Use <code>textContent</code> to insert plain text — HTML is automatically escaped.</li><li>Use <code>createElement</code> + <code>textContent</code> to build DOM nodes safely.</li><li>Only use <code>innerHTML</code> with strings you fully control (never user input).</li></ul>"
+    },
+    {
+      "type": "text",
+      "title": "innerHTML vs createElement — When to Use Which",
+      "content": "<p>Both <code>innerHTML</code> and <code>createElement</code> can add content to the DOM, but they work very differently:</p><table><tr><th></th><th><code>innerHTML</code></th><th><code>createElement</code></th></tr><tr><td><strong>How it works</strong></td><td>Parses an HTML string and replaces the element's content</td><td>Creates individual nodes that you assemble and insert</td></tr><tr><td><strong>Speed (small updates)</strong></td><td>Slower — the browser must parse the HTML string</td><td>Faster — nodes are created directly</td></tr><tr><td><strong>Speed (large batch)</strong></td><td>Can be faster for inserting a large block of known HTML at once</td><td>Use with <code>DocumentFragment</code> for comparable speed</td></tr><tr><td><strong>Security</strong></td><td>Vulnerable to XSS if used with untrusted input</td><td>Safe — text is never parsed as HTML</td></tr><tr><td><strong>Event listeners</strong></td><td>Destroys existing listeners on replaced content</td><td>Preserves listeners on existing elements</td></tr><tr><td><strong>Readability</strong></td><td>Template-like syntax is easy to read for static HTML</td><td>More verbose but explicit</td></tr></table><p><strong>Rule of thumb:</strong> Use <code>createElement</code> for dynamic content that includes user input. Use <code>innerHTML</code> only for static, trusted HTML where convenience outweighs risk.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "DocumentFragment — Efficient Batch Insertions",
+      "code": "document.body.innerHTML = `\n  <ul id=\"numbers\"></ul>\n`;\n\nconst list = document.querySelector(\"#numbers\");\n\n// Without fragment: each appendChild triggers a DOM reflow\n// With fragment: we build everything off-screen, then insert once\n\nconst fragment = document.createDocumentFragment();\n\nfor (let i = 1; i <= 5; i++) {\n  const li = document.createElement(\"li\");\n  li.textContent = `Item ${i}`;\n  li.dataset.index = i;\n  fragment.appendChild(li); // adds to the fragment, NOT the live DOM\n}\n\nconsole.log(list.children.length); // 0 — nothing in the DOM yet\nconsole.log(fragment.childNodes.length); // 5 — all items are in the fragment\n\n// One single DOM insertion — much more efficient\nlist.appendChild(fragment);\n\nconsole.log(list.children.length); // 5 — all items appear at once\nfor (const li of list.children) {\n  console.log(li.textContent);\n}\n// Item 1\n// Item 2\n// Item 3\n// Item 4\n// Item 5",
+      "explanation": "A <code>DocumentFragment</code> is a lightweight, invisible container that lives outside the DOM tree. You can append elements to it without triggering browser reflows or repaints. When you finally insert the fragment into the DOM (e.g., with <code>appendChild</code>), all its children are moved in <strong>one operation</strong>. The fragment itself disappears — only its children are inserted. This is the recommended pattern when you need to add many elements at once.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Best Practice — Use DocumentFragment for Batch Insertions",
+      "content": "Every time you append an element directly to the live DOM, the browser may recalculate layout (reflow) and repaint the screen. When inserting many elements in a loop, these repeated reflows add up and cause <strong>visible lag</strong>.<br><br><code>// Slow — 100 separate DOM insertions<br>for (let i = 0; i &lt; 100; i++) {<br>&nbsp;&nbsp;const li = document.createElement(\"li\");<br>&nbsp;&nbsp;li.textContent = \"Item \" + i;<br>&nbsp;&nbsp;list.appendChild(li); // reflow on every iteration<br>}</code><br><br><code>// Fast — 1 DOM insertion<br>const frag = document.createDocumentFragment();<br>for (let i = 0; i &lt; 100; i++) {<br>&nbsp;&nbsp;const li = document.createElement(\"li\");<br>&nbsp;&nbsp;li.textContent = \"Item \" + i;<br>&nbsp;&nbsp;frag.appendChild(li); // no reflow<br>}<br>list.appendChild(frag); // one reflow</code><br><br>Use a <code>DocumentFragment</code> whenever you're inserting <strong>three or more elements</strong> in a loop."
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — cloneNode and remove",
+      "code": "document.body.innerHTML = `\n  <div id=\"container\">\n    <p id=\"original\">Hello</p>\n  </div>\n`;\n\nconst container = document.querySelector(\"#container\");\nconst original = document.querySelector(\"#original\");\n\nconst clone = original.cloneNode(true);\nclone.id = \"copy\";\nclone.textContent = \"World\";\ncontainer.appendChild(clone);\n\nconsole.log(container.children.length);\nconsole.log(original.textContent);\nconsole.log(clone.textContent);\n\noriginal.remove();\nconsole.log(container.children.length);\nconsole.log(container.firstElementChild.id);",
+      "answer": "2\nHello\nWorld\n1\ncopy",
+      "explanation": "<code>cloneNode(true)</code> creates an independent deep copy of the <code>&lt;p&gt;</code>. Changing the clone's <code>id</code> and <code>textContent</code> does not affect the original. After appending the clone, the container has <strong>2</strong> children. The original still says <code>\"Hello\"</code> and the clone says <code>\"World\"</code>. After <code>original.remove()</code>, only the clone remains — so <code>children.length</code> is <strong>1</strong> and the first child's id is <code>\"copy\"</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Dynamic Todo List",
+      "prompt": "Build a dynamic todo list using DOM creation and modification methods. You are given a <code>#todo-app</code> container with an input, an \"Add\" button, and an empty <code>&lt;ul&gt;</code>. Implement:<ol><li>A function <code>addTodo(text)</code> that creates a new <code>&lt;li&gt;</code> with the given text and a <strong>Delete</strong> button inside it, then appends the <code>&lt;li&gt;</code> to the <code>#todo-list</code>. Each <code>&lt;li&gt;</code> should have the class <code>\"todo-item\"</code>.</li><li>Use <strong>event delegation</strong> on the <code>&lt;ul&gt;</code> so that clicking any Delete button removes that <code>&lt;li&gt;</code> from the list.</li><li>A function <code>getTodos()</code> that returns an array of the text content of all current todo items (just the todo text, not the button text). Hint: each <code>&lt;li&gt;</code> should store the todo text in a <code>&lt;span&gt;</code> so you can read it with <code>.querySelector(\"span\").textContent</code>.</li></ol><p>The starter code sets up the HTML and test calls. Fill in the function bodies.</p>",
+      "starterCode": "document.body.innerHTML = `\n  <div id=\"todo-app\">\n    <input id=\"todo-input\" type=\"text\" value=\"\">\n    <button id=\"add-btn\">Add</button>\n    <ul id=\"todo-list\"></ul>\n  </div>\n`;\n\nconst todoList = document.querySelector(\"#todo-list\");\n\nfunction addTodo(text) {\n  // Your code here:\n  // 1. Create an <li> with class \"todo-item\"\n  // 2. Add a <span> with the todo text\n  // 3. Add a <button> with text \"Delete\" and class \"delete-btn\"\n  // 4. Append the <li> to #todo-list\n}\n\nfunction getTodos() {\n  // Return an array of todo text strings\n}\n\n// Event delegation for delete buttons\n// Your code here\n\n\n// Test your solution:\naddTodo(\"Buy groceries\");\naddTodo(\"Walk the dog\");\naddTodo(\"Write code\");\nconsole.log(\"Todos:\", getTodos()); // [\"Buy groceries\", \"Walk the dog\", \"Write code\"]\nconsole.log(\"Count:\", todoList.children.length); // 3\n\n// Simulate deleting the second item\ntodoList.children[1].querySelector(\".delete-btn\").click();\nconsole.log(\"After delete:\", getTodos()); // [\"Buy groceries\", \"Write code\"]\nconsole.log(\"Count:\", todoList.children.length); // 2",
+      "validation": {
+        "tests": [
+          "typeof addTodo === 'function'",
+          "typeof getTodos === 'function'",
+          "addTodo('Test'); todoList.children.length > 0",
+          "todoList.lastElementChild.classList.contains('todo-item')",
+          "todoList.lastElementChild.querySelector('span') !== null",
+          "todoList.lastElementChild.querySelector('.delete-btn') !== null",
+          "addTodo('A'); addTodo('B'); getTodos().includes('A') && getTodos().includes('B')",
+          "addTodo('Remove me'); const before = todoList.children.length; todoList.lastElementChild.querySelector('.delete-btn').click(); todoList.children.length === before - 1"
+        ]
+      },
+      "hints": [
+        "In <code>addTodo</code>, create an <code>&lt;li&gt;</code> with <code>document.createElement(\"li\")</code> and add the class <code>\"todo-item\"</code> with <code>li.classList.add(\"todo-item\")</code>.",
+        "Create a <code>&lt;span&gt;</code> for the text and a <code>&lt;button&gt;</code> for delete. Append both to the <code>&lt;li&gt;</code>, then append the <code>&lt;li&gt;</code> to <code>todoList</code>.",
+        "For event delegation, add one <code>click</code> listener on <code>todoList</code>. Inside, check if <code>event.target.classList.contains(\"delete-btn\")</code>, and if so, call <code>event.target.closest(\".todo-item\").remove()</code>.",
+        "For <code>getTodos</code>, use <code>[...todoList.querySelectorAll(\".todo-item span\")]</code> and map each span to its <code>textContent</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What happens when you call <code>document.createElement(\"div\")</code>?",
+          "options": [
+            "A new <div> is created and immediately appears on the page",
+            "A new <div> is created in memory but is not yet part of the DOM tree",
+            "The browser searches the page for an existing <div> and returns it",
+            "An error is thrown because you must pass attributes as well"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Why is using <code>innerHTML</code> with user-supplied data considered dangerous?",
+          "options": [
+            "It is slower than createElement for small updates",
+            "It removes all existing event listeners on the parent element",
+            "The HTML string is parsed and executed, allowing Cross-Site Scripting (XSS) attacks",
+            "It only works with block-level elements, not inline elements"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What is the main advantage of using a <code>DocumentFragment</code> when inserting multiple elements?",
+          "options": [
+            "It automatically clones elements so you don't have to create them individually",
+            "It batches all insertions into one DOM operation, reducing reflows and improving performance",
+            "It prevents XSS attacks because it sanitizes HTML automatically",
+            "It allows you to insert elements into multiple parent nodes at once"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You can now create elements from scratch with <code>createElement</code> and <code>createTextNode</code>, and insert them anywhere in the DOM using <code>appendChild</code>, <code>append</code>, <code>prepend</code>, <code>before</code>, <code>after</code>, and <code>insertBefore</code>. You know how to remove elements with <code>remove()</code> and <code>removeChild()</code>, and how to duplicate them with <code>cloneNode()</code> (shallow vs deep). You can modify appearance using inline <code>style</code> properties and the more maintainable <code>classList</code> methods — <code>add</code>, <code>remove</code>, <code>toggle</code>, <code>contains</code>, and <code>replace</code>. You understand why <code>innerHTML</code> is risky with user input (XSS) and when to prefer <code>createElement</code> for safety. Finally, you learned to use <code>DocumentFragment</code> to batch-insert elements efficiently, avoiding unnecessary reflows. These creation and modification skills complete your DOM toolkit and prepare you to build fully dynamic, interactive web applications.",
+  "nextLesson": 24
+}

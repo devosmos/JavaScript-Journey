@@ -1,0 +1,162 @@
+{
+  "id": 32,
+  "slug": "classes",
+  "title": "Classes",
+  "phase": 4,
+  "group": "Async & OOP",
+  "bloomLevel": "Apply",
+  "prerequisites": [31],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Declare classes using the class keyword and define a constructor and methods",
+    "Explain that classes are syntactic sugar over prototypes and verify the underlying prototype chain",
+    "Use extends and super to create class hierarchies with inherited behaviour",
+    "Define getters and setters to control property access and add validation",
+    "Create static methods and properties for utility functions and factory patterns",
+    "Use private fields and methods (#syntax) to encapsulate internal state"
+  ],
+  "review": ["prototypes", "constructor functions", "this"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Class Syntax Basics",
+      "content": "<p>ES6 introduced the <code>class</code> keyword as a cleaner way to create objects and set up inheritance. A class has a <strong>constructor</strong> method that initialises instance properties, and you can add regular methods directly inside the class body — no need to manually attach them to a <code>.prototype</code> object.</p><p>Despite the new syntax, classes follow the same rules you learned in the previous lesson: the constructor runs when you call <code>new</code>, methods are added to the prototype, and instances are linked via the prototype chain.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Declaring a Class",
+      "code": "class Person {\n  constructor(name, age) {\n    this.name = name;\n    this.age = age;\n  }\n\n  greet() {\n    return `Hi, I'm ${this.name} and I'm ${this.age} years old.`;\n  }\n\n  haveBirthday() {\n    this.age += 1;\n    return `${this.name} is now ${this.age}!`;\n  }\n}\n\nconst alice = new Person(\"Alice\", 30);\nconsole.log(alice.greet());        // \"Hi, I'm Alice and I'm 30 years old.\"\nconsole.log(alice.haveBirthday()); // \"Alice is now 31!\"\nconsole.log(alice.greet());        // \"Hi, I'm Alice and I'm 31 years old.\"",
+      "explanation": "The <code>constructor</code> method runs automatically when <code>new Person(...)</code> is called. Methods like <code>greet</code> and <code>haveBirthday</code> are defined without the <code>function</code> keyword and are placed on <code>Person.prototype</code> behind the scenes.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Classes Are Prototype Sugar",
+      "content": "A <code>class</code> declaration does <strong>not</strong> introduce a new object model. Under the hood, <code>class Person {}</code> still creates a constructor function, and methods defined inside the class body are added to <code>Person.prototype</code>. The prototype chain works exactly as before. You can verify this with <code>typeof Person === 'function'</code> and <code>alice.greet === Person.prototype.greet</code>. Understanding prototypes (Lesson 31) is essential — classes simply provide a cleaner syntax for the same mechanism."
+    },
+    {
+      "type": "code-example",
+      "title": "Proving Classes Use Prototypes",
+      "code": "class Animal {\n  constructor(name) {\n    this.name = name;\n  }\n\n  speak() {\n    return `${this.name} makes a sound.`;\n  }\n}\n\nconst dog = new Animal(\"Rex\");\n\n// A class is really just a function\nconsole.log(typeof Animal);                          // \"function\"\n\n// Methods live on the prototype\nconsole.log(dog.speak === Animal.prototype.speak);    // true\n\n// The prototype chain is the same as with constructor functions\nconsole.log(Object.getPrototypeOf(dog) === Animal.prototype);           // true\nconsole.log(Object.getPrototypeOf(Animal.prototype) === Object.prototype); // true\n\n// Two instances share the same method\nconst cat = new Animal(\"Whiskers\");\nconsole.log(dog.speak === cat.speak);                 // true",
+      "explanation": "This confirms that <code>class</code> is syntactic sugar. <code>typeof Animal</code> is <code>\"function\"</code>, methods are on the prototype, and two instances share the exact same function reference — just like constructor functions from Lesson 31.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Inheritance with extends and super",
+      "content": "<p>The <code>extends</code> keyword creates a child class that inherits from a parent class. Inside the child's <code>constructor</code>, you <strong>must</strong> call <code>super(...)</code> before accessing <code>this</code> — this runs the parent's constructor.</p><p>You can also call <code>super.method()</code> from any child method to invoke the parent's version. This replaces the manual <code>Parent.call(this)</code> and <code>Object.create(Parent.prototype)</code> pattern from the previous lesson.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Class Inheritance",
+      "code": "class Shape {\n  constructor(color) {\n    this.color = color;\n  }\n\n  describe() {\n    return `A ${this.color} shape.`;\n  }\n}\n\nclass Circle extends Shape {\n  constructor(color, radius) {\n    super(color);          // Call Shape's constructor\n    this.radius = radius;\n  }\n\n  area() {\n    return Math.PI * this.radius ** 2;\n  }\n\n  describe() {\n    // Call the parent's describe and extend it\n    return `${super.describe()} It is a circle with radius ${this.radius}.`;\n  }\n}\n\nconst c = new Circle(\"blue\", 5);\nconsole.log(c.describe());           // \"A blue shape. It is a circle with radius 5.\"\nconsole.log(c.area().toFixed(2));     // \"78.54\"\nconsole.log(c instanceof Circle);    // true\nconsole.log(c instanceof Shape);     // true",
+      "explanation": "<code>super(color)</code> passes <code>color</code> up to <code>Shape</code>'s constructor. <code>super.describe()</code> calls the parent version of <code>describe</code> so the child can extend the result rather than replace it entirely. The <code>instanceof</code> checks confirm the prototype chain is set up correctly.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Getters and Setters",
+      "content": "<p>Classes can define <strong>getters</strong> and <strong>setters</strong> using the <code>get</code> and <code>set</code> keywords. A getter lets you access a computed value as if it were a property. A setter lets you intercept assignment and run code — for example, validation — before storing a value.</p><p>Getters and setters are often paired with a backing field (a regular property, sometimes private) that holds the actual data.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Getters and Setters with Validation",
+      "code": "class Temperature {\n  constructor(celsius) {\n    this.celsius = celsius; // This invokes the setter\n  }\n\n  get celsius() {\n    return this._celsius;\n  }\n\n  set celsius(value) {\n    if (typeof value !== \"number\" || Number.isNaN(value)) {\n      throw new TypeError(\"Temperature must be a number.\");\n    }\n    if (value < -273.15) {\n      throw new RangeError(\"Temperature below absolute zero!\");\n    }\n    this._celsius = value;\n  }\n\n  get fahrenheit() {\n    return this._celsius * 9 / 5 + 32;\n  }\n\n  toString() {\n    return `${this._celsius}°C (${this.fahrenheit.toFixed(1)}°F)`;\n  }\n}\n\nconst temp = new Temperature(100);\nconsole.log(temp.celsius);     // 100\nconsole.log(temp.fahrenheit);  // 212\nconsole.log(temp.toString());  // \"100°C (212.0°F)\"\n\ntemp.celsius = 0;\nconsole.log(temp.toString());  // \"0°C (32.0°F)\"\n\ntry {\n  temp.celsius = -300; // Below absolute zero\n} catch (e) {\n  console.log(e.message);      // \"Temperature below absolute zero!\"\n}",
+      "explanation": "The <code>set celsius</code> setter validates the value before storing it in the backing property <code>_celsius</code>. The <code>get fahrenheit</code> getter computes the Fahrenheit equivalent on the fly — no stored property needed. Notice that <code>this.celsius = celsius</code> in the constructor triggers the setter, so validation runs even during construction.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Static Methods and Properties",
+      "content": "<p>The <code>static</code> keyword defines methods and properties that belong to the <strong>class itself</strong>, not to instances. Static members are called on the class (e.g. <code>MyClass.staticMethod()</code>) and are not available on instances.</p><p>Common uses include utility functions, factory methods (alternative constructors), and class-level configuration values.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Static Methods and Factory Pattern",
+      "code": "class User {\n  static roles = [\"admin\", \"editor\", \"viewer\"];\n  static userCount = 0;\n\n  constructor(name, role) {\n    if (!User.roles.includes(role)) {\n      throw new Error(`Invalid role: ${role}`);\n    }\n    this.name = name;\n    this.role = role;\n    this.id = ++User.userCount;\n  }\n\n  // Factory method — an alternative constructor\n  static createAdmin(name) {\n    return new User(name, \"admin\");\n  }\n\n  static createViewer(name) {\n    return new User(name, \"viewer\");\n  }\n\n  describe() {\n    return `User #${this.id}: ${this.name} (${this.role})`;\n  }\n}\n\nconst admin = User.createAdmin(\"Alice\");\nconst viewer = User.createViewer(\"Bob\");\nconsole.log(admin.describe());  // \"User #1: Alice (admin)\"\nconsole.log(viewer.describe()); // \"User #2: Bob (viewer)\"\nconsole.log(User.userCount);    // 2\nconsole.log(User.roles);        // [\"admin\", \"editor\", \"viewer\"]\n\n// Static members are NOT on instances\nconsole.log(admin.roles);       // undefined\nconsole.log(admin.userCount);   // undefined",
+      "explanation": "<code>static roles</code> and <code>static userCount</code> are properties of the <code>User</code> class itself, shared across all instances. The factory methods <code>createAdmin</code> and <code>createViewer</code> are static because they create new instances — you call them on the class, not on an existing object. Instances cannot access static members directly.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Private Fields and Methods",
+      "content": "<p>By default, all properties in JavaScript are public. ES2022 introduced <strong>private class fields</strong> and <strong>private methods</strong> using the <code>#</code> prefix. A private member can only be accessed from <em>inside</em> the class body — any attempt to read or write it from outside throws a <code>SyntaxError</code>.</p><p>Private fields must be <strong>declared</strong> in the class body (you cannot add them dynamically). This makes the shape of the class clear and prevents external code from depending on internal implementation details.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Private Fields Replace the _underscore Convention",
+      "content": "Before <code>#private</code> syntax, developers used a leading underscore (e.g. <code>this._balance</code>) as a <em>naming convention</em> to signal \"don't touch this.\" However, underscore properties are still fully accessible from outside. The <code>#</code> prefix provides <strong>true encapsulation</strong> enforced by the language — external code physically cannot read or write <code>#balance</code>. Prefer <code>#private</code> in new code whenever you need to hide internal state."
+    },
+    {
+      "type": "code-example",
+      "title": "Private Fields and Methods in Action",
+      "code": "class Counter {\n  #count = 0;       // Private field with default value\n  #max;\n\n  constructor(max = Infinity) {\n    this.#max = max;\n  }\n\n  // Private method\n  #validate(next) {\n    if (next > this.#max) {\n      throw new RangeError(`Count cannot exceed ${this.#max}`);\n    }\n  }\n\n  increment() {\n    this.#validate(this.#count + 1);\n    this.#count++;\n    return this.#count;\n  }\n\n  get value() {\n    return this.#count;\n  }\n\n  reset() {\n    this.#count = 0;\n  }\n}\n\nconst counter = new Counter(3);\nconsole.log(counter.increment()); // 1\nconsole.log(counter.increment()); // 2\nconsole.log(counter.increment()); // 3\nconsole.log(counter.value);       // 3\n\ntry {\n  counter.increment(); // Exceeds max\n} catch (e) {\n  console.log(e.message); // \"Count cannot exceed 3\"\n}\n\n// Private fields are truly inaccessible from outside\nconsole.log(counter.count);  // undefined (not the same as #count)\n// counter.#count;            // SyntaxError if uncommented",
+      "explanation": "<code>#count</code> and <code>#max</code> are private fields — they exist only inside the class. <code>#validate</code> is a private method used internally by <code>increment()</code>. External code accesses the count through the public <code>value</code> getter. Trying to access <code>#count</code> from outside the class would throw a <code>SyntaxError</code>.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "What Gets Logged?",
+      "code": "class Vehicle {\n  constructor(make) {\n    this.make = make;\n  }\n\n  start() {\n    return `${this.make} starting...`;\n  }\n}\n\nclass ElectricCar extends Vehicle {\n  constructor(make, battery) {\n    super(make);\n    this.battery = battery;\n  }\n\n  start() {\n    return `${super.start()} (silent, ${this.battery}kWh)`;\n  }\n}\n\nconst car = new ElectricCar(\"Tesla\", 75);\nconsole.log(car.start());\nconsole.log(car instanceof Vehicle);",
+      "answer": "Tesla starting... (silent, 75kWh)\ntrue",
+      "explanation": "<code>ElectricCar</code> overrides <code>start()</code> but calls the parent version with <code>super.start()</code>, which returns <code>\"Tesla starting...\"</code>. The child then appends the battery info. Because <code>ElectricCar extends Vehicle</code>, the prototype chain includes <code>Vehicle.prototype</code>, so <code>instanceof Vehicle</code> is <code>true</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a BankAccount Class Hierarchy",
+      "prompt": "Create a class <code>BankAccount</code> with:<ul><li>A private field <code>#balance</code> initialised to <code>0</code>.</li><li>A <code>constructor(owner)</code> that stores the owner's name.</li><li>A <code>deposit(amount)</code> method that adds to the balance (reject non-positive amounts).</li><li>A <code>withdraw(amount)</code> method that subtracts from the balance (reject if insufficient funds).</li><li>A getter <code>balance</code> that returns the current balance.</li></ul><p>Then create a subclass <code>SavingsAccount</code> that extends <code>BankAccount</code>:<ul><li>Its constructor takes <code>owner</code> and <code>interestRate</code> (e.g. <code>0.05</code> for 5%).</li><li>It has a method <code>addInterest()</code> that deposits <code>balance * interestRate</code>.</li></ul><p>Create a <code>SavingsAccount</code>, deposit 1000, add interest at 5%, and log the resulting balance (<code>1050</code>). Also log whether the instance is a <code>BankAccount</code>.</p>",
+      "starterCode": "// Define BankAccount class\n\n\n// Define SavingsAccount class (extends BankAccount)\n\n\n// Create a SavingsAccount, deposit, add interest, log results\n",
+      "validation": {
+        "expectedOutput": "1050\ntrue",
+        "mustInclude": ["class BankAccount", "class SavingsAccount", "extends", "super", "#balance"]
+      },
+      "hints": [
+        "Start with: class BankAccount { #balance = 0; constructor(owner) { this.owner = owner; } }",
+        "In deposit: if (amount <= 0) throw new Error('...'); this.#balance += amount;",
+        "The getter: get balance() { return this.#balance; }",
+        "SavingsAccount: class SavingsAccount extends BankAccount { constructor(owner, rate) { super(owner); this.interestRate = rate; } }",
+        "addInterest: this.deposit(this.balance * this.interestRate); — use the public getter and deposit method since #balance is private to BankAccount"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What is the correct way to call a parent class's constructor from a child class?",
+          "options": [
+            "Parent.call(this, args)",
+            "this.constructor(args)",
+            "super(args)",
+            "new Parent(args)"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which statement about private fields (#field) is true?",
+          "options": [
+            "They can be accessed from subclasses using super.#field",
+            "They are only hidden by naming convention and can still be accessed externally",
+            "They can only be accessed from inside the class that defines them",
+            "They are automatically shared across all instances via the prototype"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What does the static keyword mean when applied to a method?",
+          "options": [
+            "The method cannot be overridden by subclasses",
+            "The method is called on the class itself, not on instances",
+            "The method is automatically bound to 'this'",
+            "The method is stored on the prototype chain"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You learned that the <code>class</code> keyword provides a clean syntax for creating constructor functions and prototype methods — but under the hood, classes still use the same prototype chain from Lesson 31. You used <code>extends</code> and <code>super</code> to set up inheritance, <code>get</code>/<code>set</code> to add computed properties with validation, <code>static</code> for class-level utilities and factory methods, and <code>#private</code> fields and methods for true encapsulation. These tools let you model complex domains with readable, maintainable object-oriented code.",
+  "nextLesson": 33
+}

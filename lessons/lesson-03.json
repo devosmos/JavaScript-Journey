@@ -1,0 +1,149 @@
+{
+  "id": 3,
+  "slug": "data-types-and-type-coercion",
+  "title": "Data Types & Type Coercion",
+  "phase": 1,
+  "group": "Foundations & Primitives",
+  "bloomLevel": "Understand",
+  "prerequisites": [1, 2],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Identify the 7 primitive data types in JavaScript",
+    "Use the typeof operator to check a value's type",
+    "Distinguish between truthy and falsy values",
+    "Understand implicit type coercion and why === is preferred over ==",
+    "Convert between types explicitly using String(), Number(), and Boolean()"
+  ],
+  "review": ["let/const", "variable naming"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "The 7 Primitive Types",
+      "content": "<p>Every value in JavaScript has a <strong>type</strong>. There are 7 <strong>primitive</strong> (basic) data types:</p><ol><li><strong>string</strong> — text, wrapped in quotes: <code>\"hello\"</code>, <code>'world'</code>, <code>`template`</code></li><li><strong>number</strong> — integers and decimals: <code>42</code>, <code>3.14</code>, <code>-7</code>, <code>Infinity</code>, <code>NaN</code></li><li><strong>bigint</strong> — very large integers: <code>9007199254740993n</code></li><li><strong>boolean</strong> — logical values: <code>true</code> or <code>false</code></li><li><strong>null</strong> — an intentional \"empty\" or \"no value\"</li><li><strong>undefined</strong> — a variable that has been declared but not assigned</li><li><strong>symbol</strong> — a unique identifier (advanced, rarely used early on)</li></ol><p>Everything that is <em>not</em> a primitive is an <strong>object</strong> (arrays, functions, dates, etc.). We'll cover objects in later lessons.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Primitive Types in Action",
+      "code": "const greeting = \"Hello\";       // string\nconst year = 2026;              // number\nconst huge = 9007199254740993n; // bigint\nconst isActive = true;          // boolean\nconst empty = null;             // null\nlet notYetAssigned;             // undefined\nconst id = Symbol(\"id\");        // symbol\n\nconsole.log(greeting, year, isActive);\nconsole.log(empty, notYetAssigned);",
+      "explanation": "Each variable holds a different primitive type. Notice that <code>null</code> must be assigned explicitly, while <code>undefined</code> is what a variable has by default when declared with <code>let</code> but never assigned a value.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "The typeof Operator",
+      "content": "<p>The <code>typeof</code> operator returns a <strong>string</strong> telling you the type of a value. It's your go-to tool for inspecting types at runtime.</p><p>Syntax: <code>typeof value</code> or <code>typeof(value)</code> — both work the same way.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Using typeof",
+      "code": "console.log(typeof \"hello\");    // \"string\"\nconsole.log(typeof 42);         // \"number\"\nconsole.log(typeof 3.14);       // \"number\"\nconsole.log(typeof true);       // \"boolean\"\nconsole.log(typeof undefined);  // \"undefined\"\nconsole.log(typeof null);       // \"object\" ⚠️ historical bug!\nconsole.log(typeof Symbol());   // \"symbol\"\nconsole.log(typeof 10n);        // \"bigint\"",
+      "explanation": "Most results are straightforward, but note the famous quirk: <code>typeof null</code> returns <code>\"object\"</code> instead of <code>\"null\"</code>. This is a well-known bug from the very first version of JavaScript that was never fixed for backward-compatibility reasons.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Watch Out: typeof null",
+      "content": "<code>typeof null</code> returns <code>\"object\"</code>, not <code>\"null\"</code>. This has been in JavaScript since 1995 and will never be changed. To check for <code>null</code>, use a strict equality check: <code>value === null</code>."
+    },
+    {
+      "type": "text",
+      "title": "Truthy & Falsy Values",
+      "content": "<p>In JavaScript, every value is either <strong>truthy</strong> or <strong>falsy</strong> — meaning it behaves like <code>true</code> or <code>false</code> when used in a boolean context (like an <code>if</code> statement).</p><p>There are exactly <strong>8 falsy values</strong>:</p><ul><li><code>false</code></li><li><code>0</code> and <code>-0</code></li><li><code>0n</code> (bigint zero)</li><li><code>\"\"</code> (empty string)</li><li><code>null</code></li><li><code>undefined</code></li><li><code>NaN</code></li></ul><p><strong>Everything else is truthy</strong> — including <code>\"0\"</code>, <code>\"false\"</code>, empty arrays <code>[]</code>, and empty objects <code>{}</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Truthy vs Falsy",
+      "code": "// Falsy values — all convert to false\nconsole.log(Boolean(0));         // false\nconsole.log(Boolean(\"\"));        // false\nconsole.log(Boolean(null));      // false\nconsole.log(Boolean(undefined)); // false\nconsole.log(Boolean(NaN));       // false\n\n// Truthy surprises!\nconsole.log(Boolean(\"0\"));       // true (non-empty string!)\nconsole.log(Boolean(\"false\"));   // true (also non-empty!)\nconsole.log(Boolean([]));        // true (empty array!)\nconsole.log(Boolean(42));        // true",
+      "explanation": "The <code>Boolean()</code> function converts any value to <code>true</code> or <code>false</code>. A common gotcha: the strings <code>\"0\"</code> and <code>\"false\"</code> are truthy because they are non-empty strings. Only the empty string <code>\"\"</code> is falsy.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Implicit Type Coercion",
+      "content": "<p><strong>Type coercion</strong> is when JavaScript automatically converts a value from one type to another. This happens behind the scenes and is a common source of bugs.</p><p>The most famous example is the <code>+</code> operator. When one side is a string, JavaScript converts the other side to a string and <strong>concatenates</strong> instead of adding.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Implicit Coercion Surprises",
+      "code": "// String + Number → string concatenation\nconsole.log(\"5\" + 3);     // \"53\" (not 8!)\nconsole.log(\"5\" + true);  // \"5true\"\n\n// Other operators DO convert to number\nconsole.log(\"5\" - 3);     // 2\nconsole.log(\"6\" * 2);     // 12\nconsole.log(\"10\" / \"2\");  // 5\n\n// Loose equality coercion\nconsole.log(0 == false);   // true\nconsole.log(\"\" == false);  // true\nconsole.log(null == undefined); // true",
+      "explanation": "The <code>+</code> operator prefers string concatenation — if either side is a string, both become strings. Other math operators (<code>-</code>, <code>*</code>, <code>/</code>) convert strings to numbers. Loose equality (<code>==</code>) also coerces types before comparing.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Always Use === Instead of ==",
+      "content": "The <strong>strict equality</strong> operator <code>===</code> checks both value <em>and</em> type — no coercion occurs. The <strong>loose equality</strong> operator <code>==</code> converts types before comparing, which leads to confusing results like <code>0 == \"\"</code> being <code>true</code>. Always use <code>===</code> and <code>!==</code> unless you have a very specific reason not to."
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output",
+      "code": "console.log(typeof null);\nconsole.log(\"10\" + 5);\nconsole.log(\"10\" - 5);\nconsole.log(1 === \"1\");",
+      "answer": "object\n105\n5\nfalse",
+      "explanation": "<code>typeof null</code> returns <code>\"object\"</code> (the famous historical bug). <code>\"10\" + 5</code> triggers string concatenation → <code>\"105\"</code>. <code>\"10\" - 5</code> triggers numeric conversion → <code>5</code>. <code>1 === \"1\"</code> is <code>false</code> because strict equality does not coerce types — a number is never equal to a string."
+    },
+    {
+      "type": "text",
+      "title": "Explicit Type Conversion",
+      "content": "<p>Instead of relying on JavaScript's automatic (implicit) coercion, you can <strong>explicitly</strong> convert values yourself using built-in functions:</p><ul><li><code>String(value)</code> — converts to a string</li><li><code>Number(value)</code> — converts to a number</li><li><code>Boolean(value)</code> — converts to a boolean</li><li><code>parseInt(string)</code> — parses a string into an integer</li><li><code>parseFloat(string)</code> — parses a string into a decimal number</li></ul><p>Explicit conversion makes your intent clear and avoids unexpected coercion bugs.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Explicit Conversion Functions",
+      "code": "// String conversion\nconsole.log(String(42));        // \"42\"\nconsole.log(String(true));      // \"true\"\nconsole.log(String(null));      // \"null\"\n\n// Number conversion\nconsole.log(Number(\"42\"));      // 42\nconsole.log(Number(\"hello\"));   // NaN\nconsole.log(Number(true));      // 1\nconsole.log(Number(false));     // 0\nconsole.log(Number(\"\"));        // 0\n\n// parseInt and parseFloat\nconsole.log(parseInt(\"42px\"));     // 42 (stops at non-digit)\nconsole.log(parseFloat(\"3.14em\")); // 3.14\nconsole.log(parseInt(\"abc\"));      // NaN",
+      "explanation": "<code>String()</code> always works. <code>Number()</code> returns <code>NaN</code> for non-numeric strings like <code>\"hello\"</code>. <code>parseInt()</code> and <code>parseFloat()</code> are more forgiving — they read digits from the start and stop at the first non-numeric character, which is useful for parsing values like <code>\"42px\"</code>.",
+      "runnable": true
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "Write",
+      "title": "Type Conversion Practice",
+      "prompt": "Create a variable <code>userInput</code> set to the string <code>\"42\"</code>. Convert it to a number using <code>Number()</code> and store the result in <code>numValue</code>. Then add <code>8</code> to <code>numValue</code> and log the result. It should print <code>50</code> (not <code>\"428\"</code>!).",
+      "starterCode": "// 1. Create userInput as a string\n\n\n// 2. Convert to a number\n\n\n// 3. Add 8 and log the result\n\n",
+      "validation": "output.includes('50') && code.includes('Number')",
+      "hints": [
+        "Start with: const userInput = \"42\";",
+        "Convert with: const numValue = Number(userInput);",
+        "const userInput = \"42\";\nconst numValue = Number(userInput);\nconsole.log(numValue + 8);"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does typeof undefined return?",
+          "options": [
+            "\"null\"",
+            "\"undefined\"",
+            "\"object\"",
+            "\"empty\""
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What is the result of \"5\" + 3 in JavaScript?",
+          "options": [
+            "8",
+            "\"8\"",
+            "\"53\"",
+            "NaN"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which of these values is truthy?",
+          "options": [
+            "0",
+            "\"\"",
+            "null",
+            "\"false\""
+          ],
+          "correct": 3
+        }
+      ]
+    }
+  ],
+  "summary": "You learned the 7 primitive types in JavaScript, how to inspect types with typeof, and the difference between truthy and falsy values. You also explored how JavaScript silently coerces types (especially with + and ==), and how to convert types explicitly with String(), Number(), Boolean(), parseInt(), and parseFloat(). Remember: always use === over == to avoid coercion surprises.",
+  "nextLesson": 4
+}

@@ -1,0 +1,119 @@
+{
+  "id": 20,
+  "slug": "milestone-data-dashboard",
+  "title": "Milestone: Data Dashboard",
+  "phase": 2,
+  "group": "Functions & Data Structures",
+  "bloomLevel": "Create",
+  "prerequisites": [19],
+  "estimatedMinutes": 45,
+  "objectives": [
+    "Design and populate a realistic dataset as an array of objects",
+    "Write utility functions that compute summary statistics from structured data",
+    "Use reduce to group and aggregate data by category",
+    "Combine filter, sort, and slice to extract ranked subsets of data",
+    "Assemble individual functions into a cohesive console-based dashboard"
+  ],
+  "review": ["functions", "arrays", "array methods", "objects", "destructuring", "JSON"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Project Overview",
+      "content": "<p>Congratulations — you've mastered every topic in <strong>Phase 2</strong>. Now it's time to put it all together in a guided <strong>milestone project</strong>.</p><p>You'll build a <strong>console-based data dashboard</strong> that analyzes a dataset of sales records. By the end, your dashboard will:</p><ul><li>Calculate <strong>total revenue</strong>, <strong>average price</strong>, and identify the <strong>best-selling product</strong>.</li><li>Break sales down <strong>by category</strong> using <code>reduce</code>.</li><li>Filter and sort to find the <strong>top N products</strong> and sales within a <strong>date range</strong>.</li><li>Print a neatly formatted report to the console.</li></ul><p>Each step introduces a small, testable piece. Follow along, run the examples, and adapt the code — by the final step everything clicks together into one working program.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "info",
+      "title": "What We'll Build",
+      "content": "A <strong>Sales Data Dashboard</strong> that reads an in-memory dataset and prints a summary report covering:<ol><li>Overall metrics — total revenue, average price, total units sold.</li><li>Best-selling product by quantity.</li><li>Revenue breakdown by category.</li><li>Top N products by revenue.</li><li>Sales filtered to a specific date range.</li></ol>Everything runs in the console — no HTML, no server. The focus is on <strong>functions, arrays, objects, and array methods</strong>."
+    },
+    {
+      "type": "text",
+      "title": "Step 1 — Define the Dataset",
+      "content": "<p>Every dashboard starts with data. We'll model our sales as an <strong>array of objects</strong>. Each object represents a single sale and contains:</p><ul><li><code>product</code> — the product name (string).</li><li><code>category</code> — the product category (string).</li><li><code>price</code> — the unit price (number).</li><li><code>quantity</code> — the number of units sold (number).</li><li><code>date</code> — the sale date as a string in <code>\"YYYY-MM-DD\"</code> format.</li></ul><p>Keeping the date as a simple string is fine for our purposes — string comparison works correctly for ISO-formatted dates.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "The Sales Dataset",
+      "code": "const sales = [\n  { product: \"Laptop\",        category: \"Electronics\", price: 999,  quantity: 4,  date: \"2025-01-15\" },\n  { product: \"Headphones\",    category: \"Electronics\", price: 79,   quantity: 20, date: \"2025-01-22\" },\n  { product: \"Desk Chair\",    category: \"Furniture\",   price: 249,  quantity: 8,  date: \"2025-02-03\" },\n  { product: \"Notebook Pack\", category: \"Stationery\",  price: 12,   quantity: 50, date: \"2025-02-10\" },\n  { product: \"Monitor\",       category: \"Electronics\", price: 349,  quantity: 6,  date: \"2025-02-18\" },\n  { product: \"Standing Desk\", category: \"Furniture\",   price: 499,  quantity: 3,  date: \"2025-03-01\" },\n  { product: \"Pen Set\",       category: \"Stationery\",  price: 8,    quantity: 100,date: \"2025-03-05\" },\n  { product: \"Webcam\",        category: \"Electronics\", price: 65,   quantity: 15, date: \"2025-03-12\" },\n  { product: \"Bookshelf\",     category: \"Furniture\",   price: 175,  quantity: 5,  date: \"2025-03-20\" },\n  { product: \"Sticky Notes\",  category: \"Stationery\",  price: 4,    quantity: 200,date: \"2025-04-02\" }\n];\n\nconsole.log(`Dataset loaded: ${sales.length} sales records.`);\nconsole.log(`Products: ${sales.map(s => s.product).join(\", \")}`);\nconsole.log(`Categories: ${[...new Set(sales.map(s => s.category))].join(\", \")}`);",
+      "explanation": "We use an array of plain objects — the most common shape for tabular data in JavaScript. We extract unique categories by mapping to category names, putting them in a <code>Set</code>, and spreading back into an array. This dataset is small enough to eyeball but rich enough to do meaningful analysis.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Step 2 — Utility Functions",
+      "content": "<p>Good dashboards are built from <strong>small, single-purpose functions</strong>. We'll write three utility functions that each answer one question about the dataset:</p><ol><li><code>totalRevenue(data)</code> — What is the combined revenue across all sales?</li><li><code>averagePrice(data)</code> — What is the average unit price?</li><li><code>bestSeller(data)</code> — Which product sold the most units?</li></ol><p>Each function takes the full <code>sales</code> array and returns a single value. This makes them easy to test and reuse.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Utility Functions: Revenue, Average Price & Best Seller",
+      "code": "const sales = [\n  { product: \"Laptop\",        category: \"Electronics\", price: 999,  quantity: 4,  date: \"2025-01-15\" },\n  { product: \"Headphones\",    category: \"Electronics\", price: 79,   quantity: 20, date: \"2025-01-22\" },\n  { product: \"Desk Chair\",    category: \"Furniture\",   price: 249,  quantity: 8,  date: \"2025-02-03\" },\n  { product: \"Notebook Pack\", category: \"Stationery\",  price: 12,   quantity: 50, date: \"2025-02-10\" },\n  { product: \"Monitor\",       category: \"Electronics\", price: 349,  quantity: 6,  date: \"2025-02-18\" },\n  { product: \"Standing Desk\", category: \"Furniture\",   price: 499,  quantity: 3,  date: \"2025-03-01\" },\n  { product: \"Pen Set\",       category: \"Stationery\",  price: 8,    quantity: 100,date: \"2025-03-05\" },\n  { product: \"Webcam\",        category: \"Electronics\", price: 65,   quantity: 15, date: \"2025-03-12\" },\n  { product: \"Bookshelf\",     category: \"Furniture\",   price: 175,  quantity: 5,  date: \"2025-03-20\" },\n  { product: \"Sticky Notes\",  category: \"Stationery\",  price: 4,    quantity: 200,date: \"2025-04-02\" }\n];\n\n// Total revenue: sum of (price × quantity) for every sale\nfunction totalRevenue(data) {\n  return data.reduce((sum, { price, quantity }) => sum + price * quantity, 0);\n}\n\n// Average price: mean of all unit prices\nfunction averagePrice(data) {\n  const total = data.reduce((sum, { price }) => sum + price, 0);\n  return total / data.length;\n}\n\n// Best seller: product with the highest quantity\nfunction bestSeller(data) {\n  return data.reduce((best, sale) =>\n    sale.quantity > best.quantity ? sale : best\n  );\n}\n\nconsole.log(\"Total revenue: $\" + totalRevenue(sales));\nconsole.log(\"Average price: $\" + averagePrice(sales).toFixed(2));\n\nconst top = bestSeller(sales);\nconsole.log(`Best seller: ${top.product} (${top.quantity} units)`);",
+      "explanation": "<code>totalRevenue</code> uses <code>reduce</code> with destructured parameters to sum <code>price × quantity</code>. <code>averagePrice</code> sums all prices and divides by the count. <code>bestSeller</code> uses <code>reduce</code> without an initial value — it starts with the first element and keeps whichever sale has a higher <code>quantity</code>. Each function is pure: no side effects, no mutation.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Step 3 — Category Breakdown",
+      "content": "<p>Grouping data by a key is one of the most useful patterns in data analysis. We'll use <code>reduce</code> to build an object where each key is a category name and each value is a summary object containing:</p><ul><li><code>totalRevenue</code> — combined revenue for that category.</li><li><code>totalUnits</code> — total units sold.</li><li><code>productCount</code> — number of distinct products.</li></ul><p>This is exactly the pattern you practiced in Lesson 19's \"Sales Summary\" exercise, applied here to a richer dataset.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Category Breakdown with reduce",
+      "code": "const sales = [\n  { product: \"Laptop\",        category: \"Electronics\", price: 999,  quantity: 4,  date: \"2025-01-15\" },\n  { product: \"Headphones\",    category: \"Electronics\", price: 79,   quantity: 20, date: \"2025-01-22\" },\n  { product: \"Desk Chair\",    category: \"Furniture\",   price: 249,  quantity: 8,  date: \"2025-02-03\" },\n  { product: \"Notebook Pack\", category: \"Stationery\",  price: 12,   quantity: 50, date: \"2025-02-10\" },\n  { product: \"Monitor\",       category: \"Electronics\", price: 349,  quantity: 6,  date: \"2025-02-18\" },\n  { product: \"Standing Desk\", category: \"Furniture\",   price: 499,  quantity: 3,  date: \"2025-03-01\" },\n  { product: \"Pen Set\",       category: \"Stationery\",  price: 8,    quantity: 100,date: \"2025-03-05\" },\n  { product: \"Webcam\",        category: \"Electronics\", price: 65,   quantity: 15, date: \"2025-03-12\" },\n  { product: \"Bookshelf\",     category: \"Furniture\",   price: 175,  quantity: 5,  date: \"2025-03-20\" },\n  { product: \"Sticky Notes\",  category: \"Stationery\",  price: 4,    quantity: 200,date: \"2025-04-02\" }\n];\n\nfunction categoryBreakdown(data) {\n  return data.reduce((acc, { category, price, quantity }) => {\n    if (!acc[category]) {\n      acc[category] = { totalRevenue: 0, totalUnits: 0, productCount: 0 };\n    }\n    acc[category].totalRevenue += price * quantity;\n    acc[category].totalUnits += quantity;\n    acc[category].productCount += 1;\n    return acc;\n  }, {});\n}\n\nconst breakdown = categoryBreakdown(sales);\n\n// Print a formatted category table\nconsole.log(\"\\n--- Category Breakdown ---\");\nfor (const [cat, stats] of Object.entries(breakdown)) {\n  console.log(\n    `${cat}: $${stats.totalRevenue} revenue, ` +\n    `${stats.totalUnits} units, ${stats.productCount} products`\n  );\n}",
+      "explanation": "The <code>reduce</code> callback destructures each sale to grab <code>category</code>, <code>price</code>, and <code>quantity</code>. For each sale, it initialises the category entry if it doesn't exist yet, then accumulates revenue, units, and product count. The result is a plain object — one key per category — which we iterate with <code>Object.entries</code> to print.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Step 4 — Filtering and Sorting",
+      "content": "<p>Dashboards let users drill into the data. Two common operations are:</p><ol><li><strong>Top N products by revenue</strong> — sort all sales by <code>price × quantity</code> descending, then take the first N.</li><li><strong>Date-range filter</strong> — show only sales between a start and end date.</li></ol><p>We'll implement these as pure functions that return new arrays without mutating the original data.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Top N Products and Date Range Filter",
+      "code": "const sales = [\n  { product: \"Laptop\",        category: \"Electronics\", price: 999,  quantity: 4,  date: \"2025-01-15\" },\n  { product: \"Headphones\",    category: \"Electronics\", price: 79,   quantity: 20, date: \"2025-01-22\" },\n  { product: \"Desk Chair\",    category: \"Furniture\",   price: 249,  quantity: 8,  date: \"2025-02-03\" },\n  { product: \"Notebook Pack\", category: \"Stationery\",  price: 12,   quantity: 50, date: \"2025-02-10\" },\n  { product: \"Monitor\",       category: \"Electronics\", price: 349,  quantity: 6,  date: \"2025-02-18\" },\n  { product: \"Standing Desk\", category: \"Furniture\",   price: 499,  quantity: 3,  date: \"2025-03-01\" },\n  { product: \"Pen Set\",       category: \"Stationery\",  price: 8,    quantity: 100,date: \"2025-03-05\" },\n  { product: \"Webcam\",        category: \"Electronics\", price: 65,   quantity: 15, date: \"2025-03-12\" },\n  { product: \"Bookshelf\",     category: \"Furniture\",   price: 175,  quantity: 5,  date: \"2025-03-20\" },\n  { product: \"Sticky Notes\",  category: \"Stationery\",  price: 4,    quantity: 200,date: \"2025-04-02\" }\n];\n\n// Top N products by revenue\nfunction topProducts(data, n = 3) {\n  return [...data]\n    .sort((a, b) => (b.price * b.quantity) - (a.price * a.quantity))\n    .slice(0, n)\n    .map(({ product, price, quantity }) => ({\n      product,\n      revenue: price * quantity\n    }));\n}\n\n// Filter sales within a date range (inclusive)\nfunction filterByDateRange(data, startDate, endDate) {\n  return data.filter(({ date }) => date >= startDate && date <= endDate);\n}\n\n// Top 5 products\nconsole.log(\"--- Top 5 Products by Revenue ---\");\ntopProducts(sales, 5).forEach(({ product, revenue }, i) => {\n  console.log(`  ${i + 1}. ${product} — $${revenue}`);\n});\n\n// Sales in February 2025\nconsole.log(\"\\n--- February 2025 Sales ---\");\nconst febSales = filterByDateRange(sales, \"2025-02-01\", \"2025-02-28\");\nfebSales.forEach(({ product, date, price, quantity }) => {\n  console.log(`  ${date} | ${product} — ${quantity} × $${price} = $${price * quantity}`);\n});",
+      "explanation": "<code>topProducts</code> spreads into a new array to avoid mutating the original, sorts by descending revenue, slices the top N, and maps each entry to a simpler <code>{ product, revenue }</code> shape. <code>filterByDateRange</code> leverages the fact that ISO-formatted date strings (<code>\"YYYY-MM-DD\"</code>) sort correctly with simple string comparison — no <code>Date</code> object needed.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Complete Working Dashboard",
+      "code": "// ============================================================\n//  SALES DATA DASHBOARD — Complete Program\n// ============================================================\n\n// --- Dataset ---\nconst sales = [\n  { product: \"Laptop\",        category: \"Electronics\", price: 999,  quantity: 4,  date: \"2025-01-15\" },\n  { product: \"Headphones\",    category: \"Electronics\", price: 79,   quantity: 20, date: \"2025-01-22\" },\n  { product: \"Desk Chair\",    category: \"Furniture\",   price: 249,  quantity: 8,  date: \"2025-02-03\" },\n  { product: \"Notebook Pack\", category: \"Stationery\",  price: 12,   quantity: 50, date: \"2025-02-10\" },\n  { product: \"Monitor\",       category: \"Electronics\", price: 349,  quantity: 6,  date: \"2025-02-18\" },\n  { product: \"Standing Desk\", category: \"Furniture\",   price: 499,  quantity: 3,  date: \"2025-03-01\" },\n  { product: \"Pen Set\",       category: \"Stationery\",  price: 8,    quantity: 100,date: \"2025-03-05\" },\n  { product: \"Webcam\",        category: \"Electronics\", price: 65,   quantity: 15, date: \"2025-03-12\" },\n  { product: \"Bookshelf\",     category: \"Furniture\",   price: 175,  quantity: 5,  date: \"2025-03-20\" },\n  { product: \"Sticky Notes\",  category: \"Stationery\",  price: 4,    quantity: 200,date: \"2025-04-02\" }\n];\n\n// --- Utility Functions ---\nfunction totalRevenue(data) {\n  return data.reduce((sum, { price, quantity }) => sum + price * quantity, 0);\n}\n\nfunction averagePrice(data) {\n  if (data.length === 0) return 0;\n  return data.reduce((sum, { price }) => sum + price, 0) / data.length;\n}\n\nfunction bestSeller(data) {\n  return data.reduce((best, sale) =>\n    sale.quantity > best.quantity ? sale : best\n  );\n}\n\nfunction totalUnitsSold(data) {\n  return data.reduce((sum, { quantity }) => sum + quantity, 0);\n}\n\n// --- Category Breakdown ---\nfunction categoryBreakdown(data) {\n  return data.reduce((acc, { category, price, quantity }) => {\n    if (!acc[category]) {\n      acc[category] = { totalRevenue: 0, totalUnits: 0, productCount: 0 };\n    }\n    acc[category].totalRevenue += price * quantity;\n    acc[category].totalUnits += quantity;\n    acc[category].productCount += 1;\n    return acc;\n  }, {});\n}\n\n// --- Filtering & Sorting ---\nfunction topProducts(data, n = 3) {\n  return [...data]\n    .sort((a, b) => (b.price * b.quantity) - (a.price * a.quantity))\n    .slice(0, n)\n    .map(({ product, price, quantity }) => ({\n      product,\n      revenue: price * quantity\n    }));\n}\n\nfunction filterByDateRange(data, startDate, endDate) {\n  return data.filter(({ date }) => date >= startDate && date <= endDate);\n}\n\n// ============================================================\n//  PRINT THE DASHBOARD\n// ============================================================\nconst divider = \"=\".repeat(50);\n\nconsole.log(divider);\nconsole.log(\"          SALES DATA DASHBOARD\");\nconsole.log(divider);\n\n// Overall Metrics\nconsole.log(\"\\n>> Overall Metrics\");\nconsole.log(`   Total Revenue:    $${totalRevenue(sales).toLocaleString()}`);\nconsole.log(`   Average Price:    $${averagePrice(sales).toFixed(2)}`);\nconsole.log(`   Total Units Sold: ${totalUnitsSold(sales)}`);\n\nconst top = bestSeller(sales);\nconsole.log(`   Best Seller:      ${top.product} (${top.quantity} units)`);\n\n// Category Breakdown\nconsole.log(\"\\n>> Category Breakdown\");\nconst breakdown = categoryBreakdown(sales);\nObject.entries(breakdown)\n  .sort(([a], [b]) => a.localeCompare(b))\n  .forEach(([cat, stats]) => {\n    console.log(\n      `   ${cat.padEnd(14)} | ` +\n      `$${String(stats.totalRevenue).padStart(6)} revenue | ` +\n      `${String(stats.totalUnits).padStart(4)} units | ` +\n      `${stats.productCount} products`\n    );\n  });\n\n// Top 3 Products by Revenue\nconsole.log(\"\\n>> Top 3 Products by Revenue\");\ntopProducts(sales, 3).forEach(({ product, revenue }, i) => {\n  console.log(`   ${i + 1}. ${product} — $${revenue.toLocaleString()}`);\n});\n\n// Q1 Sales (Jan–Mar 2025)\nconsole.log(\"\\n>> Q1 2025 Sales (Jan 1 – Mar 31)\");\nconst q1Sales = filterByDateRange(sales, \"2025-01-01\", \"2025-03-31\");\nq1Sales.forEach(({ product, date, price, quantity }) => {\n  console.log(`   ${date} | ${product.padEnd(14)} | ${quantity} × $${price} = $${price * quantity}`);\n});\nconsole.log(`   Q1 Revenue: $${totalRevenue(q1Sales).toLocaleString()}`);\n\nconsole.log(\"\\n\" + divider);\nconsole.log(\"  Dashboard complete.\");\nconsole.log(divider);",
+      "explanation": "This is the full program: dataset at the top, utility functions in the middle, and formatted output at the bottom. Every function we built in the previous steps is combined here. Notice how composability works — <code>totalRevenue</code> is called once for all sales and again for the filtered Q1 subset. String methods like <code>padEnd</code> and <code>padStart</code> help align the printed columns.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Extension Ideas",
+      "content": "Want to keep building? Try these challenges:<ul><li><strong>Month-over-month trend</strong> — group by month and show how revenue changes over time.</li><li><strong>Percentage share</strong> — show each category's revenue as a percentage of the total.</li><li><strong>Lowest performers</strong> — find the bottom 3 products by revenue.</li><li><strong>Search by keyword</strong> — write a function that filters products whose name matches a search term (try a regex!).</li><li><strong>JSON export</strong> — use <code>JSON.stringify</code> to turn the breakdown object into a formatted JSON string.</li></ul>"
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build Your Own Dashboard",
+      "prompt": "Build a console dashboard for a <strong>different domain</strong>. Create a dataset of at least <strong>8 objects</strong> (e.g., student grades, weather readings, movie ratings, fitness logs — anything you like). Each object should have at least <strong>5 properties</strong> including a category field and a numeric value.<br><br>Your dashboard must include all three of these:<ol><li><strong>Grouping</strong> — use <code>reduce</code> to group data by a category and compute an aggregate (sum, count, or average) per group.</li><li><strong>Sorting</strong> — sort the data or grouped results by a numeric field and display a top-N list.</li><li><strong>Summary statistics</strong> — compute at least two overall metrics (e.g., total, average, min, max, or count).</li></ol><p>Print a neatly formatted report to the console. Use helper functions — don't put all your logic in one giant block.</p>",
+      "starterCode": "// ==== YOUR DATA DASHBOARD ====\n\n// Step 1: Define your dataset (at least 8 objects, 5+ properties each)\nconst data = [\n  // { ... },\n];\n\n// Step 2: Summary statistics (at least 2 metrics)\nfunction computeSummary(data) {\n  // Your code here\n}\n\n// Step 3: Grouping by category\nfunction groupByCategory(data) {\n  // Your code here — use reduce\n}\n\n// Step 4: Sorting — top N items\nfunction topN(data, n) {\n  // Your code here\n}\n\n// Step 5: Print the dashboard\nfunction printDashboard() {\n  console.log(\"=\" .repeat(40));\n  console.log(\"  YOUR DASHBOARD TITLE\");\n  console.log(\"=\".repeat(40));\n\n  // Print summary stats\n\n  // Print grouped breakdown\n\n  // Print top-N list\n\n  console.log(\"=\".repeat(40));\n}\n\nprintDashboard();",
+      "validation": {
+        "tests": [
+          "typeof data !== 'undefined' && Array.isArray(data)",
+          "data.length >= 8",
+          "typeof data[0] === 'object' && Object.keys(data[0]).length >= 5",
+          "typeof groupByCategory === 'function'",
+          "typeof topN === 'function'",
+          "typeof computeSummary === 'function' || typeof printDashboard === 'function'",
+          "output.includes('=')"
+        ]
+      },
+      "hints": [
+        "Pick a domain you find interesting — it's easier to build something you care about. Example: movies with <code>title</code>, <code>genre</code>, <code>year</code>, <code>rating</code>, <code>boxOffice</code>.",
+        "For <code>groupByCategory</code>, use the same <code>reduce</code> pattern from the lesson: initialise each group in the accumulator, then add to it.",
+        "For <code>topN</code>, remember to spread into a new array before sorting: <code>[...data].sort(...).slice(0, n)</code>.",
+        "Use <code>padEnd</code> and <code>padStart</code> on strings to align your columns when printing.",
+        "Don't forget two summary stats — for example, <code>total</code> and <code>average</code>, or <code>min</code> and <code>max</code>."
+      ]
+    }
+  ],
+  "summary": "You built a complete console-based data dashboard from scratch — defining a dataset, writing utility functions for revenue and statistics, grouping with reduce, and filtering and sorting to surface insights. This milestone combined every Phase 2 skill: functions, arrays, array methods, objects, and destructuring. You're now ready to move on to Phase 3 and start working with the DOM!",
+  "nextLesson": 21
+}

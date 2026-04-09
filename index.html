@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="JavaScript Journey: Zero to Hero — Master JavaScript from beginner to advanced in 50 interactive, hands-on lessons with live code execution.">
+  <title>JavaScript Journey: Zero to Hero — Learn JavaScript from Scratch</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Source+Sans+3:wght@400;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+
+  <!-- Styles -->
+  <link rel="stylesheet" href="css/reset.css">
+  <link rel="stylesheet" href="css/variables.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+
+  <style>
+    /* Landing-page specific overrides */
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: var(--space-6);
+      margin: var(--space-10) 0;
+    }
+    .feature-card {
+      padding: var(--space-5);
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      text-align: center;
+      transition: box-shadow var(--transition), transform var(--transition);
+    }
+    .feature-card:hover {
+      box-shadow: var(--shadow-md);
+      transform: translateY(-2px);
+    }
+    .feature-card__icon {
+      width: 56px; height: 56px;
+      margin: 0 auto var(--space-4);
+      background: var(--surface-alt);
+      border-radius: var(--radius-lg);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .feature-card__title {
+      font-family: var(--font-heading);
+      font-weight: 700;
+      font-size: var(--text-base);
+      margin-bottom: var(--space-2);
+    }
+    .feature-card__desc {
+      font-size: var(--text-sm);
+      color: var(--text-muted);
+      line-height: var(--leading-normal);
+    }
+    .landing__footer {
+      text-align: center;
+      padding: var(--space-8) var(--space-4);
+      border-top: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: var(--text-sm);
+    }
+  </style>
+</head>
+<body class="landing">
+
+  <!-- ── Top Navigation ──────────────────── -->
+  <nav class="top-nav">
+    <a href="index.html" class="top-nav__logo">
+      <div class="top-nav__logo-icon">JS</div>
+      <span>JavaScript Journey: Zero to Hero</span>
+    </a>
+    <div class="top-nav__title" id="navProgress">
+      <!-- Filled by JS -->
+    </div>
+    <div class="top-nav__actions">
+      <button class="btn btn--secondary btn--sm" id="resetProgress" data-tooltip="Reset all progress">
+        ↻ Reset
+      </button>
+    </div>
+  </nav>
+
+  <!-- ── Hero ───────────────────────────── -->
+  <header class="landing__hero">
+    <h1>JavaScript Journey: Zero to Hero</h1>
+    <p>Master JavaScript from absolute beginner to advanced — 50 interactive lessons with live code execution, visual diagrams, and hands-on projects.</p>
+
+    <div class="stats-row">
+      <div class="stat">
+        <div class="stat__number">50</div>
+        <div class="stat__label">Lessons</div>
+      </div>
+      <div class="stat">
+        <div class="stat__number">5</div>
+        <div class="stat__label">Projects</div>
+      </div>
+      <div class="stat">
+        <div class="stat__number">200+</div>
+        <div class="stat__label">Exercises</div>
+      </div>
+      <div class="stat">
+        <div class="stat__number" id="progressStat">0%</div>
+        <div class="stat__label">Completed</div>
+      </div>
+    </div>
+
+    <a href="lesson.html?id=1" class="btn btn--primary btn--lg" id="startBtn">
+      Start Learning →
+    </a>
+  </header>
+
+  <!-- ── Features ────────────────────────── -->
+  <main class="landing__content">
+    <h2 style="text-align:center; font-size:var(--text-3xl); margin-bottom: var(--space-2);">How You'll Learn</h2>
+    <p style="text-align:center; color:var(--text-muted); max-width:600px; margin:0 auto var(--space-6);">
+      Built on proven education science — Bloom's Taxonomy, scaffolded exercises, spaced repetition, and active recall.
+    </p>
+
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-card__icon">📖</div>
+        <div class="feature-card__title">Concise Theory</div>
+        <div class="feature-card__desc">Each concept explained clearly with diagrams, callouts, and real-world analogies. 3-5 new concepts per lesson.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon">⌨️</div>
+        <div class="feature-card__title">Live Code Editor</div>
+        <div class="feature-card__desc">Full Monaco editor (VS Code engine) with syntax highlighting. Write, run, and see results instantly in your browser.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon">🧩</div>
+        <div class="feature-card__title">6 Exercise Types</div>
+        <div class="feature-card__desc">Read &amp; Run, Predict Output, Fill-the-Blank, Fix-the-Bug, Write from Scratch, and Mini Projects.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon">🔄</div>
+        <div class="feature-card__title">Spaced Repetition</div>
+        <div class="feature-card__desc">Every lesson starts with a Quick Review of concepts from 2-3 lessons ago, reinforcing long-term memory.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon">📊</div>
+        <div class="feature-card__title">Visual Diagrams</div>
+        <div class="feature-card__desc">SVG infographics for scope chains, prototype chains, event loops, and more. See concepts, don't just read them.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-card__icon">🏗️</div>
+        <div class="feature-card__title">5 Real Projects</div>
+        <div class="feature-card__desc">Quiz Game, Data Processor, To-Do App, Weather Dashboard, and a Capstone Kanban Board.</div>
+      </div>
+    </div>
+
+    <!-- ── Overall Progress ──────────────── -->
+    <div style="max-width:500px; margin: var(--space-10) auto 0;">
+      <div style="display:flex; justify-content:space-between; font-size:var(--text-sm); margin-bottom:var(--space-2);">
+        <span style="font-weight:600; color:var(--primary);">Overall Progress</span>
+        <span id="progressPercent" style="font-weight:600;">0 / 50 completed</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-bar__fill" id="progressBar" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- ── Course Map ────────────────────── -->
+    <h2 style="text-align:center; font-size:var(--text-3xl); margin: var(--space-16) 0 var(--space-2);">Course Map</h2>
+    <p style="text-align:center; color:var(--text-muted); max-width:600px; margin:0 auto;">
+      50 lessons across 5 phases. Each phase ends with a milestone project.
+    </p>
+
+    <div class="phase-grid" id="courseMap">
+      <!-- Populated by JS -->
+    </div>
+  </main>
+
+  <!-- ── Footer ──────────────────────────── -->
+  <footer class="landing__footer">
+    <p>Developed with ♥ by AI pals and devosmos</p>
+  </footer>
+
+  <script type="module">
+    // ── Course Data ──────────────────────────
+    const phases = [
+      {
+        num: 1,
+        title: "Foundations & Primitives",
+        subtitle: "Variables, types, operators, control flow",
+        lessons: [
+          { id: 1,  title: "Welcome to JavaScript" },
+          { id: 2,  title: "Variables & Constants" },
+          { id: 3,  title: "Data Types & Type Coercion" },
+          { id: 4,  title: "Operators & Expressions" },
+          { id: 5,  title: "Strings & Template Literals" },
+          { id: 6,  title: "Date & Time" },
+          { id: 7,  title: "Conditionals" },
+          { id: 8,  title: "Loops" },
+          { id: 9,  title: "Practice: Foundations", milestone: false, practice: true },
+          { id: 10, title: "Milestone: Quiz Game", milestone: true },
+        ]
+      },
+      {
+        num: 2,
+        title: "Functions & Data Structures",
+        subtitle: "Functions, scope, arrays, objects, JSON, regex",
+        lessons: [
+          { id: 11, title: "Functions: Declaration & Expression" },
+          { id: 12, title: "Scope & Closures" },
+          { id: 13, title: "Arrays" },
+          { id: 14, title: "Array Methods: map, filter, reduce" },
+          { id: 15, title: "Objects" },
+          { id: 16, title: "Destructuring & Spread" },
+          { id: 17, title: "JSON & Data Exchange" },
+          { id: 18, title: "Regular Expressions" },
+          { id: 19, title: "Practice: Functions & Data", practice: true },
+          { id: 20, title: "Milestone: Data Dashboard", milestone: true },
+        ]
+      },
+      {
+        num: 3,
+        title: "The DOM & Interactivity",
+        subtitle: "DOM manipulation, events, forms, storage",
+        lessons: [
+          { id: 21, title: "DOM: Selecting Elements" },
+          { id: 22, title: "DOM: Events" },
+          { id: 23, title: "DOM: Creating & Modifying Elements" },
+          { id: 24, title: "Forms & Validation" },
+          { id: 25, title: "Higher-Order Functions" },
+          { id: 26, title: "Recursion" },
+          { id: 27, title: "Error Handling" },
+          { id: 28, title: "Local Storage & State" },
+          { id: 29, title: "Practice: DOM & Interactivity", practice: true },
+          { id: 30, title: "Milestone: Interactive App", milestone: true },
+        ]
+      },
+      {
+        num: 4,
+        title: "Async & OOP",
+        subtitle: "OOP, promises, async/await, fetch, event loop",
+        lessons: [
+          { id: 31, title: "Prototypes & Inheritance" },
+          { id: 32, title: "Classes" },
+          { id: 33, title: "Modules" },
+          { id: 34, title: "Asynchronous JavaScript" },
+          { id: 35, title: "Promises" },
+          { id: 36, title: "Async/Await" },
+          { id: 37, title: "The Event Loop Deep Dive" },
+          { id: 38, title: "Fetch & HTTP" },
+          { id: 39, title: "Practice: Async & OOP", practice: true },
+          { id: 40, title: "Milestone: API Explorer", milestone: true },
+        ]
+      },
+      {
+        num: 5,
+        title: "Advanced Patterns & APIs",
+        subtitle: "Metaprogramming, FP, design patterns, testing",
+        lessons: [
+          { id: 41, title: "Iterators & Generators" },
+          { id: 42, title: "Symbols, Map & Set" },
+          { id: 43, title: "Proxies & Reflect" },
+          { id: 44, title: "Functional Programming Patterns" },
+          { id: 45, title: "Design Patterns" },
+          { id: 46, title: "Web APIs" },
+          { id: 47, title: "Web Components" },
+          { id: 48, title: "Canvas Basics" },
+          { id: 49, title: "Testing Fundamentals" },
+          { id: 50, title: "Capstone: Library Project", milestone: true },
+        ]
+      }
+    ];
+
+    // ── Progress ─────────────────────────────
+    function getProgress() {
+      try {
+        return JSON.parse(localStorage.getItem('jsjourney_progress')) || { completed: [] };
+      } catch { return { completed: [] }; }
+    }
+
+    function saveProgress(progress) {
+      localStorage.setItem('jsjourney_progress', JSON.stringify(progress));
+    }
+
+    function resetAll() {
+      if (confirm('Reset all progress? This cannot be undone.')) {
+        localStorage.removeItem('jsjourney_progress');
+        location.reload();
+      }
+    }
+
+    // ── Render Course Map ────────────────────
+    function renderCourseMap() {
+      const progress = getProgress();
+      const completed = new Set(progress.completed);
+      const mapEl = document.getElementById('courseMap');
+      const totalCompleted = completed.size;
+
+      // Update progress bar
+      document.getElementById('progressBar').style.width = `${(totalCompleted / 50) * 100}%`;
+      document.getElementById('progressPercent').textContent = `${totalCompleted} / 50 completed`;
+      document.getElementById('progressStat').textContent = `${Math.round((totalCompleted / 50) * 100)}%`;
+
+      // Update start button
+      const startBtn = document.getElementById('startBtn');
+      if (totalCompleted > 0) {
+        const nextLesson = Math.min(...[...Array(50)].map((_, i) => i + 1).filter(i => !completed.has(i)));
+        startBtn.href = `lesson.html?id=${nextLesson}`;
+        startBtn.textContent = `Continue Lesson ${nextLesson} →`;
+      }
+
+      // Nav progress
+      document.getElementById('navProgress').textContent =
+        totalCompleted > 0 ? `${totalCompleted} of 50 lessons completed` : '';
+
+      // Render phases
+      mapEl.innerHTML = '';
+      phases.forEach(phase => {
+        const phaseCompleted = phase.lessons.filter(l => completed.has(l.id)).length;
+        const card = document.createElement('div');
+        card.className = 'phase-card';
+        card.innerHTML = `
+          <div class="phase-card__header">
+            <div class="phase-card__number">${phase.num}</div>
+            <div>
+              <div class="phase-card__title">${phase.title}</div>
+              <div class="phase-card__subtitle">${phase.subtitle}</div>
+            </div>
+          </div>
+          <div class="phase-card__progress">
+            <div class="phase-card__progress-bar" style="width:${(phaseCompleted / phase.lessons.length) * 100}%"></div>
+          </div>
+          <div class="phase-card__lessons">
+            ${phase.lessons.map(l => {
+              const done = completed.has(l.id);
+              const icon = done
+                ? '<svg class="phase-lesson__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg>'
+                : l.milestone
+                  ? '<svg class="phase-lesson__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>'
+                  : '<svg class="phase-lesson__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/></svg>';
+              const cls = [
+                'phase-lesson',
+                done ? 'completed' : '',
+                l.milestone ? 'milestone' : '',
+              ].filter(Boolean).join(' ');
+              return `<a href="lesson.html?id=${l.id}" class="${cls}">
+                ${icon}
+                <span class="phase-lesson__num">${l.id}.</span>
+                <span>${l.title}</span>
+              </a>`;
+            }).join('')}
+          </div>
+        `;
+        mapEl.appendChild(card);
+      });
+    }
+
+    // ── Init ─────────────────────────────────
+    renderCourseMap();
+    document.getElementById('resetProgress').addEventListener('click', resetAll);
+  </script>
+</body>
+</html>

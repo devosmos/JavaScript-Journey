@@ -1,0 +1,155 @@
+{
+  "id": 49,
+  "slug": "testing-fundamentals",
+  "title": "Testing Fundamentals",
+  "phase": 5,
+  "group": "Advanced Patterns & APIs",
+  "bloomLevel": "Apply",
+  "prerequisites": [11, 27],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Explain why automated testing improves confidence, supports safe refactoring, serves as living documentation, and prevents regressions",
+    "Distinguish between unit tests, integration tests, and end-to-end tests, and describe the testing pyramid",
+    "Build a simple assert function that throws on failure and logs on success",
+    "Structure tests using the Arrange / Act / Assert pattern and a describe/it convention",
+    "Construct a minimal test runner in plain JavaScript that reports passing and failing tests",
+    "Apply the red-green-refactor cycle of Test-Driven Development to implement a function from scratch"
+  ],
+  "review": ["functions", "error handling", "classes", "async/await"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why Test?",
+      "content": "<p>You've been writing JavaScript — functions, classes, modules — and checking that things work by running code and looking at the console. That approach works for tiny scripts, but it falls apart as projects grow. <strong>Automated tests</strong> are small programs that verify your code behaves correctly — and they give you four superpowers:</p><ol><li><strong>Confidence</strong> — run your tests after every change and know immediately whether something broke.</li><li><strong>Refactoring safety</strong> — rewrite internals, restructure code, or improve performance without fear. If the tests still pass, the behavior hasn't changed.</li><li><strong>Living documentation</strong> — tests describe <em>what</em> your code should do in concrete, executable examples. They never go stale the way comments do.</li><li><strong>Regression prevention</strong> — once you fix a bug, write a test for it. That bug can never sneak back in undetected.</li></ol><p>In this lesson we won't use any external testing library. Instead, we'll build a <strong>mini test framework from scratch</strong> so you understand how testing works from first principles. The concepts transfer directly to real frameworks like Jest, Vitest, and Mocha.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Building a Simple Assert Function",
+      "code": "// A basic assert function — the building block of every test\nfunction assert(condition, message) {\n  if (!condition) {\n    throw new Error(\"FAIL: \" + message);\n  }\n  console.log(\"PASS: \" + message);\n}\n\n// Let's test a simple function\nfunction add(a, b) {\n  return a + b;\n}\n\n// Each assert checks one expectation\nassert(add(2, 3) === 5, \"2 + 3 should equal 5\");\nassert(add(-1, 1) === 0, \"-1 + 1 should equal 0\");\nassert(add(0, 0) === 0, \"0 + 0 should equal 0\");\n// PASS: 2 + 3 should equal 5\n// PASS: -1 + 1 should equal 0\n// PASS: 0 + 0 should equal 0\n\n// What happens when a test fails?\ntry {\n  assert(add(2, 2) === 5, \"2 + 2 should equal 5\");\n} catch (err) {\n  console.log(err.message);\n}\n// FAIL: 2 + 2 should equal 5",
+      "explanation": "The <code>assert</code> function is the simplest possible test utility: if the condition is truthy, the test passes; if not, it throws an error. Every testing framework — no matter how sophisticated — is built on this same idea. By wrapping the failing call in a <code>try/catch</code>, we can see the failure message without crashing the program. Notice how each assertion reads like a sentence describing the expected behavior.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Tests Are Documentation",
+      "content": "Well-written tests are the most <strong>trustworthy documentation</strong> your code can have. Comments can become outdated, README files can drift, but tests are <em>executed</em> — if they're wrong, they fail. When you read a test like <code>assert(capitalize('hello') === 'Hello', 'capitalizes the first letter')</code>, you instantly understand the function's contract without reading its implementation. Write test descriptions as clear sentences that describe <strong>what</strong> the code should do, not <strong>how</strong> it does it. Future developers (including future you) will thank you."
+    },
+    {
+      "type": "text",
+      "title": "Types of Tests — The Testing Pyramid",
+      "content": "<p>Not all tests are created equal. The testing community recognises three main types, often arranged in a <strong>pyramid</strong>:</p><ul><li><strong>Unit tests</strong> (base of the pyramid) — test a single function, method, or class in isolation. They're fast, focused, and you should have <em>lots</em> of them. Example: testing that a <code>formatCurrency(1234.5)</code> function returns <code>'$1,234.50'</code>.</li><li><strong>Integration tests</strong> (middle) — test that multiple units work correctly <em>together</em>. Example: testing that a form component validates input, calls an API function, and updates the UI.</li><li><strong>End-to-end (E2E) tests</strong> (top) — test the entire application from the user's perspective, often using a browser automation tool. They're slow and fragile but catch real-world bugs. Example: testing that a user can sign up, log in, and see their dashboard.</li></ul><p>The pyramid shape means: <strong>write many unit tests, fewer integration tests, and even fewer E2E tests</strong>. Unit tests are fast, cheap, and pinpoint exactly what broke. E2E tests are slow and expensive but verify the full experience. A healthy test suite has all three layers.</p><p>In this lesson, we focus entirely on <strong>unit tests</strong> — they're the foundation of everything else.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "More Powerful Assertions",
+      "code": "// An expanded assertion library with common comparison helpers\nconst assert = {\n  equal(actual, expected, msg) {\n    if (actual !== expected) {\n      throw new Error(\n        `FAIL: ${msg}\\n  Expected: ${expected}\\n  Received: ${actual}`\n      );\n    }\n    console.log(`PASS: ${msg}`);\n  },\n\n  deepEqual(actual, expected, msg) {\n    const a = JSON.stringify(actual);\n    const e = JSON.stringify(expected);\n    if (a !== e) {\n      throw new Error(\n        `FAIL: ${msg}\\n  Expected: ${e}\\n  Received: ${a}`\n      );\n    }\n    console.log(`PASS: ${msg}`);\n  },\n\n  throws(fn, msg) {\n    try {\n      fn();\n      throw new Error(`FAIL: ${msg} (no error thrown)`);\n    } catch (err) {\n      if (err.message.startsWith(\"FAIL:\")) throw err;\n      console.log(`PASS: ${msg}`);\n    }\n  }\n};\n\n// Test a function that works with arrays\nfunction removeDuplicates(arr) {\n  return [...new Set(arr)];\n}\n\nassert.deepEqual(removeDuplicates([1, 2, 2, 3]), [1, 2, 3], \"removes duplicates\");\nassert.deepEqual(removeDuplicates([]), [], \"handles empty array\");\nassert.equal(removeDuplicates([1, 1, 1]).length, 1, \"all same values\");\n\n// Test that a function throws when it should\nfunction divide(a, b) {\n  if (b === 0) throw new Error(\"Cannot divide by zero\");\n  return a / b;\n}\n\nassert.equal(divide(10, 2), 5, \"10 / 2 = 5\");\nassert.throws(() => divide(5, 0), \"throws on division by zero\");",
+      "explanation": "Real testing frameworks offer many assertion methods. Here we build three: <code>assert.equal</code> uses strict equality (<code>!==</code>) for primitives, <code>assert.deepEqual</code> uses <code>JSON.stringify</code> for comparing arrays and objects (a simplified deep comparison), and <code>assert.throws</code> verifies that a function throws an error. The error messages include both the expected and received values — this makes debugging failing tests much easier. These three methods cover the vast majority of unit test scenarios.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Test Structure — Arrange, Act, Assert",
+      "content": "<p>Well-structured tests follow a pattern called <strong>AAA — Arrange, Act, Assert</strong>:</p><ol><li><strong>Arrange</strong> — set up the data, objects, or state you need for the test.</li><li><strong>Act</strong> — call the function or perform the action you're testing.</li><li><strong>Assert</strong> — verify that the result matches your expectation.</li></ol><p>Here's a quick example:</p><pre><code>// Arrange\nconst items = [3, 1, 4, 1, 5];\n\n// Act\nconst sorted = [...items].sort((a, b) => a - b);\n\n// Assert\nassert.deepEqual(sorted, [1, 1, 3, 4, 5], \"sorts numbers ascending\");</code></pre><p>Most testing frameworks also group tests with <code>describe</code> (a group label) and <code>it</code> (a single test). This gives your tests a readable, hierarchical structure:</p><pre><code>describe('sort', () => {\n  it('sorts numbers ascending', () => { ... });\n  it('handles empty arrays', () => { ... });\n  it('does not mutate the original', () => { ... });\n});</code></pre><p>Let's build our own <code>describe</code>/<code>it</code> runner.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "A Mini Test Framework — describe, it, and assert",
+      "code": "// --- Mini Test Framework ---\nlet passed = 0;\nlet failed = 0;\n\nfunction describe(suiteName, fn) {\n  console.log(`\\n📦 ${suiteName}`);\n  fn();\n}\n\nfunction it(testName, fn) {\n  try {\n    fn();\n    passed++;\n    console.log(`  ✅ ${testName}`);\n  } catch (err) {\n    failed++;\n    console.log(`  ❌ ${testName}`);\n    console.log(`     ${err.message}`);\n  }\n}\n\nfunction assert(condition, msg) {\n  if (!condition) throw new Error(msg || \"Assertion failed\");\n}\n\nassert.equal = (a, b, msg) => {\n  if (a !== b) throw new Error(`${msg}: expected ${b}, got ${a}`);\n};\n\n// --- The code we're testing ---\nfunction capitalize(str) {\n  if (typeof str !== \"string\") throw new TypeError(\"Expected a string\");\n  if (str.length === 0) return \"\";\n  return str[0].toUpperCase() + str.slice(1);\n}\n\n// --- Tests ---\ndescribe(\"capitalize\", () => {\n  it(\"capitalizes the first letter\", () => {\n    assert.equal(capitalize(\"hello\"), \"Hello\", \"capitalize('hello')\");\n  });\n\n  it(\"leaves already-capitalized strings unchanged\", () => {\n    assert.equal(capitalize(\"World\"), \"World\", \"capitalize('World')\");\n  });\n\n  it(\"returns empty string for empty input\", () => {\n    assert.equal(capitalize(\"\"), \"\", \"capitalize('')\");\n  });\n\n  it(\"throws for non-string input\", () => {\n    let threw = false;\n    try { capitalize(42); } catch (e) { threw = true; }\n    assert(threw, \"should throw for number input\");\n  });\n});\n\nconsole.log(`\\n--- Results: ${passed} passed, ${failed} failed ---`);",
+      "explanation": "<code>describe</code> prints a group label and calls the callback, which contains <code>it</code> calls. Each <code>it</code> runs the test function inside a <code>try/catch</code>: if it completes without throwing, the test passes; if it throws, the test fails and the error message is displayed. The counters track totals. This is exactly how frameworks like Mocha and Jest work under the hood — they just add more features (async support, before/after hooks, mocking, etc.). With fewer than 20 lines of framework code, you have a fully functional test runner.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Start with the Happy Path",
+      "content": "When writing tests for a function, start with the <strong>happy path</strong> — the most common, expected usage. Once that passes, add <strong>edge cases</strong> (empty inputs, zero, negative numbers, very large values) and <strong>error cases</strong> (invalid types, missing arguments). This order helps you think clearly:<br><br>1. <strong>Happy path</strong> — does the function work for normal input?<br>2. <strong>Edge cases</strong> — does it handle boundary values correctly?<br>3. <strong>Error cases</strong> — does it fail gracefully for bad input?<br><br>If you start with edge cases, you may waste time testing behavior that doesn't even exist yet."
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Test Output",
+      "code": "let passed = 0;\nlet failed = 0;\n\nfunction it(name, fn) {\n  try { fn(); passed++; console.log(\"PASS: \" + name); }\n  catch (e) { failed++; console.log(\"FAIL: \" + name); }\n}\n\nfunction assert(condition) {\n  if (!condition) throw new Error(\"Assertion failed\");\n}\n\nfunction clamp(val, min, max) {\n  if (val < min) return min;\n  if (val > max) return max;\n  return val;\n}\n\nit(\"returns value when in range\", () => {\n  assert(clamp(5, 1, 10) === 5);\n});\n\nit(\"clamps to min\", () => {\n  assert(clamp(-3, 0, 10) === 0);\n});\n\nit(\"clamps to max\", () => {\n  assert(clamp(99, 0, 10) === 10);\n});\n\nit(\"handles equal min and max\", () => {\n  assert(clamp(5, 3, 3) === 3);\n});\n\nconsole.log(passed + \" passed, \" + failed + \" failed\");",
+      "answer": "PASS: returns value when in range\nPASS: clamps to min\nPASS: clamps to max\nPASS: handles equal min and max\n4 passed, 0 failed",
+      "explanation": "All four tests pass. <code>clamp(5, 1, 10)</code> returns <code>5</code> because it's within range. <code>clamp(-3, 0, 10)</code> returns <code>0</code> because <code>-3 &lt; 0</code>. <code>clamp(99, 0, 10)</code> returns <code>10</code> because <code>99 &gt; 10</code>. <code>clamp(5, 3, 3)</code> returns <code>3</code> because <code>5 &gt; 3</code> (the max), so it clamps down. Each <code>assert</code> condition is <code>true</code>, so no errors are thrown, and all four tests increment <code>passed</code>."
+    },
+    {
+      "type": "code-example",
+      "title": "Testing a Real Module — a ShoppingCart Class",
+      "code": "// --- Mini Framework (reusable) ---\nlet passed = 0, failed = 0;\nfunction describe(name, fn) { console.log(`\\n📦 ${name}`); fn(); }\nfunction it(name, fn) {\n  try { fn(); passed++; console.log(`  ✅ ${name}`); }\n  catch (e) { failed++; console.log(`  ❌ ${name}: ${e.message}`); }\n}\nfunction assertEqual(a, b, msg) {\n  if (a !== b) throw new Error(`${msg || 'assertEqual'}: expected ${b}, got ${a}`);\n}\n\n// --- Code Under Test ---\nclass ShoppingCart {\n  constructor() {\n    this.items = [];\n  }\n  addItem(name, price, qty = 1) {\n    this.items.push({ name, price, qty });\n  }\n  getTotal() {\n    return this.items.reduce((sum, item) => sum + item.price * item.qty, 0);\n  }\n  getItemCount() {\n    return this.items.reduce((sum, item) => sum + item.qty, 0);\n  }\n  removeItem(name) {\n    this.items = this.items.filter(item => item.name !== name);\n  }\n}\n\n// --- Tests ---\ndescribe(\"ShoppingCart\", () => {\n  it(\"starts with an empty cart\", () => {\n    const cart = new ShoppingCart();\n    assertEqual(cart.getTotal(), 0, \"total\");\n    assertEqual(cart.getItemCount(), 0, \"count\");\n  });\n\n  it(\"adds items and calculates total\", () => {\n    const cart = new ShoppingCart();\n    cart.addItem(\"Apple\", 1.5, 3);\n    cart.addItem(\"Bread\", 2.0);\n    assertEqual(cart.getTotal(), 6.5, \"total\");\n    assertEqual(cart.getItemCount(), 4, \"count\");\n  });\n\n  it(\"removes an item by name\", () => {\n    const cart = new ShoppingCart();\n    cart.addItem(\"Apple\", 1.5, 2);\n    cart.addItem(\"Bread\", 2.0);\n    cart.removeItem(\"Apple\");\n    assertEqual(cart.getTotal(), 2.0, \"total after remove\");\n    assertEqual(cart.getItemCount(), 1, \"count after remove\");\n  });\n\n  it(\"handles removing a non-existent item gracefully\", () => {\n    const cart = new ShoppingCart();\n    cart.addItem(\"Milk\", 3.0);\n    cart.removeItem(\"Eggs\"); // Not in cart\n    assertEqual(cart.getTotal(), 3.0, \"total unchanged\");\n  });\n});\n\nconsole.log(`\\n--- Results: ${passed} passed, ${failed} failed ---`);",
+      "explanation": "This example shows a realistic test suite for a <code>ShoppingCart</code> class. Each <code>it</code> block follows the Arrange/Act/Assert pattern: create a cart (arrange), call methods (act), check results (assert). Notice that every test creates a <strong>fresh</strong> cart — tests should never depend on the state left behind by previous tests. The last test checks an edge case: removing an item that doesn't exist should not crash or change the total.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Test-Driven Development (TDD)",
+      "content": "<p><strong>Test-Driven Development</strong> flips the normal workflow: you write the tests <em>before</em> writing the code. The process follows three steps, often called <strong>Red-Green-Refactor</strong>:</p><ol><li><strong>Red</strong> — write a test for the feature you want. Run it. It <em>fails</em> (red) because the code doesn't exist yet.</li><li><strong>Green</strong> — write the <em>minimum</em> code to make the test pass. Don't over-engineer — just make the red test turn green.</li><li><strong>Refactor</strong> — clean up the code (remove duplication, improve names, simplify logic) while keeping all tests green.</li></ol><p>Then repeat: write the next failing test, make it pass, refactor. Each cycle adds a small, verified piece of functionality.</p><p>TDD forces you to think about the <strong>interface first</strong> (what should the function accept and return?) before worrying about implementation details. It also guarantees full test coverage — because every line of code was written to make a test pass.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "TDD in Action — Building a range() Function",
+      "code": "// --- Mini Framework ---\nlet passed = 0, failed = 0;\nfunction it(name, fn) {\n  try { fn(); passed++; console.log(`✅ ${name}`); }\n  catch (e) { failed++; console.log(`❌ ${name}: ${e.message}`); }\n}\nfunction assertDeepEqual(a, b, msg) {\n  if (JSON.stringify(a) !== JSON.stringify(b))\n    throw new Error(`${msg}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`);\n}\n\n// === STEP 1: RED — Write tests first, function doesn't exist yet ===\n\n// We WANT a range(start, end) function that returns an array\n// of integers from start to end (exclusive), like Python's range.\n\n// === STEP 2: GREEN — Write the minimum code to pass ===\n\nfunction range(start, end, step = 1) {\n  const result = [];\n  if (step > 0) {\n    for (let i = start; i < end; i += step) result.push(i);\n  } else if (step < 0) {\n    for (let i = start; i > end; i += step) result.push(i);\n  }\n  return result;\n}\n\n// === Tests (written during RED, verified during GREEN) ===\n\nit(\"returns numbers from start to end (exclusive)\", () => {\n  assertDeepEqual(range(0, 5), [0, 1, 2, 3, 4], \"range(0,5)\");\n});\n\nit(\"works with non-zero start\", () => {\n  assertDeepEqual(range(3, 7), [3, 4, 5, 6], \"range(3,7)\");\n});\n\nit(\"returns empty array when start equals end\", () => {\n  assertDeepEqual(range(5, 5), [], \"range(5,5)\");\n});\n\nit(\"supports a custom step\", () => {\n  assertDeepEqual(range(0, 10, 2), [0, 2, 4, 6, 8], \"range(0,10,2)\");\n});\n\nit(\"supports counting backwards with negative step\", () => {\n  assertDeepEqual(range(5, 0, -1), [5, 4, 3, 2, 1], \"range(5,0,-1)\");\n});\n\n// === STEP 3: REFACTOR — all tests green, code is already clean ===\n\nconsole.log(`\\n${passed} passed, ${failed} failed`);",
+      "explanation": "In real TDD, you would write <em>one</em> test, see it fail (red), write just enough code to pass (green), then refactor — repeating for each new test. Here we show the completed result for readability. The key insight is that the tests were <em>designed first</em>: we decided the API (<code>range(start, end, step)</code>) and its expected behavior before writing a single line of implementation. The tests for edge cases (equal start/end, negative step) guided the implementation to handle those scenarios correctly.",
+      "runnable": true
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Write Tests for a FizzBuzz Function",
+      "prompt": "<p>Below is a <code>fizzBuzz(n)</code> function that takes a positive integer and returns:</p><ul><li><code>\"FizzBuzz\"</code> if <code>n</code> is divisible by both 3 and 5</li><li><code>\"Fizz\"</code> if divisible by 3 (but not 5)</li><li><code>\"Buzz\"</code> if divisible by 5 (but not 3)</li><li>The number as a string otherwise</li></ul><p>Using the mini test framework provided, write <strong>at least 5 tests</strong> covering:</p><ol><li>A number not divisible by 3 or 5 (e.g., 1 or 7)</li><li>A number divisible by 3 only (e.g., 9)</li><li>A number divisible by 5 only (e.g., 10)</li><li>A number divisible by both 3 and 5 (e.g., 15 or 30)</li><li>An edge case of your choice (e.g., the number 1, or a larger number like 45)</li></ol><p>Use <code>describe</code>, <code>it</code>, and <code>assertEqual</code> from the starter code. Log the final pass/fail counts.</p>",
+      "starterCode": "// --- Mini Test Framework (do not modify) ---\nlet passed = 0, failed = 0;\nfunction describe(name, fn) { console.log(`\\n📦 ${name}`); fn(); }\nfunction it(name, fn) {\n  try { fn(); passed++; console.log(`  ✅ ${name}`); }\n  catch (e) { failed++; console.log(`  ❌ ${name}: ${e.message}`); }\n}\nfunction assertEqual(actual, expected, msg) {\n  if (actual !== expected)\n    throw new Error(`${msg}: expected ${expected}, got ${actual}`);\n}\n\n// --- Code Under Test (do not modify) ---\nfunction fizzBuzz(n) {\n  if (n % 15 === 0) return \"FizzBuzz\";\n  if (n % 3 === 0) return \"Fizz\";\n  if (n % 5 === 0) return \"Buzz\";\n  return String(n);\n}\n\n// --- YOUR TESTS BELOW ---\ndescribe(\"fizzBuzz\", () => {\n  // Write at least 5 it() blocks\n\n});\n\nconsole.log(`\\n--- Results: ${passed} passed, ${failed} failed ---`);",
+      "validation": {
+        "tests": [
+          "typeof describe === 'function'",
+          "typeof it === 'function'",
+          "typeof fizzBuzz === 'function'",
+          "passed >= 5",
+          "failed === 0"
+        ]
+      },
+      "hints": [
+        "Each <code>it</code> block should call <code>assertEqual</code> with <code>fizzBuzz(someNumber)</code> as the first argument, the expected string as the second, and a message as the third.",
+        "For a plain number: <code>it('returns the number as a string for 7', () => { assertEqual(fizzBuzz(7), '7', 'fizzBuzz(7)'); });</code>",
+        "For Fizz: <code>it('returns Fizz for 9', () => { assertEqual(fizzBuzz(9), 'Fizz', 'fizzBuzz(9)'); });</code>",
+        "Don't forget to test FizzBuzz (divisible by 15): <code>assertEqual(fizzBuzz(30), 'FizzBuzz', 'fizzBuzz(30)')</code>.",
+        "For an edge case, try <code>fizzBuzz(1)</code> → <code>'1'</code> or <code>fizzBuzz(45)</code> → <code>'FizzBuzz'</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What are the three steps of the Test-Driven Development (TDD) cycle, in order?",
+          "options": [
+            "Write code, write tests, deploy",
+            "Red (write a failing test), Green (make it pass), Refactor (clean up)",
+            "Arrange, Act, Assert",
+            "Describe, It, Expect"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "In the testing pyramid, which type of test should you have the <em>most</em> of?",
+          "options": [
+            "End-to-end tests",
+            "Integration tests",
+            "Unit tests",
+            "Manual tests"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What does the Arrange / Act / Assert pattern describe?",
+          "options": [
+            "The three files you need in a test project (setup, runner, reporter)",
+            "The structure of a single test: set up data, perform the action, verify the result",
+            "The order in which test suites are executed by the framework",
+            "Three types of assertions: equality, deep equality, and throws"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You learned why <strong>automated testing</strong> matters — providing confidence, refactoring safety, living documentation, and regression prevention. You explored the <strong>testing pyramid</strong> (unit, integration, and end-to-end tests) and why unit tests form the foundation. You built a <strong>simple assert function</strong> from scratch and expanded it into a library with <code>equal</code>, <code>deepEqual</code>, and <code>throws</code> helpers. You structured tests using the <strong>Arrange / Act / Assert</strong> pattern and the <strong>describe/it</strong> convention, then constructed a <strong>mini test framework</strong> in plain JavaScript that reports passing and failing tests. Finally, you practiced <strong>Test-Driven Development (TDD)</strong> and its red-green-refactor cycle to build a function guided entirely by tests.",
+  "nextLesson": 50
+}

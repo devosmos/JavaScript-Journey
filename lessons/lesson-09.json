@@ -1,0 +1,149 @@
+{
+  "id": 9,
+  "slug": "practice-foundations",
+  "title": "Practice: Foundations",
+  "phase": 1,
+  "group": "Foundations & Primitives",
+  "bloomLevel": "Apply",
+  "prerequisites": [8],
+  "estimatedMinutes": 35,
+  "objectives": [
+    "Apply variables, types, and operators to solve small programming challenges",
+    "Combine string methods and template literals to manipulate text",
+    "Use conditionals and loops together to implement real-world logic",
+    "Debug faulty code by reading carefully and tracing execution",
+    "Translate plain-English requirements into working JavaScript"
+  ],
+  "review": ["variables", "types", "operators", "strings", "dates", "conditionals", "loops"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Time to Practice!",
+      "content": "<p>You've covered all the <strong>Phase 1 foundations</strong> — variables, types, operators, strings, dates, conditionals, and loops. Now it's time to put those skills to work.</p><p>This lesson is <em>exercise-heavy by design</em>. Each challenge combines multiple concepts you've already learned. Don't rush — read each prompt carefully, plan your approach, and test as you go. If you get stuck, use the hints, then revisit the relevant lesson for a refresher.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Deliberate Practice Makes Permanent",
+      "content": "Research shows that <strong>deliberate practice</strong> — focused effort on challenging tasks with feedback — is far more effective than passive re-reading. As you work through these exercises:<ul><li><strong>Predict</strong> what your code will do before you run it.</li><li><strong>Trace</strong> through your logic line by line when something goes wrong.</li><li><strong>Refactor</strong> after your solution works — can you make it cleaner or shorter?</li></ul>Struggle is normal and productive. Each bug you fix strengthens your mental model of JavaScript."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Temperature Converter",
+      "prompt": "Write two functions:<br><ol><li><code>celsiusToFahrenheit(c)</code> — returns the Fahrenheit equivalent using the formula <code>F = C × 9/5 + 32</code>.</li><li><code>fahrenheitToCelsius(f)</code> — returns the Celsius equivalent using the formula <code>C = (F − 32) × 5/9</code>.</li></ol><p>Then log the results of converting <strong>0 °C</strong>, <strong>100 °C</strong>, <strong>32 °F</strong>, and <strong>212 °F</strong>. Each result should be rounded to one decimal place using <code>toFixed(1)</code>.</p>",
+      "starterCode": "function celsiusToFahrenheit(c) {\n  // Your code here\n}\n\nfunction fahrenheitToCelsius(f) {\n  // Your code here\n}\n\nconsole.log(celsiusToFahrenheit(0));    // 32.0\nconsole.log(celsiusToFahrenheit(100));  // 212.0\nconsole.log(fahrenheitToCelsius(32));   // 0.0\nconsole.log(fahrenheitToCelsius(212));  // 100.0",
+      "validation": "output.includes('32') && output.includes('212') && output.includes('0') && output.includes('100')",
+      "hints": [
+        "For <code>celsiusToFahrenheit</code>, return <code>(c * 9/5 + 32).toFixed(1)</code>.",
+        "For <code>fahrenheitToCelsius</code>, return <code>((f - 32) * 5/9).toFixed(1)</code>.",
+        "Make sure you use parentheses correctly — <code>(f - 32)</code> must be calculated before multiplying by <code>5/9</code>."
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "fix-bug",
+      "title": "Fix the Odd-Number Sum",
+      "prompt": "The code below should sum all <strong>odd</strong> numbers from 1 to 20, but it has <strong>two bugs</strong>. Find and fix them so the output is <code>100</code>. (The odd numbers 1 + 3 + 5 + … + 19 = 100.)",
+      "starterCode": "let sum = 1;\n\nfor (let i = 1; i < 20; i++) {\n  if (i % 2 === 0) {\n    sum += i;\n  }\n}\n\nconsole.log(\"Sum of odd numbers:\", sum);",
+      "validation": "output.includes('100')",
+      "hints": [
+        "Bug 1: The accumulator <code>sum</code> should start at <code>0</code>, not <code>1</code> — starting at 1 adds an extra 1.",
+        "Bug 2: The <code>if</code> condition checks <code>i % 2 === 0</code>, which matches <strong>even</strong> numbers. Change it to <code>i % 2 !== 0</code> (or <code>=== 1</code>) to match odd numbers."
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Password Strength Checker",
+      "prompt": "Write a function <code>checkPassword(password)</code> that evaluates a password string and returns:<ul><li><code>\"strong\"</code> — if it meets <strong>all four</strong> criteria below.</li><li><code>\"medium\"</code> — if it meets <strong>at least two</strong> criteria.</li><li><code>\"weak\"</code> — if it meets <strong>fewer than two</strong> criteria.</li></ul><p>Criteria:</p><ol><li>At least <strong>8 characters</strong> long.</li><li>Contains at least one <strong>uppercase</strong> letter (A-Z).</li><li>Contains at least one <strong>digit</strong> (0-9).</li><li>Contains at least one <strong>special character</strong> from <code>!@#$%^&*</code>.</li></ol><p>Test with the passwords shown in the starter code.</p>",
+      "starterCode": "function checkPassword(password) {\n  let score = 0;\n\n  // Check length >= 8\n\n  // Check for uppercase letter\n\n  // Check for digit\n\n  // Check for special character (!@#$%^&*)\n\n  // Return \"strong\", \"medium\", or \"weak\" based on score\n}\n\nconsole.log(checkPassword(\"hello\"));        // \"weak\"\nconsole.log(checkPassword(\"Hello123\"));     // \"medium\"\nconsole.log(checkPassword(\"Hello123!\"));    // \"strong\"",
+      "validation": "output.includes('weak') && output.includes('medium') && output.includes('strong')",
+      "hints": [
+        "Use <code>password.length >= 8</code> for the length check.",
+        "To check for uppercase letters, loop through each character and compare: <code>char >= 'A' && char <= 'Z'</code>. Or use a <code>for...of</code> loop and check <code>char !== char.toLowerCase()</code>.",
+        "For digits, check if <code>char >= '0' && char <= '9'</code> inside a loop.",
+        "For special characters, create a string like <code>\"!@#$%^&*\"</code> and use <code>.includes(char)</code> to check each character.",
+        "Increment <code>score</code> for each criterion met, then use <code>if/else</code> to return the right strength level."
+      ]
+    },
+    {
+      "type": "predict",
+      "title": "Predict: Coercion & Comparison Chain",
+      "code": "let a = \"5\";\nlet b = 2;\nlet c = true;\n\nconsole.log(a + b);       // Line 1\nconsole.log(a - b);       // Line 2\nconsole.log(a == c);      // Line 3\nconsole.log(a === c);     // Line 4\nconsole.log(b + c + a);   // Line 5",
+      "answer": "52\n3\nfalse\nfalse\n35",
+      "explanation": "<strong>Line 1:</strong> <code>\"5\" + 2</code> — the <code>+</code> operator sees a string, so it concatenates: <code>\"52\"</code>.<br><strong>Line 2:</strong> <code>\"5\" - 2</code> — the <code>-</code> operator only works with numbers, so <code>\"5\"</code> is coerced to <code>5</code>, giving <code>3</code>.<br><strong>Line 3:</strong> <code>\"5\" == true</code> — with <code>==</code>, <code>true</code> is coerced to <code>1</code>, then compared to <code>\"5\"</code> coerced to <code>5</code>. <code>5 == 1</code> is <code>false</code>.<br><strong>Line 4:</strong> <code>\"5\" === true</code> — strict equality, different types, so <code>false</code>.<br><strong>Line 5:</strong> <code>2 + true + \"5\"</code> — evaluated left to right. <code>2 + true</code> coerces <code>true</code> to <code>1</code>, giving <code>3</code>. Then <code>3 + \"5\"</code> concatenates to <code>\"35\"</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Simple Caesar Cipher",
+      "prompt": "Write a function <code>caesarCipher(text, shift)</code> that shifts every <strong>letter</strong> in <code>text</code> forward by <code>shift</code> positions in the alphabet, wrapping from Z back to A. Keep the same case (uppercase stays uppercase, lowercase stays lowercase). Non-letter characters (spaces, punctuation, digits) should remain unchanged.<br><br>Example: <code>caesarCipher(\"Hello, World!\", 3)</code> → <code>\"Khoor, Zruog!\"</code>",
+      "starterCode": "function caesarCipher(text, shift) {\n  let result = \"\";\n\n  for (const char of text) {\n    // Your code here:\n    // 1. Check if char is a letter (a-z or A-Z)\n    // 2. Find the character code with charCodeAt(0)\n    // 3. Shift it, wrapping around using modulo (% 26)\n    // 4. Convert back with String.fromCharCode()\n    // 5. If not a letter, keep the character as-is\n  }\n\n  return result;\n}\n\nconsole.log(caesarCipher(\"Hello, World!\", 3));\nconsole.log(caesarCipher(\"abc XYZ\", 5));\nconsole.log(caesarCipher(\"Attack at dawn!\", 13));",
+      "validation": "output.includes('Khoor, Zruog!') && output.includes('fgh CDE') && output.includes('Nggnpx ng qnja!')",
+      "hints": [
+        "Use <code>char.charCodeAt(0)</code> to get the numeric code. Lowercase 'a' is 97, 'z' is 122. Uppercase 'A' is 65, 'Z' is 90.",
+        "To detect a lowercase letter: <code>char >= 'a' && char <= 'z'</code>. For uppercase: <code>char >= 'A' && char <= 'Z'</code>.",
+        "Shifting with wrap: for a lowercase letter, compute <code>((code - 97 + shift) % 26) + 97</code>. This maps a→0, shifts, wraps at 26, then maps back.",
+        "Use <code>String.fromCharCode(newCode)</code> to convert the number back to a character.",
+        "Append each processed character to <code>result</code>."
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "fill-blank",
+      "title": "Complete the Date Formatter",
+      "prompt": "Fill in the blanks to complete a function that takes a <code>Date</code> object and returns a nicely formatted string like <code>\"Wednesday, March 15, 2028\"</code>.",
+      "starterCode": "function formatDate(date) {\n  const days = [\"Sunday\", \"Monday\", \"Tuesday\", \"Wednesday\",\n                \"Thursday\", \"Friday\", \"Saturday\"];\n  const months = [\"January\", \"February\", \"March\", \"April\", \"May\", \"June\",\n                  \"July\", \"August\", \"September\", \"October\", \"November\", \"December\"];\n\n  const dayName  = days[date.___()];\n  const monthName = months[date.___()];\n  const dayNum   = date.___();\n  const year     = date.___();\n\n  return `${dayName}, ${monthName} ${dayNum}, ${year}`;\n}\n\nconst testDate = new Date(2028, 2, 15); // March 15, 2028\nconsole.log(formatDate(testDate));",
+      "validation": "output.includes('Wednesday') && output.includes('March') && output.includes('15') && output.includes('2028')",
+      "hints": [
+        "To get the day of the week (0 = Sunday, 6 = Saturday), use <code>getDay()</code>.",
+        "To get the month (0 = January, 11 = December), use <code>getMonth()</code>.",
+        "To get the day of the month (1-31), use <code>getDate()</code>.",
+        "To get the four-digit year, use <code>getFullYear()</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Which keyword declares a variable that <strong>cannot</strong> be reassigned?",
+          "options": ["var", "let", "const", "static"],
+          "correct": 2
+        },
+        {
+          "question": "What does <code>typeof null</code> return in JavaScript?",
+          "options": ["\"null\"", "\"undefined\"", "\"object\"", "\"boolean\""],
+          "correct": 2
+        },
+        {
+          "question": "Which operator should you <strong>almost always</strong> prefer for equality comparisons, and why?",
+          "options": [
+            "== because it handles type coercion automatically",
+            "=== because it compares both value and type without coercion",
+            "!= because it is safer than !==",
+            "= because it assigns and compares at the same time"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What will <code>\"hello\".charAt(1)</code> return?",
+          "options": ["\"h\"", "\"e\"", "\"l\"", "\"o\""],
+          "correct": 1
+        },
+        {
+          "question": "In a <code>for</code> loop declared as <code>for (let i = 0; i &lt; 10; i += 3)</code>, which values does <code>i</code> take during execution?",
+          "options": [
+            "0, 1, 2, 3, 4, 5, 6, 7, 8, 9",
+            "0, 3, 6, 9",
+            "3, 6, 9",
+            "0, 3, 6, 9, 12"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You've put your Phase 1 skills to the test — converting temperatures, fixing buggy loops, checking passwords, decoding coercion tricks, building a Caesar cipher, and formatting dates. These exercises combined variables, types, operators, strings, conditionals, loops, and date methods into realistic challenges. If any exercise felt tough, revisit the relevant lesson and try again — repetition and struggle are where real learning happens. Next up: functions!",
+  "nextLesson": 10
+}

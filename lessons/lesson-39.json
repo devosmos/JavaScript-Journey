@@ -1,0 +1,203 @@
+{
+  "id": 39,
+  "slug": "practice-async-oop",
+  "title": "Practice: Async & OOP",
+  "phase": 4,
+  "group": "Async & OOP",
+  "bloomLevel": "Apply",
+  "prerequisites": [38],
+  "estimatedMinutes": 40,
+  "objectives": [
+    "Design class hierarchies using inheritance, method overriding, and private fields",
+    "Trace event loop execution order across synchronous code, microtasks, and macrotasks",
+    "Implement Promise-based sequential task runners using async/await",
+    "Debug async code by identifying missing await keywords, incorrect error handling, and race conditions",
+    "Build reusable event-driven components using the observer pattern (EventEmitter)",
+    "Control concurrency by limiting the number of simultaneously running async tasks"
+  ],
+  "review": ["prototypes", "classes", "modules", "async/await", "Promises", "event loop", "fetch"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Phase 4 Practice — Async & OOP",
+      "content": "<p>You've covered all of <strong>Phase 4</strong> — prototypes, classes, modules, async/await, Promises, the event loop, and fetch. This lesson is <em>exercise-heavy by design</em>. Each challenge targets one or more Phase 4 concepts and asks you to build, predict, or fix real-world async and OOP code.</p><p>Work through every exercise in order. Plan your approach before writing any code, use the hints if you get stuck, and revisit earlier lessons (30–38) whenever a concept feels uncertain.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Async Debugging Checklist",
+      "content": "Before running any async code, mentally walk through this checklist:<ol><li><strong>Every <code>await</code> accounted for?</strong> — a missing <code>await</code> gives you a Promise object instead of the resolved value.</li><li><strong>Errors caught?</strong> — wrap <code>await</code> calls in <code>try/catch</code>, or attach <code>.catch()</code> to the Promise chain.</li><li><strong>Concurrency intentional?</strong> — are you running tasks in parallel (<code>Promise.all</code>) or sequentially (<code>for...of</code> + <code>await</code>) on purpose?</li><li><strong>Microtask vs macrotask?</strong> — remember that Promise callbacks run before <code>setTimeout</code> callbacks.</li></ol>This mental model prevents the most common async bugs."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Class Hierarchy — Shapes",
+      "prompt": "Build a class hierarchy for geometric shapes using <strong>private fields</strong>:<ol><li>Create a base class <code>Shape</code> with a constructor that takes a <code>name</code> string and stores it in a private field <code>#name</code>. Add a <code>getName()</code> method that returns the name. Add <code>area()</code> and <code>perimeter()</code> methods that both throw <code>Error(\"Not implemented\")</code>. Add a <code>toString()</code> method that returns <code>\"Shape(name, area=X, perimeter=Y)\"</code> using the area/perimeter results, each rounded to 2 decimal places.</li><li>Create a <code>Circle</code> class that extends <code>Shape</code>. Its constructor takes <code>radius</code> and stores it in a private field <code>#radius</code>. Override <code>area()</code> to return <code>π × r²</code> and <code>perimeter()</code> to return <code>2 × π × r</code>.</li><li>Create a <code>Rectangle</code> class that extends <code>Shape</code>. Its constructor takes <code>width</code> and <code>height</code>, stored in private fields. Override <code>area()</code> to return <code>width × height</code> and <code>perimeter()</code> to return <code>2 × (width + height)</code>.</li></ol><p>Test all three classes and log their <code>toString()</code> output.</p>",
+      "starterCode": "class Shape {\n  // Private field #name\n  // Constructor, getName(), area(), perimeter(), toString()\n  // Your code here\n}\n\nclass Circle extends Shape {\n  // Private field #radius\n  // Constructor, area(), perimeter()\n  // Your code here\n}\n\nclass Rectangle extends Shape {\n  // Private fields #width, #height\n  // Constructor, area(), perimeter()\n  // Your code here\n}\n\n// Test:\nconst c = new Circle(5);\nconsole.log(c.getName());       // \"Circle\"\nconsole.log(c.area());          // 78.53981633974483\nconsole.log(c.perimeter());     // 31.41592653589793\nconsole.log(c.toString());      // \"Shape(Circle, area=78.54, perimeter=31.42)\"\n\nconst r = new Rectangle(4, 7);\nconsole.log(r.getName());       // \"Rectangle\"\nconsole.log(r.area());          // 28\nconsole.log(r.perimeter());     // 22\nconsole.log(r.toString());      // \"Shape(Rectangle, area=28.00, perimeter=22.00)\"\n\nconsole.log(c instanceof Shape);     // true\nconsole.log(r instanceof Shape);     // true\nconsole.log(c instanceof Circle);    // true\nconsole.log(r instanceof Rectangle); // true\n\n// Should throw\ntry {\n  const s = new Shape(\"Generic\");\n  s.area();\n} catch (err) {\n  console.log(\"Caught:\", err.message); // \"Not implemented\"\n}",
+      "validation": {
+        "tests": [
+          "typeof Shape === 'function' && typeof Circle === 'function' && typeof Rectangle === 'function'",
+          "(function() { var c = new Circle(5); return c.getName() === 'Circle'; })()",
+          "(function() { var c = new Circle(5); return Math.abs(c.area() - Math.PI * 25) < 0.001; })()",
+          "(function() { var c = new Circle(5); return Math.abs(c.perimeter() - 2 * Math.PI * 5) < 0.001; })()",
+          "(function() { var r = new Rectangle(4, 7); return r.area() === 28 && r.perimeter() === 22; })()",
+          "(function() { var c = new Circle(5); return c instanceof Shape && c instanceof Circle; })()",
+          "(function() { var r = new Rectangle(4, 7); return r instanceof Shape && r instanceof Rectangle; })()",
+          "(function() { try { new Shape('X').area(); return false; } catch(e) { return e.message === 'Not implemented'; } })()",
+          "(function() { var c = new Circle(5); return c.toString() === 'Shape(Circle, area=78.54, perimeter=31.42)'; })()"
+        ]
+      },
+      "hints": [
+        "Declare private fields at the top of the class body: <code>#name;</code> — then assign in the constructor: <code>this.#name = name;</code>",
+        "In <code>Circle</code>, call <code>super(\"Circle\")</code> in the constructor to set the name via the parent class.",
+        "For <code>toString()</code>: <code>return `Shape(${this.getName()}, area=${this.area().toFixed(2)}, perimeter=${this.perimeter().toFixed(2)})`;</code>",
+        "Full Shape class:\n<code>class Shape {\n  #name;\n  constructor(name) { this.#name = name; }\n  getName() { return this.#name; }\n  area() { throw new Error(\"Not implemented\"); }\n  perimeter() { throw new Error(\"Not implemented\"); }\n  toString() {\n    return \"Shape(\" + this.getName() + \", area=\" + this.area().toFixed(2) + \", perimeter=\" + this.perimeter().toFixed(2) + \")\";\n  }\n}</code>"
+      ]
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Event Loop Execution Order",
+      "code": "console.log(\"A\");\n\nsetTimeout(function () {\n  console.log(\"B\");\n}, 0);\n\nPromise.resolve().then(function () {\n  console.log(\"C\");\n  queueMicrotask(function () {\n    console.log(\"D\");\n  });\n});\n\nqueueMicrotask(function () {\n  console.log(\"E\");\n});\n\nsetTimeout(function () {\n  console.log(\"F\");\n  Promise.resolve().then(function () {\n    console.log(\"G\");\n  });\n}, 0);\n\nconsole.log(\"H\");",
+      "answer": "A\nH\nC\nE\nD\nB\nF\nG",
+      "explanation": "Synchronous code runs first: <code>A</code>, then <code>H</code>. The call stack empties. The microtask queue has two entries: the <code>Promise.resolve().then</code> (logs <code>C</code>) and <code>queueMicrotask</code> (logs <code>E</code>). Microtasks are drained in order: <code>C</code> runs first and schedules a new microtask (<code>D</code>). Then <code>E</code> runs. Then <code>D</code> runs (microtasks added during draining are also drained). All microtasks done. Now macrotasks: first <code>setTimeout</code> logs <code>B</code>. Then the second <code>setTimeout</code> logs <code>F</code> and schedules a microtask (<code>G</code>). Microtasks are drained again: <code>G</code> runs."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Sequential Task Runner",
+      "prompt": "Write an async function <code>runSequential(tasks)</code> that takes an array of async functions (each returning a Promise) and runs them <strong>one at a time, in order</strong>. It should:<ol><li>Execute each task function, <code>await</code> its result, and collect results into an array.</li><li>Return the array of all results once every task has completed.</li><li>If any task throws or rejects, stop immediately and let the error propagate (don't catch it).</li></ol><p>Do <strong>not</strong> use <code>Promise.all</code> — the point is sequential execution. Use a <code>for...of</code> loop with <code>await</code>.</p>",
+      "starterCode": "async function runSequential(tasks) {\n  // Your code here\n}\n\n// Helper: create a task that resolves after `ms` milliseconds\nfunction createTask(label, ms, value) {\n  return async function () {\n    console.log(label + \" started\");\n    await new Promise(function (resolve) { setTimeout(resolve, ms); });\n    console.log(label + \" finished\");\n    return value;\n  };\n}\n\n// Test 1: Three tasks in sequence\nasync function test1() {\n  var tasks = [\n    createTask(\"Task-1\", 300, \"one\"),\n    createTask(\"Task-2\", 200, \"two\"),\n    createTask(\"Task-3\", 100, \"three\")\n  ];\n\n  var results = await runSequential(tasks);\n  console.log(\"Results:\", results);\n  // Task-1 started\n  // Task-1 finished\n  // Task-2 started\n  // Task-2 finished\n  // Task-3 started\n  // Task-3 finished\n  // Results: [\"one\", \"two\", \"three\"]\n}\n\n// Test 2: Task that rejects stops the chain\nasync function test2() {\n  var tasks = [\n    createTask(\"A\", 100, \"a\"),\n    async function () { throw new Error(\"Oops\"); },\n    createTask(\"C\", 100, \"c\")\n  ];\n\n  try {\n    await runSequential(tasks);\n  } catch (err) {\n    console.log(\"Stopped early:\", err.message);\n    // A started\n    // A finished\n    // Stopped early: Oops\n  }\n}\n\ntest1().then(function () { return test2(); });",
+      "validation": {
+        "tests": [
+          "typeof runSequential === 'function'",
+          "(async function() { var r = await runSequential([]); return Array.isArray(r) && r.length === 0; })()",
+          "(async function() { var r = await runSequential([async () => 1, async () => 2]); return r[0] === 1 && r[1] === 2; })()",
+          "(async function() { try { await runSequential([async () => 1, async () => { throw new Error('fail'); }, async () => 3]); return false; } catch(e) { return e.message === 'fail'; } })()"
+        ]
+      },
+      "hints": [
+        "Create an empty array <code>const results = [];</code> before the loop.",
+        "Use <code>for (const task of tasks)</code> and inside: <code>const result = await task(); results.push(result);</code>",
+        "No try/catch needed — if a task throws, the error propagates automatically from the <code>await</code>.",
+        "Full solution:\n<code>async function runSequential(tasks) {\n  const results = [];\n  for (const task of tasks) {\n    const result = await task();\n    results.push(result);\n  }\n  return results;\n}</code>"
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "fix-bug",
+      "title": "Fix the Broken Async Code",
+      "prompt": "The code below has <strong>three bugs</strong> that cause incorrect behaviour. Find and fix them:<ol><li><strong>Missing <code>await</code></strong> — one async call is missing <code>await</code>, so it logs a Promise object instead of the resolved value.</li><li><strong>Wrong error handling</strong> — one <code>catch</code> block swallows the error silently instead of rethrowing or logging it, causing a failure to go unnoticed.</li><li><strong>Race condition</strong> — two async operations both modify a shared variable simultaneously, causing an incorrect final count. They should run sequentially.</li></ol>",
+      "starterCode": "// Simulated async database\nfunction fetchCount() {\n  return new Promise(function (resolve) {\n    setTimeout(function () { resolve(10); }, 200);\n  });\n}\n\nfunction fetchName() {\n  return new Promise(function (resolve) {\n    setTimeout(function () { resolve(\"Alice\"); }, 150);\n  });\n}\n\nfunction saveCount(value) {\n  return new Promise(function (resolve, reject) {\n    setTimeout(function () {\n      if (value < 0) {\n        reject(new Error(\"Count cannot be negative\"));\n      } else {\n        resolve(value);\n      }\n    }, 100);\n  });\n}\n\n// === BUG 1: Missing await ===\nasync function displayName() {\n  var name = fetchName(); // Bug! Should await\n  console.log(\"User:\", name);\n}\n\n// === BUG 2: Silent error swallowing ===\nasync function saveNegative() {\n  try {\n    await saveCount(-5);\n    console.log(\"Saved successfully\");\n  } catch (err) {\n    // Bug! Error is silently swallowed — should log or rethrow\n  }\n  console.log(\"saveNegative completed\");\n}\n\n// === BUG 3: Race condition ===\nvar sharedCount = 0;\n\nasync function increment() {\n  var current = await fetchCount();\n  sharedCount = current + 1;\n  console.log(\"After increment:\", sharedCount);\n}\n\nasync function decrement() {\n  var current = await fetchCount();\n  sharedCount = current - 1;\n  console.log(\"After decrement:\", sharedCount);\n}\n\nasync function main() {\n  await displayName();\n  // Expected: \"User: Alice\"\n\n  await saveNegative();\n  // Expected: should log the error, e.g. \"Error: Count cannot be negative\"\n\n  // Bug! These run concurrently — both read 10, then\n  // one writes 11, the other writes 9 — last one wins.\n  // Fix: run them sequentially so the second reads the updated value.\n  increment();\n  decrement();\n  // Expected sequential: increment reads 10 → sets 11,\n  //   then decrement reads 10 → but should use sharedCount (11) → sets 10\n  //   Actually, for correct sequential behavior:\n  //   increment: sharedCount = 10 + 1 = 11\n  //   decrement: sharedCount = 10 - 1 = 9\n  //   (since fetchCount always returns 10 from the DB)\n  //   The fix is to await each call so they don't interleave.\n}\n\nmain();",
+      "validation": "output.includes('User: Alice') && output.includes('Count cannot be negative') && output.includes('After increment: 11')",
+      "hints": [
+        "Bug 1: Add <code>await</code> before <code>fetchName()</code>: <code>var name = await fetchName();</code>",
+        "Bug 2: Add a log in the catch block: <code>catch (err) { console.log(\"Error:\", err.message); }</code>",
+        "Bug 3: Add <code>await</code> before <code>increment()</code> and <code>decrement()</code> in <code>main()</code>: <code>await increment(); await decrement();</code> — this ensures they run one after the other instead of concurrently.",
+        "The three fixed lines:\n1. <code>var name = await fetchName();</code>\n2. <code>catch (err) { console.log(\"Error:\", err.message); }</code>\n3. <code>await increment(); await decrement();</code>"
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "EventEmitter Class",
+      "prompt": "Build a simple <code>EventEmitter</code> class with four methods:<ol><li><code>on(event, listener)</code> — registers a listener function for the given event name. Multiple listeners can be registered for the same event.</li><li><code>off(event, listener)</code> — removes a specific listener from the given event. If the listener isn't found, do nothing.</li><li><code>emit(event, ...args)</code> — calls all registered listeners for the event, passing any extra arguments. If no listeners exist, do nothing.</li><li><code>once(event, listener)</code> — registers a listener that is automatically removed after it fires once.</li></ol><p>Use a private field <code>#events</code> (an object/Map) to store event → listeners mappings.</p>",
+      "starterCode": "class EventEmitter {\n  // Private field #events\n  // Methods: on, off, emit, once\n  // Your code here\n}\n\n// Test:\nvar emitter = new EventEmitter();\n\n// on + emit\nfunction greet(name) {\n  console.log(\"Hello, \" + name + \"!\");\n}\n\nemitter.on(\"greet\", greet);\nemitter.emit(\"greet\", \"Alice\");  // \"Hello, Alice!\"\nemitter.emit(\"greet\", \"Bob\");    // \"Hello, Bob!\"\n\n// off\nemitter.off(\"greet\", greet);\nemitter.emit(\"greet\", \"Charlie\"); // (nothing — listener was removed)\nconsole.log(\"---\");\n\n// Multiple listeners\nemitter.on(\"data\", function (x) { console.log(\"Listener 1:\", x); });\nemitter.on(\"data\", function (x) { console.log(\"Listener 2:\", x); });\nemitter.emit(\"data\", 42);\n// \"Listener 1: 42\"\n// \"Listener 2: 42\"\nconsole.log(\"---\");\n\n// once\nemitter.once(\"login\", function (user) {\n  console.log(user + \" logged in\");\n});\nemitter.emit(\"login\", \"Eve\");   // \"Eve logged in\"\nemitter.emit(\"login\", \"Eve\");   // (nothing — once fires only once)\nconsole.log(\"---\");\n\n// emit with no listeners\nemitter.emit(\"unknown\", \"test\"); // (nothing — no error)\nconsole.log(\"Done\");",
+      "validation": {
+        "tests": [
+          "typeof EventEmitter === 'function'",
+          "(function() { var e = new EventEmitter(); var r = []; e.on('x', function(v) { r.push(v); }); e.emit('x', 1); e.emit('x', 2); return r.length === 2 && r[0] === 1 && r[1] === 2; })()",
+          "(function() { var e = new EventEmitter(); var r = []; function fn(v) { r.push(v); } e.on('x', fn); e.off('x', fn); e.emit('x', 1); return r.length === 0; })()",
+          "(function() { var e = new EventEmitter(); var r = []; e.once('x', function(v) { r.push(v); }); e.emit('x', 1); e.emit('x', 2); return r.length === 1 && r[0] === 1; })()",
+          "(function() { var e = new EventEmitter(); e.emit('nope'); return true; })()",
+          "(function() { var e = new EventEmitter(); var r = []; e.on('x', function(v) { r.push('a' + v); }); e.on('x', function(v) { r.push('b' + v); }); e.emit('x', 1); return r.length === 2 && r[0] === 'a1' && r[1] === 'b1'; })()"
+        ]
+      },
+      "hints": [
+        "Initialize events storage: <code>#events = {};</code> in the class body.",
+        "In <code>on(event, listener)</code>: <code>if (!this.#events[event]) this.#events[event] = []; this.#events[event].push(listener);</code>",
+        "In <code>off(event, listener)</code>: use <code>.filter()</code> to remove the specific function reference: <code>this.#events[event] = this.#events[event].filter(fn => fn !== listener);</code>",
+        "For <code>once(event, listener)</code>, create a wrapper function that calls <code>this.off(event, wrapper)</code> and then calls the original listener. Register the wrapper with <code>this.on(event, wrapper)</code>.",
+        "Full solution:\n<code>class EventEmitter {\n  #events = {};\n  on(event, listener) {\n    if (!this.#events[event]) this.#events[event] = [];\n    this.#events[event].push(listener);\n  }\n  off(event, listener) {\n    if (!this.#events[event]) return;\n    this.#events[event] = this.#events[event].filter(fn => fn !== listener);\n  }\n  emit(event, ...args) {\n    if (!this.#events[event]) return;\n    for (const fn of this.#events[event]) fn(...args);\n  }\n  once(event, listener) {\n    const wrapper = (...args) => {\n      this.off(event, wrapper);\n      listener(...args);\n    };\n    this.on(event, wrapper);\n  }\n}</code>"
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Async Rate Limiter",
+      "prompt": "Write a function <code>rateLimited(tasks, maxConcurrent)</code> that takes an array of async functions and a maximum concurrency limit <code>N</code>. It should run <strong>at most N tasks simultaneously</strong>, starting a new task as soon as one finishes. Return a Promise that resolves to an array of all results <strong>in the original order</strong>.<br><br>For example, with 5 tasks and <code>maxConcurrent = 2</code>, tasks 1 and 2 start immediately. When task 1 finishes, task 3 starts. When task 2 finishes, task 4 starts, and so on.<br><br><strong>Hint:</strong> Use a pool of workers that pull from a queue.",
+      "starterCode": "async function rateLimited(tasks, maxConcurrent) {\n  // Your code here\n}\n\n// Helper\nfunction createTask(label, ms, value) {\n  return async function () {\n    console.log(label + \" started\");\n    await new Promise(function (resolve) { setTimeout(resolve, ms); });\n    console.log(label + \" finished\");\n    return value;\n  };\n}\n\n// Test: 5 tasks, max 2 concurrent\nasync function main() {\n  var tasks = [\n    createTask(\"T1\", 300, \"r1\"),\n    createTask(\"T2\", 200, \"r2\"),\n    createTask(\"T3\", 150, \"r3\"),\n    createTask(\"T4\", 100, \"r4\"),\n    createTask(\"T5\", 250, \"r5\")\n  ];\n\n  console.log(\"Starting with maxConcurrent = 2\");\n  var results = await rateLimited(tasks, 2);\n  console.log(\"All done!\");\n  console.log(\"Results:\", results);\n  // Results should be in original order: [\"r1\", \"r2\", \"r3\", \"r4\", \"r5\"]\n}\n\nmain();",
+      "validation": {
+        "tests": [
+          "typeof rateLimited === 'function'",
+          "(async function() { var r = await rateLimited([], 3); return Array.isArray(r) && r.length === 0; })()",
+          "(async function() { var r = await rateLimited([async () => 'a', async () => 'b', async () => 'c'], 2); return r[0] === 'a' && r[1] === 'b' && r[2] === 'c'; })()",
+          "(async function() { var r = await rateLimited([async () => 1, async () => 2, async () => 3, async () => 4, async () => 5], 1); return r.length === 5 && r[0] === 1 && r[4] === 5; })()",
+          "(async function() { var running = 0; var maxSeen = 0; var tasks = [1,2,3,4,5].map(function(i) { return async function() { running++; if (running > maxSeen) maxSeen = running; await new Promise(function(r) { setTimeout(r, 50); }); running--; return i; }; }); await rateLimited(tasks, 2); return maxSeen <= 2; })()"
+        ]
+      },
+      "hints": [
+        "Create a <code>results</code> array of the same length as <code>tasks</code>, and an index counter starting at 0.",
+        "Create a <code>runNext()</code> async function that grabs the next index from the counter, runs the task, stores the result at that index, and then recursively calls itself if there are more tasks.",
+        "Launch <code>Math.min(maxConcurrent, tasks.length)</code> initial workers, each calling <code>runNext()</code>. Use <code>Promise.all</code> to wait for all workers to finish.",
+        "Full solution:\n<code>async function rateLimited(tasks, maxConcurrent) {\n  const results = new Array(tasks.length);\n  let nextIndex = 0;\n\n  async function worker() {\n    while (nextIndex < tasks.length) {\n      const i = nextIndex++;\n      results[i] = await tasks[i]();\n    }\n  }\n\n  const workers = [];\n  for (let i = 0; i < Math.min(maxConcurrent, tasks.length); i++) {\n    workers.push(worker());\n  }\n  await Promise.all(workers);\n  return results;\n}</code>"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What is the output of this code?\n\nconsole.log(\"1\");\nsetTimeout(() => console.log(\"2\"), 0);\nPromise.resolve().then(() => console.log(\"3\"));\nconsole.log(\"4\");",
+          "options": [
+            "1, 2, 3, 4",
+            "1, 4, 2, 3",
+            "1, 4, 3, 2",
+            "1, 3, 4, 2"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which keyword makes a function return a Promise automatically?",
+          "options": [
+            "function*",
+            "yield",
+            "async",
+            "await"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What happens if you forget to use <code>await</code> before an async function call and try to use the return value?",
+          "options": [
+            "You get undefined",
+            "You get a Promise object instead of the resolved value",
+            "JavaScript throws a SyntaxError",
+            "The function runs synchronously instead"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "In a class, what does a <code>#</code> prefix on a field or method indicate?",
+          "options": [
+            "The field is static and shared across all instances",
+            "The field is private and cannot be accessed outside the class body",
+            "The field is read-only and cannot be reassigned",
+            "The field is a computed property name"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Which <code>Promise</code> method runs multiple async operations in parallel and resolves when <strong>all</strong> of them succeed?",
+          "options": [
+            "Promise.race()",
+            "Promise.any()",
+            "Promise.all()",
+            "Promise.allSettled()"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You've combined your Phase 4 skills — prototypes, classes, modules, async/await, Promises, the event loop, and fetch — into hands-on, realistic exercises. You built a Shape class hierarchy with private fields and inheritance, predicted event loop execution order across microtasks and macrotasks, implemented a sequential async task runner, debugged common async bugs (missing await, silent error swallowing, race conditions), created a reusable EventEmitter class with on/off/emit/once, and built an async rate limiter to control concurrency. If any exercise was tough, revisit the relevant lesson (30–38) and try again.",
+  "nextLesson": 40
+}

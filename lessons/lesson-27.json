@@ -1,0 +1,173 @@
+{
+  "id": 27,
+  "slug": "error-handling",
+  "title": "Error Handling",
+  "phase": 3,
+  "group": "The DOM & Interactivity",
+  "bloomLevel": "Apply",
+  "prerequisites": [11],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Identify common JavaScript error types — SyntaxError, ReferenceError, TypeError, and RangeError — and explain what causes each one",
+    "Use try...catch...finally to intercept runtime errors and keep a program running",
+    "Inspect the error object's message, name, and stack properties to diagnose problems",
+    "Throw custom errors with the throw keyword and the Error constructor",
+    "Create custom error classes by extending the built-in Error class",
+    "Apply defensive coding patterns such as guard clauses, input validation, and graceful degradation",
+    "Use console methods (log, warn, error, table, group, time) to debug code effectively"
+  ],
+  "review": ["functions", "conditionals", "objects"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why Error Handling Matters",
+      "content": "<p>No matter how carefully you write code, <strong>errors will happen</strong>. A user might enter an unexpected value, a network request might fail, or a variable might be <code>undefined</code> when you expected an object. Without error handling, a single mistake <strong>crashes your entire program</strong>.</p><p>Error handling lets you:</p><ul><li><strong>Anticipate</strong> what can go wrong and plan for it.</li><li><strong>Recover gracefully</strong> — show a friendly message instead of a cryptic crash.</li><li><strong>Debug faster</strong> — meaningful error messages point you straight to the problem.</li><li><strong>Protect users</strong> — prevent data loss and broken interfaces.</li></ul><p>JavaScript provides built-in tools for catching, throwing, and managing errors. In this lesson you'll learn all of them.</p>"
+    },
+    {
+      "type": "text",
+      "title": "Types of Errors",
+      "content": "<p>JavaScript has several built-in error types. Each one signals a different kind of problem:</p><table><thead><tr><th>Error Type</th><th>When It Occurs</th><th>Example</th></tr></thead><tbody><tr><td><strong>SyntaxError</strong></td><td>Code has invalid syntax — detected <em>before</em> execution</td><td><code>let x = ;</code></td></tr><tr><td><strong>ReferenceError</strong></td><td>Using a variable that hasn't been declared</td><td><code>console.log(foo)</code> when <code>foo</code> doesn't exist</td></tr><tr><td><strong>TypeError</strong></td><td>Using a value in an inappropriate way</td><td><code>null.toString()</code> or calling a non-function</td></tr><tr><td><strong>RangeError</strong></td><td>A value is outside its allowed range</td><td><code>new Array(-1)</code> or infinite recursion</td></tr><tr><td><strong>URIError</strong></td><td>Misuse of URI functions</td><td><code>decodeURI('%')</code></td></tr></tbody></table><p><strong>SyntaxError</strong> is unique — it prevents your script from running at all. The other error types are <strong>runtime errors</strong>: code starts executing and then fails at the problematic line. Runtime errors are the ones you can catch with <code>try...catch</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Common Error Types in Action",
+      "code": "// --- ReferenceError ---\ntry {\n  console.log(nonExistentVariable);\n} catch (err) {\n  console.log(err.name + \": \" + err.message);\n  // ReferenceError: nonExistentVariable is not defined\n}\n\n// --- TypeError ---\ntry {\n  const num = 42;\n  num.toUpperCase();\n} catch (err) {\n  console.log(err.name + \": \" + err.message);\n  // TypeError: num.toUpperCase is not a function\n}\n\n// --- RangeError ---\ntry {\n  const arr = new Array(-1);\n} catch (err) {\n  console.log(err.name + \": \" + err.message);\n  // RangeError: Invalid array length\n}",
+      "explanation": "Each <code>try...catch</code> block demonstrates a different error type. A <code>ReferenceError</code> fires when you access a variable that doesn't exist. A <code>TypeError</code> fires when you call <code>.toUpperCase()</code> on a number — numbers don't have that method. A <code>RangeError</code> fires when you try to create an array with a negative length. In every case, the <code>catch</code> block prevents the program from crashing and lets us inspect the error's <code>name</code> and <code>message</code>.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "try...catch...finally",
+      "content": "<p>The <code>try...catch...finally</code> statement is JavaScript's primary tool for handling runtime errors:</p><pre><code>try {\n  // Code that might throw an error\n} catch (error) {\n  // Runs ONLY if an error was thrown\n} finally {\n  // Runs ALWAYS — whether an error occurred or not\n}</code></pre><ul><li><strong>try</strong> — wraps the risky code. If any line inside throws an error, execution jumps immediately to <code>catch</code>.</li><li><strong>catch</strong> — receives the error object. You can inspect it, log it, or show a user-friendly message. The rest of your program continues running normally.</li><li><strong>finally</strong> — optional. Runs no matter what — after <code>try</code> succeeds <em>or</em> after <code>catch</code> handles an error. Use it for clean-up tasks like closing connections or hiding loading spinners.</li></ul><p>The <code>finally</code> block is optional — <code>try...catch</code> alone is perfectly valid.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "try...catch...finally — The Error Object",
+      "code": "function divide(a, b) {\n  if (b === 0) {\n    throw new Error(\"Cannot divide by zero\");\n  }\n  return a / b;\n}\n\ntry {\n  console.log(\"Attempting division...\");\n  const result = divide(10, 0);\n  console.log(\"Result:\", result); // This line never runs\n} catch (error) {\n  console.log(\"Error caught!\");\n  console.log(\"Name:\", error.name);       // Error\n  console.log(\"Message:\", error.message); // Cannot divide by zero\n} finally {\n  console.log(\"Clean-up complete.\");\n}\n\nconsole.log(\"Program continues normally.\");",
+      "explanation": "The <code>divide</code> function throws an <code>Error</code> when <code>b</code> is zero. Inside <code>try</code>, the line after <code>divide(10, 0)</code> never runs because the error makes execution jump straight to <code>catch</code>. The <code>catch</code> block receives the error object and logs its <code>name</code> and <code>message</code>. The <code>finally</code> block runs regardless of whether an error occurred. After the whole <code>try...catch...finally</code>, the program continues normally — it does not crash.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — try / catch / finally Order",
+      "code": "function riskyOperation() {\n  throw new Error(\"Oops!\");\n}\n\ntry {\n  console.log(\"A\");\n  riskyOperation();\n  console.log(\"B\");\n} catch (error) {\n  console.log(\"C\");\n} finally {\n  console.log(\"D\");\n}\n\nconsole.log(\"E\");",
+      "answer": "A\nC\nD\nE",
+      "explanation": "<code>\"A\"</code> is logged first inside <code>try</code>. Then <code>riskyOperation()</code> throws an error, so <code>\"B\"</code> is <strong>skipped</strong> — execution jumps to <code>catch</code>, which logs <code>\"C\"</code>. The <code>finally</code> block always runs, so <code>\"D\"</code> is logged next. After the entire <code>try...catch...finally</code> block completes, the program continues and logs <code>\"E\"</code>. The key takeaway: code after the throwing line in <code>try</code> is skipped, <code>finally</code> always executes, and the program keeps running after the block."
+    },
+    {
+      "type": "text",
+      "title": "Throwing Custom Errors",
+      "content": "<p>You're not limited to catching errors — you can <strong>throw your own</strong> using the <code>throw</code> keyword:</p><pre><code>throw new Error(\"Something went wrong\");</code></pre><p>When a <code>throw</code> statement executes, the current function stops immediately and control passes to the nearest <code>catch</code> block up the call stack. If there is no <code>catch</code>, the program crashes.</p><p>You can technically throw <em>any</em> value — a string, a number, an object — but you should <strong>always throw an <code>Error</code> object</strong> (or a subclass of it). <code>Error</code> objects automatically include a <code>stack</code> trace, which tells you exactly where the error originated.</p><pre><code>// Avoid: throw \"something broke\";\n// Prefer: throw new Error(\"something broke\");</code></pre>"
+    },
+    {
+      "type": "code-example",
+      "title": "Throwing Errors for Input Validation",
+      "code": "function setAge(age) {\n  if (typeof age !== \"number\") {\n    throw new TypeError(\"Age must be a number\");\n  }\n  if (age < 0 || age > 150) {\n    throw new RangeError(\"Age must be between 0 and 150\");\n  }\n  return { age };\n}\n\n// Valid input\ntry {\n  const user1 = setAge(25);\n  console.log(\"User created:\", user1); // { age: 25 }\n} catch (err) {\n  console.log(err.message);\n}\n\n// Invalid type\ntry {\n  const user2 = setAge(\"twenty\");\n} catch (err) {\n  console.log(err.name + \": \" + err.message);\n  // TypeError: Age must be a number\n}\n\n// Out of range\ntry {\n  const user3 = setAge(-5);\n} catch (err) {\n  console.log(err.name + \": \" + err.message);\n  // RangeError: Age must be between 0 and 150\n}",
+      "explanation": "The <code>setAge</code> function validates its input before using it. It throws a <code>TypeError</code> if <code>age</code> isn't a number, and a <code>RangeError</code> if the value is out of bounds. Notice that we use <strong>specific error types</strong> — <code>TypeError</code> for wrong types and <code>RangeError</code> for invalid ranges — rather than a generic <code>Error</code>. This makes it easier for callers to understand what went wrong.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Be Specific in Your catch Blocks",
+      "content": "Avoid wrapping large chunks of code in a single <code>try...catch</code> — this makes it hard to tell <em>which</em> line caused the error. Instead:<br><br><ol><li>Keep <code>try</code> blocks <strong>small</strong> — ideally around the one operation that might fail.</li><li>Use the <code>error.name</code> or <code>instanceof</code> check to handle <strong>different error types differently</strong>:</li></ol><pre><code>try {\n  riskyOperation();\n} catch (err) {\n  if (err instanceof TypeError) {\n    // handle type problem\n  } else if (err instanceof RangeError) {\n    // handle range problem\n  } else {\n    throw err; // re-throw unexpected errors\n  }\n}</code></pre><br>Re-throwing errors you don't recognise prevents your <code>catch</code> block from silently swallowing bugs you didn't anticipate."
+    },
+    {
+      "type": "text",
+      "title": "Custom Error Classes",
+      "content": "<p>For larger applications, the built-in error types (<code>TypeError</code>, <code>RangeError</code>, etc.) may not be descriptive enough. You can create <strong>custom error classes</strong> by extending the <code>Error</code> constructor:</p><pre><code>class ValidationError extends Error {\n  constructor(message) {\n    super(message);          // Call parent constructor\n    this.name = \"ValidationError\";\n  }\n}</code></pre><p>This gives you all the benefits of a real <code>Error</code> (stack trace, <code>message</code>, <code>name</code>) plus the ability to add custom properties and distinguish your errors with <code>instanceof</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Custom Error Classes in Practice",
+      "code": "class ValidationError extends Error {\n  constructor(field, message) {\n    super(message);\n    this.name = \"ValidationError\";\n    this.field = field;\n  }\n}\n\nfunction registerUser(username, email) {\n  if (!username || username.length < 3) {\n    throw new ValidationError(\"username\", \"Username must be at least 3 characters\");\n  }\n  if (!email || !email.includes(\"@\")) {\n    throw new ValidationError(\"email\", \"Invalid email address\");\n  }\n  return { username, email, id: Math.floor(Math.random() * 1000) };\n}\n\ntry {\n  const user = registerUser(\"AB\", \"not-an-email\");\n  console.log(\"Registered:\", user);\n} catch (err) {\n  if (err instanceof ValidationError) {\n    console.log(`Validation failed on \"${err.field}\": ${err.message}`);\n    // Validation failed on \"username\": Username must be at least 3 characters\n  } else {\n    throw err; // Re-throw unexpected errors\n  }\n}",
+      "explanation": "<code>ValidationError</code> extends <code>Error</code> and adds a <code>field</code> property so callers know <em>which</em> input was invalid. The <code>super(message)</code> call passes the message to the parent <code>Error</code> constructor. In the <code>catch</code> block, we use <code>instanceof ValidationError</code> to handle validation errors specifically and re-throw anything else. This pattern keeps error handling <strong>precise and predictable</strong>.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Error Handling Patterns",
+      "content": "<p>Beyond <code>try...catch</code>, experienced developers use several <strong>defensive coding patterns</strong> to prevent errors before they happen:</p><ul><li><strong>Guard clauses</strong> — check for invalid inputs at the top of a function and return early (or throw) before the main logic runs. This keeps the happy path un-nested and easy to read.</li><li><strong>Input validation</strong> — verify types, ranges, and required fields before processing data. Validate once at the boundary (where data enters your program) instead of deep inside your logic.</li><li><strong>Graceful degradation</strong> — when something fails, provide a reasonable fallback instead of crashing. For example, if loading user preferences fails, use defaults.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Guard Clauses and Graceful Degradation",
+      "code": "// --- Guard clauses ---\nfunction getInitials(fullName) {\n  if (typeof fullName !== \"string\") return \"\";\n  if (fullName.trim().length === 0) return \"\";\n\n  const parts = fullName.trim().split(\" \");\n  return parts.map(p => p[0].toUpperCase()).join(\"\");\n}\n\nconsole.log(getInitials(\"Alice Johnson\"));  // AJ\nconsole.log(getInitials(\"\"));               // (empty string)\nconsole.log(getInitials(null));             // (empty string)\nconsole.log(getInitials(42));               // (empty string)\n\n// --- Graceful degradation ---\nfunction loadPreferences(jsonString) {\n  const defaults = { theme: \"light\", fontSize: 16, lang: \"en\" };\n  try {\n    const prefs = JSON.parse(jsonString);\n    return { ...defaults, ...prefs };\n  } catch (err) {\n    console.warn(\"Invalid preferences, using defaults.\");\n    return defaults;\n  }\n}\n\nconsole.log(loadPreferences('{\"theme\":\"dark\"}'));\n// { theme: 'dark', fontSize: 16, lang: 'en' }\n\nconsole.log(loadPreferences(\"not valid json\"));\n// warns, then returns { theme: 'light', fontSize: 16, lang: 'en' }",
+      "explanation": "<code>getInitials</code> uses <strong>guard clauses</strong> — it checks for bad input at the top and returns early with a safe fallback (<code>\"\"</code>). The main logic only runs for valid strings, keeping the code flat and readable. <code>loadPreferences</code> demonstrates <strong>graceful degradation</strong> — if <code>JSON.parse</code> fails, it catches the error, logs a warning, and returns sensible defaults instead of crashing. This combination of techniques makes code robust without deep nesting.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Debugging with console Methods",
+      "content": "<p>The <code>console</code> object offers far more than just <code>.log()</code>. Using the right method makes debugging faster and your output easier to scan:</p><table><thead><tr><th>Method</th><th>Purpose</th></tr></thead><tbody><tr><td><code>console.log()</code></td><td>General-purpose logging</td></tr><tr><td><code>console.warn()</code></td><td>Logs a warning (yellow in most browsers)</td></tr><tr><td><code>console.error()</code></td><td>Logs an error (red, includes stack trace in some environments)</td></tr><tr><td><code>console.table()</code></td><td>Displays arrays or objects as a formatted table</td></tr><tr><td><code>console.group()</code> / <code>console.groupEnd()</code></td><td>Groups related messages under a collapsible header</td></tr><tr><td><code>console.time()</code> / <code>console.timeEnd()</code></td><td>Measures how long a block of code takes to run</td></tr></tbody></table><p>These methods are for <strong>development and debugging only</strong> — remove or minimise console output before shipping code to production.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Use the Right console Method",
+      "content": "Don't use <code>console.log()</code> for everything. The browser console <strong>colour-codes</strong> output by method:<br><br><ul><li><code>console.warn()</code> — <strong>yellow</strong> background, stands out as \"something to check\".</li><li><code>console.error()</code> — <strong>red</strong> background with a stack trace, signals a real problem.</li><li><code>console.table()</code> — renders arrays of objects in a <strong>sortable table</strong>, far easier to read than a raw object dump.</li><li><code>console.group()</code> — nests related logs under a <strong>collapsible header</strong>, keeping noisy output organised.</li><li><code>console.time()</code> — prints the elapsed time in <strong>milliseconds</strong>, perfect for quick performance checks.</li></ul><br>Using the right method is like using highlighters in different colours — it helps you find what matters instantly."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Safe JSON Parser with Custom Errors",
+      "prompt": "Create a custom error class called <code>ParseError</code> that extends <code>Error</code>. Its constructor should accept <code>message</code> and <code>source</code> parameters, call <code>super(message)</code>, set <code>this.name</code> to <code>\"ParseError\"</code>, and store <code>source</code> as <code>this.source</code>.<br><br>Then write a function <code>safeJsonParse(jsonString)</code> that:<ol><li>Uses a guard clause to throw a <code>TypeError</code> if <code>jsonString</code> is not a string.</li><li>Attempts to parse the string with <code>JSON.parse</code> inside a <code>try</code> block.</li><li>If parsing fails, catches the error and throws a new <code>ParseError</code> with a descriptive message and the original <code>jsonString</code> as the <code>source</code>.</li><li>Returns the parsed object on success.</li></ol>",
+      "starterCode": "// Define ParseError class\n\n\n// Define safeJsonParse function\n\n\n// --- Tests ---\ntry {\n  const data = safeJsonParse('{\"name\":\"Alice\",\"age\":30}');\n  console.log(\"Parsed:\", data);\n  // Parsed: { name: 'Alice', age: 30 }\n} catch (err) {\n  console.log(err.message);\n}\n\ntry {\n  safeJsonParse(\"not valid json!\");\n} catch (err) {\n  console.log(err.name + \": \" + err.message);\n  console.log(\"Source:\", err.source);\n  // ParseError: Failed to parse JSON: ...\n  // Source: not valid json!\n}\n\ntry {\n  safeJsonParse(42);\n} catch (err) {\n  console.log(err.name + \": \" + err.message);\n  // TypeError: Input must be a string\n}",
+      "validation": {
+        "tests": [
+          "typeof safeJsonParse === 'function'",
+          "typeof ParseError === 'function'",
+          "new ParseError('test', 'src') instanceof Error",
+          "new ParseError('test', 'src').name === 'ParseError'",
+          "new ParseError('test', 'src').source === 'src'",
+          "JSON.stringify(safeJsonParse('{\"a\":1}')) === '{\"a\":1}'",
+          "(function() { try { safeJsonParse('bad'); return false; } catch(e) { return e instanceof ParseError && e.source === 'bad'; } })()",
+          "(function() { try { safeJsonParse(123); return false; } catch(e) { return e instanceof TypeError; } })()"
+        ]
+      },
+      "hints": [
+        "Start with <code>class ParseError extends Error { constructor(message, source) { ... } }</code>.",
+        "Inside the constructor, call <code>super(message)</code>, then set <code>this.name = \"ParseError\"</code> and <code>this.source = source</code>.",
+        "In <code>safeJsonParse</code>, begin with a guard clause: <code>if (typeof jsonString !== \"string\") throw new TypeError(\"Input must be a string\");</code>.",
+        "Wrap <code>JSON.parse(jsonString)</code> in a <code>try...catch</code>. In the <code>catch</code>, throw <code>new ParseError(\"Failed to parse JSON: \" + err.message, jsonString)</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Which block in a try...catch...finally statement runs regardless of whether an error was thrown?",
+          "options": [
+            "try",
+            "catch",
+            "finally",
+            "None — all blocks are conditional"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What is the best practice when throwing errors in JavaScript?",
+          "options": [
+            "Throw a plain string describing the problem",
+            "Throw a number representing an error code",
+            "Throw an Error object (or a subclass) for a proper stack trace",
+            "Use console.error() instead of throwing"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which console method displays an array of objects as a formatted, sortable table?",
+          "options": [
+            "console.log()",
+            "console.dir()",
+            "console.table()",
+            "console.list()"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned how to handle errors in JavaScript using <code>try...catch...finally</code> — catching runtime errors, inspecting the error object's <code>name</code>, <code>message</code>, and <code>stack</code>, and ensuring clean-up code always runs with <code>finally</code>. You saw the common built-in error types (<strong>SyntaxError</strong>, <strong>ReferenceError</strong>, <strong>TypeError</strong>, <strong>RangeError</strong>) and learned to throw your own errors with <code>throw new Error()</code>. For more precise error handling, you created <strong>custom error classes</strong> by extending <code>Error</code>. You also explored defensive patterns — <strong>guard clauses</strong>, <strong>input validation</strong>, and <strong>graceful degradation</strong> — that prevent errors before they happen. Finally, you went beyond <code>console.log()</code> to use <code>warn</code>, <code>error</code>, <code>table</code>, <code>group</code>, and <code>time</code> for more effective debugging.",
+  "nextLesson": 28
+}

@@ -1,0 +1,150 @@
+{
+  "id": 37,
+  "slug": "event-loop-deep-dive",
+  "title": "The Event Loop Deep Dive",
+  "phase": 4,
+  "group": "Async & OOP",
+  "bloomLevel": "Analyze",
+  "prerequisites": [34, 36],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Trace how functions are pushed onto and popped off the call stack using LIFO ordering",
+    "Explain how Web APIs (setTimeout, fetch, DOM events) delegate work outside the call stack",
+    "Distinguish between the microtask queue and the macrotask (task) queue and list what goes into each",
+    "Describe the event loop algorithm: check call stack, drain all microtasks, run one macrotask, repeat",
+    "Predict the execution order of code that mixes synchronous statements, Promise callbacks, and setTimeout",
+    "Identify microtask starvation and explain why an infinite microtask loop blocks rendering and macrotasks"
+  ],
+  "review": ["async/await", "Promises", "setTimeout", "callbacks"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Call Stack Mechanics",
+      "content": "<p>The <strong>call stack</strong> is the data structure JavaScript uses to keep track of function execution. It follows <strong>LIFO</strong> (Last In, First Out) ordering — the most recently called function is the first one to finish and be removed.</p><p>Each time you call a function, a <strong>stack frame</strong> is pushed onto the call stack. That frame holds the function's local variables, arguments, and its return address. When the function returns, its frame is popped off and control returns to the calling function.</p><p>Because JavaScript is single-threaded, only <strong>one</strong> stack frame executes at a time. If the stack is busy, nothing else — no events, no timers, no rendering — can run until it empties.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Visualising the Call Stack",
+      "code": "function third() {\n  console.log(\"third — top of stack\");\n  // Stack: [main] → [first] → [second] → [third]\n}\n\nfunction second() {\n  console.log(\"second — calls third\");\n  third();\n  console.log(\"second — after third returned\");\n}\n\nfunction first() {\n  console.log(\"first — calls second\");\n  second();\n  console.log(\"first — after second returned\");\n}\n\nfirst();\nconsole.log(\"back at the top level\");",
+      "explanation": "When <code>first()</code> is called, its frame is pushed onto the stack. It calls <code>second()</code>, adding another frame. <code>second()</code> calls <code>third()</code>, adding a third frame. <code>third()</code> logs and returns — its frame is popped. Then <code>second()</code> continues and returns, then <code>first()</code>. The stack grows and shrinks in strict LIFO order. If you call too many functions without returning (e.g., infinite recursion), the stack overflows.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Stack Overflow from Infinite Recursion",
+      "code": "function recurse(n) {\n  console.log(\"Frame #\" + n);\n  if (n >= 5) {\n    console.log(\"Stopping at 5 to avoid crash (real overflow happens at ~10,000+ frames)\");\n    return;\n  }\n  recurse(n + 1);\n}\n\nrecurse(1);\nconsole.log(\"Done — stack is empty again\");",
+      "explanation": "Each call to <code>recurse()</code> adds a frame to the stack. We stop at 5 to keep the demo safe, but if there were no base case, the stack would grow until the engine throws a <strong>RangeError: Maximum call stack size exceeded</strong>. This is a <em>stack overflow</em> — the call stack ran out of space. Always ensure recursive functions have a terminating condition.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Web APIs — Work Outside the Call Stack",
+      "content": "<p>JavaScript itself doesn't have built-in timers, network requests, or DOM event handling. These are provided by the <strong>browser's Web APIs</strong> (or Node.js equivalents). When you call <code>setTimeout</code>, <code>fetch</code>, or <code>addEventListener</code>, the browser takes over that work in a <em>separate</em> environment, freeing the call stack to continue executing.</p><p>When the Web API finishes its job (the timer expires, the network response arrives, the user clicks), it doesn't push the callback directly onto the call stack. Instead, it places the callback into a <strong>queue</strong>. Which queue depends on the type of callback — and that's where microtasks and macrotasks come in.</p>"
+    },
+    {
+      "type": "text",
+      "title": "Microtask Queue vs Macrotask Queue",
+      "content": "<p>JavaScript has <strong>two</strong> main queues for pending callbacks:</p><ul><li><strong>Microtask queue</strong> (also called the \"job queue\"): <code>Promise.then()</code> / <code>.catch()</code> / <code>.finally()</code> callbacks, <code>queueMicrotask()</code>, and <code>MutationObserver</code> callbacks.</li><li><strong>Macrotask queue</strong> (also called the \"task queue\"): <code>setTimeout</code>, <code>setInterval</code>, and I/O callbacks. Note: <code>requestAnimationFrame</code> is <strong>not</strong> a macrotask — it runs during the browser's <strong>rendering step</strong>, after microtasks are drained and before the next macrotask.</li></ul><p>The critical difference: after any piece of JavaScript finishes running (the call stack empties), the event loop drains the <strong>entire microtask queue first</strong> before processing even <strong>one</strong> macrotask. This means Promise callbacks always run before <code>setTimeout</code> callbacks that were scheduled at the same time.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Microtasks Always Run Before Macrotasks",
+      "content": "When the call stack empties, the event loop processes <strong>all</strong> waiting microtasks (Promise callbacks, <code>queueMicrotask</code>) before it touches any macrotask (<code>setTimeout</code>, <code>setInterval</code>). If a microtask schedules another microtask, that new one also runs before the next macrotask. This is why <code>Promise.resolve().then(fn)</code> always runs before <code>setTimeout(fn, 0)</code>, even though both are asynchronous."
+    },
+    {
+      "type": "code-example",
+      "title": "Microtasks vs Macrotasks — Execution Order",
+      "code": "console.log(\"1 — synchronous\");\n\nsetTimeout(function () {\n  console.log(\"2 — macrotask (setTimeout)\");\n}, 0);\n\nPromise.resolve().then(function () {\n  console.log(\"3 — microtask (Promise.then)\");\n});\n\nqueueMicrotask(function () {\n  console.log(\"4 — microtask (queueMicrotask)\");\n});\n\nconsole.log(\"5 — synchronous\");",
+      "explanation": "Synchronous lines run first: <code>1</code> and <code>5</code>. Then the call stack is empty. The event loop drains the microtask queue: <code>3</code> and <code>4</code> (both are microtasks, in the order they were queued). Only after all microtasks are done does the event loop take the macrotask: <code>2</code>. Output order: 1, 5, 3, 4, 2.",
+      "runnable": true
+    },
+    {
+      "type": "diagram",
+      "title": "The Event Loop",
+      "src": "assets/diagrams/event-loop.svg",
+      "alt": "Diagram showing call stack, Web APIs, microtask queue, task queue, and event loop"
+    },
+    {
+      "type": "text",
+      "title": "The Event Loop Algorithm",
+      "content": "<p>The event loop follows a precise algorithm on every iteration (often called a \"tick\"):</p><ol><li><strong>Run to completion</strong> — execute the current script or callback on the call stack until the stack is empty.</li><li><strong>Drain the microtask queue</strong> — process every microtask in the queue. If a microtask adds more microtasks, process those too — keep going until the microtask queue is completely empty.</li><li><strong>Render</strong> (if needed) — the browser may update the UI, run <code>requestAnimationFrame</code> callbacks, and recalculate styles/layout.</li><li><strong>Pick one macrotask</strong> — take the oldest macrotask from the macrotask queue and push it onto the call stack.</li><li><strong>Repeat</strong> — go back to step 1.</li></ol><p>The key insight: microtasks are drained <strong>completely</strong> between each macrotask, and rendering happens between macrotasks — not between microtasks.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Microtasks Scheduled Inside Microtasks",
+      "code": "console.log(\"start\");\n\nsetTimeout(function () {\n  console.log(\"macrotask\");\n}, 0);\n\nPromise.resolve()\n  .then(function () {\n    console.log(\"microtask 1\");\n    return Promise.resolve();\n  })\n  .then(function () {\n    console.log(\"microtask 2\");\n  });\n\nPromise.resolve().then(function () {\n  console.log(\"microtask 3\");\n});\n\nconsole.log(\"end\");",
+      "explanation": "Output order: <code>start</code>, <code>end</code> (synchronous), then <code>microtask 1</code>, <code>microtask 3</code>, <code>microtask 2</code>, and finally <code>macrotask</code>. After the synchronous code, the microtask queue has two entries: the first <code>.then</code> and the standalone <code>.then</code>. Microtask 1 runs and chains a new microtask (microtask 2). But microtask 3 was already queued, so it runs next. Then microtask 2 runs. Only after all microtasks are drained does the macrotask (<code>setTimeout</code>) execute.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Mixed Sync, Promise, and setTimeout",
+      "code": "console.log(\"A\");\n\nsetTimeout(function () {\n  console.log(\"B\");\n}, 0);\n\nPromise.resolve().then(function () {\n  console.log(\"C\");\n}).then(function () {\n  console.log(\"D\");\n});\n\nsetTimeout(function () {\n  console.log(\"E\");\n}, 0);\n\nconsole.log(\"F\");",
+      "answer": "A\nF\nC\nD\nB\nE",
+      "explanation": "Synchronous code runs first: <code>A</code>, then <code>F</code>. Two <code>setTimeout</code> callbacks are placed in the macrotask queue (B, then E). <code>Promise.resolve().then</code> adds <code>C</code> to the microtask queue. The call stack empties. Microtask queue is drained: <code>C</code> runs, which chains <code>D</code> as a new microtask — it also runs before any macrotask. Microtask queue is now empty. The event loop picks the first macrotask: <code>B</code>. Then the next macrotask: <code>E</code>."
+    },
+    {
+      "type": "text",
+      "title": "Practical Implications",
+      "content": "<p>Understanding microtask vs macrotask ordering has real consequences for your code:</p><ul><li><strong>Promise handlers are \"urgent\"</strong> — <code>.then()</code> callbacks run before any pending <code>setTimeout</code>, which means Promises provide faster async continuation.</li><li><strong>Rendering is blocked during microtasks</strong> — because the browser only renders between macrotasks (after draining microtasks), a long chain of microtasks delays the screen update. Users may see a frozen UI.</li><li><strong>setTimeout(fn, 0) is not \"immediate\"</strong> — it schedules a macrotask, so it runs <em>after</em> all microtasks and potentially after a render. If you need something to run ASAP after the current code, use <code>queueMicrotask(fn)</code> or <code>Promise.resolve().then(fn)</code>.</li><li><strong>Order matters for testing and debugging</strong> — if you're mixing Promises and timers, knowing the exact execution order is essential for tracing bugs.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Real-World Pattern — Ensuring DOM Updates",
+      "code": "// Simulating a scenario where we need code to run\n// after the browser has had a chance to render\n\nconsole.log(\"1 — Update data model\");\n\n// Microtask — runs before rendering\nPromise.resolve().then(function () {\n  console.log(\"2 — Microtask: DOM not yet repainted\");\n});\n\n// Macrotask — runs after render opportunity\nsetTimeout(function () {\n  console.log(\"3 — Macrotask: browser may have repainted by now\");\n}, 0);\n\n// Another microtask\nqueueMicrotask(function () {\n  console.log(\"4 — queueMicrotask: also before rendering\");\n});\n\nconsole.log(\"5 — Finish synchronous work\");",
+      "explanation": "Output: 1, 5, 2, 4, 3. The synchronous logs run first. Microtasks (2 and 4) run next — the browser has <strong>not</strong> repainted yet. Only after microtasks are drained does the browser get a chance to render, and then the macrotask (3) runs. If you need to read layout metrics <em>after</em> a DOM change has been painted, use a <code>setTimeout</code> or <code>requestAnimationFrame</code> rather than a Promise callback.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Microtask Starvation — An Infinite Microtask Loop Blocks Everything",
+      "content": "Because the event loop drains <strong>all</strong> microtasks before moving on, a microtask that keeps scheduling new microtasks will <strong>starve</strong> the macrotask queue and block rendering indefinitely. For example: <code>function forever() { queueMicrotask(forever); } forever();</code> — this creates an infinite microtask loop. The browser can never render, process <code>setTimeout</code> callbacks, or respond to user input. The tab effectively freezes. Never create unbounded microtask chains. If you have a long-running recursive task, break it up with <code>setTimeout</code> to yield control back to the browser."
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Nested Microtask and Macrotask",
+      "code": "setTimeout(function () {\n  console.log(\"T1\");\n  Promise.resolve().then(function () {\n    console.log(\"P1\");\n  });\n}, 0);\n\nsetTimeout(function () {\n  console.log(\"T2\");\n}, 0);\n\nPromise.resolve().then(function () {\n  console.log(\"P2\");\n  queueMicrotask(function () {\n    console.log(\"P3\");\n  });\n});\n\nconsole.log(\"S1\");",
+      "answer": "S1\nP2\nP3\nT1\nP1\nT2",
+      "explanation": "<code>S1</code> prints first (synchronous). The call stack empties. The microtask queue has <code>P2</code> — it runs and queues <code>P3</code> as a new microtask. Because microtasks are drained completely, <code>P3</code> runs next. Microtask queue is now empty. The event loop picks the first macrotask: <code>T1</code> runs, and its <code>Promise.resolve().then</code> queues <code>P1</code> as a microtask. Before the next macrotask, microtasks are drained again: <code>P1</code> runs. Then the second macrotask <code>T2</code> runs."
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Which queue do Promise .then() callbacks go into?",
+          "options": [
+            "The call stack",
+            "The macrotask (task) queue",
+            "The microtask queue",
+            "The Web API environment"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Given this code, what is the output order?\n\nconsole.log(\"X\");\nsetTimeout(() => console.log(\"Y\"), 0);\nPromise.resolve().then(() => console.log(\"Z\"));\nconsole.log(\"W\");",
+          "options": [
+            "X, Y, Z, W",
+            "X, W, Y, Z",
+            "X, W, Z, Y",
+            "X, Z, W, Y"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What happens if a microtask keeps scheduling new microtasks indefinitely?",
+          "options": [
+            "The browser automatically interrupts after 1000 microtasks",
+            "The macrotask queue and rendering are starved — the tab freezes",
+            "Microtasks are silently dropped once the queue exceeds a limit",
+            "The extra microtasks are moved to the macrotask queue automatically"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You explored how the call stack manages function execution using LIFO ordering and learned that stack overflow occurs when recursion has no base case. You discovered that Web APIs (setTimeout, fetch, DOM events) delegate work outside the single JavaScript thread, placing callbacks into queues when they complete. You distinguished between the microtask queue (Promise callbacks, queueMicrotask, MutationObserver) and the macrotask queue (setTimeout, setInterval, I/O). You traced the event loop algorithm step by step: run the call stack to completion, drain all microtasks, allow a render opportunity, execute one macrotask, and repeat. Through hands-on examples you proved that microtasks always run before macrotasks — even when the macrotask was scheduled first — and that microtasks scheduled inside microtasks are also drained before the next macrotask. Finally, you learned that infinite microtask loops starve rendering and macrotasks, and that breaking long work into macrotasks (via setTimeout) prevents freezing the browser.",
+  "nextLesson": 38
+}

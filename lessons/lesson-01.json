@@ -1,0 +1,152 @@
+{
+  "id": 1,
+  "slug": "welcome-to-javascript",
+  "title": "Welcome to JavaScript",
+  "phase": 1,
+  "group": "Foundations & Primitives",
+  "bloomLevel": "Remember",
+  "prerequisites": [],
+  "estimatedMinutes": 20,
+  "objectives": [
+    "Understand what JavaScript is and where it runs",
+    "Open the browser developer console",
+    "Write and run your first JavaScript statement",
+    "Use comments to annotate code"
+  ],
+  "review": [],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What is JavaScript?",
+      "content": "<p>JavaScript is the <strong>programming language of the web</strong>. It was created in 1995 by Brendan Eich in just 10 days, and has since grown into one of the most popular programming languages in the world.</p><p>JavaScript lets you make web pages <strong>interactive</strong>. While HTML gives pages structure and CSS gives them style, JavaScript adds <strong>behavior</strong> — responding to clicks, loading data, animating elements, and much more.</p><p>Today, JavaScript runs not only in browsers but also on servers (Node.js), mobile apps (React Native), desktop apps (Electron), and even IoT devices.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key Concept",
+      "content": "JavaScript is <strong>not</strong> the same as Java. Despite the similar name, they are completely different languages. The name was a marketing decision in 1995."
+    },
+    {
+      "type": "text",
+      "title": "Where Does JavaScript Run?",
+      "content": "<p>JavaScript has two main environments:</p><ul><li><strong>Browser</strong> — Every modern web browser (Chrome, Firefox, Safari, Edge) has a built-in JavaScript engine. Chrome uses V8, Firefox uses SpiderMonkey.</li><li><strong>Server (Node.js)</strong> — Node.js allows JavaScript to run outside the browser, powering backend servers, CLI tools, and more.</li></ul><p>In this course, we'll run all our code <strong>right in the browser</strong> using the editor on the right side of this page. →</p>"
+    },
+    {
+      "type": "text",
+      "title": "The Developer Console",
+      "content": "<p>Every browser has <strong>Developer Tools</strong> (DevTools) with a built-in console. This is where you can write and test JavaScript quickly.</p><p>To open DevTools in Chrome:</p><ul><li><strong>Windows/Linux:</strong> <code>Ctrl + Shift + J</code> or <code>F12</code></li><li><strong>Mac:</strong> <code>Cmd + Option + J</code></li></ul><p>But you don't need to do that here — the editor on the right panel lets you run code directly!</p>"
+    },
+    {
+      "type": "text",
+      "title": "Your First JavaScript: console.log()",
+      "content": "<p><code>console.log()</code> is a built-in function that <strong>prints a value to the console</strong>. It's the most fundamental debugging and output tool in JavaScript.</p><p>Think of it as JavaScript's way of saying \"show me this value.\"</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Hello, World!",
+      "code": "console.log(\"Hello, World!\");",
+      "explanation": "<code>console.log()</code> takes a value (here, a text string in quotes) and outputs it to the console. The semicolon <code>;</code> marks the end of a statement.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Logging Multiple Values",
+      "code": "console.log(\"My name is\", \"JavaScript\");\nconsole.log(\"2 + 2 =\", 2 + 2);\nconsole.log(\"Is 5 > 3?\", 5 > 3);",
+      "explanation": "You can pass multiple values separated by commas. JavaScript will print them separated by spaces. Numbers and expressions are calculated automatically.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Comments",
+      "content": "<p>Comments are notes in your code that JavaScript <strong>ignores</strong>. They're for humans — to explain what code does, leave reminders, or temporarily disable code.</p><p>There are two types of comments:</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Single-Line & Multi-Line Comments",
+      "code": "// This is a single-line comment\nconsole.log(\"This runs!\"); // Comment after code\n\n/*\n  This is a multi-line comment.\n  Everything inside is ignored by the engine.\n*/\n\n// console.log(\"This is commented out — it won't run!\");",
+      "explanation": "Use <code>//</code> for single-line comments and <code>/* ... */</code> for multi-line comments. Commenting out code is a quick way to test without deleting.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Best Practice",
+      "content": "Write comments to explain <strong>why</strong>, not <strong>what</strong>. Good code is self-explanatory about <em>what</em> it does. Comments should explain the <em>reason</em> behind a decision."
+    },
+    {
+      "type": "text",
+      "title": "Strict Mode",
+      "content": "<p>JavaScript has a special mode called <strong>strict mode</strong> that catches common mistakes and makes JavaScript behave more predictably.</p><p>You enable it by putting <code>\"use strict\";</code> at the top of your script:</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Strict Mode",
+      "code": "\"use strict\";\n\n// With strict mode, this would cause an error:\n// x = 10; // Error: x is not defined\n\nlet x = 10; // This is correct\nconsole.log(x);",
+      "explanation": "Strict mode prevents you from using undeclared variables (and other common mistakes). In modern JavaScript with modules, strict mode is enabled automatically.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Tip",
+      "content": "In this course, the code editor on the right lets you write JavaScript and click <strong>Run ▶</strong> (or press <code>Ctrl+Enter</code>) to see the output in the console below. Try it now!"
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "Write",
+      "title": "Your Turn: Say Hello!",
+      "prompt": "Use <code>console.log()</code> to print your name to the console. Then, on a new line, print your favorite number.",
+      "starterCode": "// Print your name below\n\n\n// Print your favorite number below\n\n",
+      "validation": "output.length > 0",
+      "hints": [
+        "Use console.log() with a string in quotes for your name",
+        "console.log(\"Your Name\"); on one line, then console.log(42); on the next",
+        "console.log(\"Alice\");\nconsole.log(7);"
+      ]
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output",
+      "code": "console.log(\"Hello\");\n// console.log(\"Hidden\");\nconsole.log(\"World\");",
+      "answer": "Hello\nWorld",
+      "explanation": "The second line is commented out with //, so JavaScript ignores it. Only \"Hello\" and \"World\" are printed."
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does console.log() do?",
+          "options": [
+            "Prints a value to the console output",
+            "Saves a value to a file",
+            "Creates a new HTML element",
+            "Sends data to a server"
+          ],
+          "correct": 0
+        },
+        {
+          "question": "Which comment syntax is correct in JavaScript?",
+          "options": [
+            "<!-- This is a comment -->",
+            "// This is a comment",
+            "# This is a comment",
+            "-- This is a comment"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What year was JavaScript created?",
+          "options": [
+            "2005",
+            "2000",
+            "1995",
+            "1990"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned that JavaScript is the programming language of the web, how to use console.log() to output values, and how to write comments. You're ready to start learning the building blocks of the language!",
+  "nextLesson": 2
+}

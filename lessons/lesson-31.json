@@ -1,0 +1,166 @@
+{
+  "id": 31,
+  "slug": "prototypes-and-inheritance",
+  "title": "Prototypes & Inheritance",
+  "phase": 4,
+  "group": "Async & OOP",
+  "bloomLevel": "Understand",
+  "prerequisites": [11, 15],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Explain what a prototype is and how every JavaScript object has an internal [[Prototype]] link",
+    "Trace the prototype chain to describe how JavaScript looks up properties and methods",
+    "Write constructor functions and describe the four steps the new keyword performs",
+    "Add shared methods to a constructor's prototype to avoid duplication across instances",
+    "Use Object.create to set up prototypal inheritance between constructors",
+    "Distinguish own properties from inherited properties using hasOwnProperty"
+  ],
+  "review": ["objects", "functions", "this keyword"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Is a Prototype?",
+      "content": "<p>Every object in JavaScript has a hidden internal link called <strong>[[Prototype]]</strong>. This link points to another object — the object's <em>prototype</em>. When you try to access a property that doesn't exist on the object itself, JavaScript follows the [[Prototype]] link and looks for the property on the prototype object instead.</p><p>This mechanism is called <strong>prototype delegation</strong>: objects don't copy behaviour from their prototypes — they <em>delegate</em> to them at lookup time.</p><p>You can inspect an object's prototype using <code>Object.getPrototypeOf(obj)</code>. The older <code>__proto__</code> accessor property also works but is considered legacy and should be avoided in production code.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Inspecting an Object's Prototype",
+      "code": "const dog = { name: \"Rex\", breed: \"Shepherd\" };\n\n// Every plain object's prototype is Object.prototype\nconsole.log(Object.getPrototypeOf(dog) === Object.prototype); // true\n\n// Object.prototype provides built-in methods like toString\nconsole.log(dog.toString());          // \"[object Object]\"\nconsole.log(dog.hasOwnProperty(\"name\")); // true\n\n// The end of the chain is null\nconsole.log(Object.getPrototypeOf(Object.prototype)); // null",
+      "explanation": "The plain object <code>dog</code> has no <code>toString</code> method of its own, but JavaScript finds it by following the [[Prototype]] link to <code>Object.prototype</code>. The chain ends at <code>null</code> — if a property isn't found anywhere in the chain, <code>undefined</code> is returned.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Prototype Delegation, Not Copying",
+      "content": "When an object uses a method from its prototype, the method is <strong>not copied</strong> onto the object. Instead, JavaScript walks up the prototype chain at the moment the property is accessed. This means all objects sharing the same prototype share the <em>exact same function in memory</em>. Changes to the prototype are immediately visible to every object linked to it."
+    },
+    {
+      "type": "text",
+      "title": "The Prototype Chain",
+      "content": "<p>When you access a property on an object, JavaScript performs the following lookup:</p><ol><li>Check the object itself for the property.</li><li>If not found, follow the [[Prototype]] link and check the prototype object.</li><li>If still not found, follow <em>that</em> object's [[Prototype]] link, and so on.</li><li>Continue until the property is found or the chain reaches <code>null</code> (end of the chain).</li></ol><p>For most objects the chain is short: <strong>instance → Constructor.prototype → Object.prototype → null</strong>. But you can create longer chains for inheritance hierarchies.</p>"
+    },
+    {
+      "type": "diagram",
+      "title": "The Prototype Chain",
+      "src": "assets/diagrams/prototype-chain.svg",
+      "alt": "Diagram showing prototype chain from instance to constructor prototype to Object.prototype to null"
+    },
+    {
+      "type": "code-example",
+      "title": "Walking the Prototype Chain",
+      "code": "function Animal(name) {\n  this.name = name;\n}\nAnimal.prototype.speak = function () {\n  return this.name + \" makes a sound.\";\n};\n\nconst cat = new Animal(\"Whiskers\");\n\n// Walk the chain manually\nlet current = cat;\nwhile (current !== null) {\n  console.log(current);\n  console.log(\"  Own keys:\", Object.keys(current));\n  current = Object.getPrototypeOf(current);\n}\n// Output:\n// Animal { name: 'Whiskers' }   → own key: name\n// { speak: [Function] }         → own key: speak  (Animal.prototype)\n// {}                             → Object.prototype (many built-in methods)\n// null                           → end of chain",
+      "explanation": "Starting from <code>cat</code>, we follow <code>Object.getPrototypeOf</code> up the chain. The first stop is the instance itself (owns <code>name</code>). Next is <code>Animal.prototype</code> (owns <code>speak</code>). Then <code>Object.prototype</code> (owns built-in methods like <code>toString</code>, <code>hasOwnProperty</code>). Finally <code>null</code> ends the chain.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Constructor Functions & the new Keyword",
+      "content": "<p>Before ES6 classes, JavaScript used <strong>constructor functions</strong> to create objects with shared behaviour. A constructor is just a regular function, called with the <code>new</code> keyword.</p><p>When you write <code>new Constructor(args)</code>, four things happen behind the scenes:</p><ol><li><strong>Create</strong> — a brand-new empty object is created.</li><li><strong>Link</strong> — the new object's [[Prototype]] is set to <code>Constructor.prototype</code>.</li><li><strong>Bind</strong> — <code>this</code> inside the constructor is bound to the new object.</li><li><strong>Return</strong> — unless the constructor explicitly returns a different object, the new object is returned automatically.</li></ol><p>By convention, constructor function names start with a <strong>capital letter</strong> to distinguish them from regular functions.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Constructor Functions in Action",
+      "code": "function Person(name, age) {\n  // Step 3: 'this' refers to the newly created object\n  this.name = name;\n  this.age = age;\n}\n\n// Methods go on the prototype — shared by ALL instances\nPerson.prototype.greet = function () {\n  return \"Hi, I'm \" + this.name + \" and I'm \" + this.age + \".\";\n};\n\nconst alice = new Person(\"Alice\", 30);\nconst bob = new Person(\"Bob\", 25);\n\nconsole.log(alice.greet()); // \"Hi, I'm Alice and I'm 30.\"\nconsole.log(bob.greet());   // \"Hi, I'm Bob and I'm 25.\"\n\n// Both instances share the SAME greet function\nconsole.log(alice.greet === bob.greet); // true\n\n// The prototype link is set correctly\nconsole.log(Object.getPrototypeOf(alice) === Person.prototype); // true",
+      "explanation": "<code>name</code> and <code>age</code> are <strong>instance properties</strong> — each object gets its own copy. <code>greet</code> is a <strong>prototype method</strong> — it exists once on <code>Person.prototype</code> and is shared by every instance. This is memory-efficient: 1,000 Person objects still only have one <code>greet</code> function.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Prototype Methods — Shared vs Instance",
+      "content": "<p>When you add a method directly inside the constructor with <code>this.method = function() {}</code>, every instance gets its <strong>own copy</strong> of that function. This wastes memory when you have many instances.</p><p>Adding methods to <code>Constructor.prototype</code> instead means there is only <strong>one copy</strong> of the function, shared by all instances through the prototype chain. This is the standard pattern:</p><ul><li><strong>Instance data</strong> (properties that vary per object) → assign with <code>this</code> inside the constructor.</li><li><strong>Shared behaviour</strong> (methods that are the same for every object) → add to <code>Constructor.prototype</code>.</li></ul>"
+    },
+    {
+      "type": "text",
+      "title": "Prototypal Inheritance with Object.create",
+      "content": "<p><strong>Prototypal inheritance</strong> lets one constructor's instances inherit methods from another constructor's prototype. The classic pattern uses <code>Object.create</code> to link the prototypes:</p><ol><li>Define a parent constructor and add methods to its prototype.</li><li>Define a child constructor. Inside it, call the parent constructor with <code>Parent.call(this, args)</code> to initialise parent properties.</li><li>Set <code>Child.prototype = Object.create(Parent.prototype)</code> to link the chain.</li><li>Reset <code>Child.prototype.constructor = Child</code> (so the constructor reference stays correct).</li><li>Add child-specific methods to <code>Child.prototype</code>.</li></ol>"
+    },
+    {
+      "type": "code-example",
+      "title": "Setting Up an Inheritance Chain",
+      "code": "// Parent constructor\nfunction Shape(color) {\n  this.color = color;\n}\nShape.prototype.describe = function () {\n  return \"A \" + this.color + \" shape.\";\n};\n\n// Child constructor\nfunction Circle(color, radius) {\n  Shape.call(this, color);  // Initialise parent properties\n  this.radius = radius;\n}\n\n// Set up inheritance chain\nCircle.prototype = Object.create(Shape.prototype);\nCircle.prototype.constructor = Circle;\n\n// Add child-specific method\nCircle.prototype.area = function () {\n  return Math.PI * this.radius * this.radius;\n};\n\nconst c = new Circle(\"red\", 5);\nconsole.log(c.describe());               // \"A red shape.\"  (inherited)\nconsole.log(c.area().toFixed(2));         // \"78.54\"         (own)\nconsole.log(c instanceof Circle);         // true\nconsole.log(c instanceof Shape);          // true\nconsole.log(c.hasOwnProperty(\"color\"));   // true  (set by Shape.call)\nconsole.log(c.hasOwnProperty(\"describe\")); // false (inherited)",
+      "explanation": "<code>Shape.call(this, color)</code> runs the parent constructor in the context of the new <code>Circle</code> instance, setting <code>this.color</code>. <code>Object.create(Shape.prototype)</code> creates a new object whose [[Prototype]] is <code>Shape.prototype</code>, and we assign that as <code>Circle.prototype</code>. Now the chain is: <code>c → Circle.prototype → Shape.prototype → Object.prototype → null</code>. The <code>instanceof</code> operator confirms that <code>c</code> is recognised as both a <code>Circle</code> and a <code>Shape</code>.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "hasOwnProperty vs Inherited Properties",
+      "content": "<p>Sometimes you need to know whether a property belongs directly to an object or comes from somewhere in the prototype chain. The <code>hasOwnProperty</code> method checks only the object itself — it returns <code>true</code> for <strong>own</strong> properties and <code>false</code> for inherited ones.</p><p>This is especially important when iterating with <code>for...in</code>, which loops over <em>all</em> enumerable properties, including inherited ones. A common pattern is to guard the loop body with <code>hasOwnProperty</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Own vs Inherited Properties",
+      "code": "function Vehicle(make, model) {\n  this.make = make;\n  this.model = model;\n}\nVehicle.prototype.type = \"vehicle\";\nVehicle.prototype.start = function () {\n  return this.make + \" \" + this.model + \" is starting.\";\n};\n\nconst car = new Vehicle(\"Toyota\", \"Corolla\");\n\n// hasOwnProperty distinguishes own from inherited\nconsole.log(car.hasOwnProperty(\"make\"));   // true  — own\nconsole.log(car.hasOwnProperty(\"type\"));   // false — inherited\nconsole.log(car.hasOwnProperty(\"start\"));  // false — inherited\n\n// for...in without guard — includes inherited enumerable properties\nconsole.log(\"\\nAll enumerable properties (for...in):\");\nfor (const key in car) {\n  console.log(\" \", key, car.hasOwnProperty(key) ? \"(own)\" : \"(inherited)\");\n}\n\n// Safer: only own properties\nconsole.log(\"\\nOwn properties only:\");\nfor (const key in car) {\n  if (car.hasOwnProperty(key)) {\n    console.log(\" \", key, \"=\", car[key]);\n  }\n}\n\n// Modern alternative: Object.keys returns only own enumerable keys\nconsole.log(\"\\nObject.keys:\", Object.keys(car));",
+      "explanation": "<code>make</code> and <code>model</code> are own properties — they were assigned with <code>this</code> inside the constructor. <code>type</code> and <code>start</code> live on <code>Vehicle.prototype</code> so they are inherited. The <code>for...in</code> loop visits all of them, but <code>Object.keys</code> returns only the own enumerable properties. Using <code>hasOwnProperty</code> inside <code>for...in</code> is the traditional guard; using <code>Object.keys</code> or <code>Object.entries</code> is the modern alternative.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Don't Modify Built-in Prototypes",
+      "content": "You <em>can</em> add methods to built-in prototypes like <code>Array.prototype</code> or <code>Object.prototype</code>, but you <strong>should not</strong>. Modifying built-in prototypes can:<ul><li>Break third-party libraries that rely on standard behaviour.</li><li>Cause naming collisions if a future JavaScript version adds a method with the same name.</li><li>Make <code>for...in</code> loops behave unexpectedly.</li></ul>This practice is sometimes called <strong>monkey-patching</strong> and is widely considered an anti-pattern. Define your own constructors and prototypes instead."
+    },
+    {
+      "type": "predict",
+      "title": "What Gets Logged?",
+      "code": "function Robot(name) {\n  this.name = name;\n}\nRobot.prototype.greet = function () {\n  return \"I am \" + this.name;\n};\n\nconst r1 = new Robot(\"Alpha\");\nconst r2 = new Robot(\"Beta\");\n\nRobot.prototype.greet = function () {\n  return \"Beep! I am \" + this.name;\n};\n\nconsole.log(r1.greet());\nconsole.log(r2.greet());",
+      "answer": "Beep! I am Alpha\nBeep! I am Beta",
+      "explanation": "Both <code>r1</code> and <code>r2</code> delegate to <code>Robot.prototype</code> for the <code>greet</code> method. When we reassign <code>Robot.prototype.greet</code> to a new function, <strong>both</strong> instances see the change immediately — because they don't have their own <code>greet</code>, they look it up on the shared prototype every time. This demonstrates prototype delegation: the method is not copied onto instances, it is found via the live prototype link."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build an Inheritance Hierarchy",
+      "prompt": "Create a constructor function <code>Animal</code> that takes <code>name</code> and <code>sound</code> and stores them as instance properties. Add a method <code>speak</code> to <code>Animal.prototype</code> that returns a string like <code>\"Rex says Woof!\"</code>.<br><br>Then create a constructor <code>Dog</code> that inherits from <code>Animal</code>. <code>Dog</code> should take <code>name</code> and <code>breed</code>, call <code>Animal</code> with the sound <code>\"Woof\"</code>, and store <code>breed</code> as its own property. Add a method <code>fetch</code> to <code>Dog.prototype</code> that returns <code>\"name fetches the ball!\"</code>.<br><br>Create a <code>Dog</code> instance and log the results of calling both <code>speak()</code> and <code>fetch()</code>. Also log whether <code>breed</code> is an own property and whether <code>speak</code> is an own property.",
+      "starterCode": "// Define Animal constructor\n\n\n// Add speak to Animal.prototype\n\n\n// Define Dog constructor (inherits from Animal)\n\n\n// Set up the prototype chain\n\n\n// Add fetch to Dog.prototype\n\n\n// Create a Dog and test it\n",
+      "validation": {
+        "expectedOutput": "Rex says Woof!\nRex fetches the ball!\ntrue\nfalse",
+        "mustInclude": ["function Animal", "function Dog", "Animal.call", "Object.create", "prototype", "hasOwnProperty"]
+      },
+      "hints": [
+        "Start with: function Animal(name, sound) { this.name = name; this.sound = sound; }",
+        "Animal.prototype.speak = function() { return this.name + ' says ' + this.sound + '!'; };",
+        "In Dog, call the parent: Animal.call(this, name, 'Woof'); then set this.breed = breed;",
+        "Link prototypes: Dog.prototype = Object.create(Animal.prototype); Dog.prototype.constructor = Dog;",
+        "Test: const rex = new Dog('Rex', 'Labrador'); console.log(rex.speak()); console.log(rex.fetch());"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does JavaScript do when you access a property that doesn't exist on an object?",
+          "options": [
+            "It throws a ReferenceError immediately",
+            "It returns null",
+            "It follows the prototype chain looking for the property",
+            "It creates the property with a value of undefined"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which of the following correctly describes what the 'new' keyword does?",
+          "options": [
+            "It copies all methods from the prototype onto the new object",
+            "It creates a new object, links its prototype, binds 'this', and returns the object",
+            "It creates a new scope and executes the function inside it",
+            "It converts a regular function into an arrow function"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Why should you add shared methods to Constructor.prototype instead of inside the constructor with this.method = function() {}?",
+          "options": [
+            "Methods on the prototype run faster than instance methods",
+            "Instance methods cannot access 'this'",
+            "Prototype methods are stored once in memory and shared by all instances",
+            "JavaScript does not allow assigning functions to 'this'"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned that every JavaScript object has a hidden [[Prototype]] link forming a <strong>prototype chain</strong>. When a property isn't found on an object, JavaScript walks up the chain until it finds the property or reaches <code>null</code>. Constructor functions paired with the <code>new</code> keyword create objects and automatically link them to <code>Constructor.prototype</code>. Shared methods belong on the prototype (one copy in memory), while instance-specific data is assigned with <code>this</code> inside the constructor. You can set up inheritance chains with <code>Object.create</code> and <code>Parent.call(this)</code>, and distinguish own from inherited properties using <code>hasOwnProperty</code>.",
+  "nextLesson": 32
+}

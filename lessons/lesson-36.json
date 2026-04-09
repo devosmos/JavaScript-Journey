@@ -1,0 +1,159 @@
+{
+  "id": 36,
+  "slug": "async-await",
+  "title": "Async/Await",
+  "phase": 4,
+  "group": "Async & OOP",
+  "bloomLevel": "Apply",
+  "prerequisites": [35],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Declare async functions and explain why they always return a Promise",
+    "Use the await keyword to pause execution until a Promise settles",
+    "Handle errors in async functions using try/catch blocks",
+    "Distinguish between sequential and parallel await patterns and choose the appropriate one",
+    "Use for await...of to iterate over asynchronous data sources",
+    "Identify and avoid common async/await pitfalls such as forgetting await and unnecessary async wrappers"
+  ],
+  "review": ["Promises", "try/catch", "functions"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Async Functions",
+      "content": "<p>In the previous lesson you chained <code>.then()</code> calls to work with Promises. Async/await is <strong>syntactic sugar</strong> built on top of Promises that lets you write asynchronous code that <em>reads</em> like synchronous code.</p><p>You create an async function by placing the <code>async</code> keyword before the function declaration. An async function <strong>always returns a Promise</strong>, even if you return a plain value — JavaScript wraps it in <code>Promise.resolve()</code> automatically.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Declaring Async Functions",
+      "code": "// Function declaration\nasync function greet() {\n  return \"Hello!\";\n}\n\n// The return value is wrapped in a Promise\ngreet().then(function (message) {\n  console.log(message); // \"Hello!\"\n});\n\n// Arrow function form\nconst greetArrow = async () => \"Hi there!\";\n\ngreetArrow().then(function (msg) {\n  console.log(msg); // \"Hi there!\"\n});\n\n// Returning a Promise explicitly works the same way\nasync function fetchNumber() {\n  return Promise.resolve(42);\n}\n\nfetchNumber().then(function (num) {\n  console.log(\"Number:\", num); // \"Number: 42\"\n});",
+      "explanation": "<code>greet()</code> returns the string <code>\"Hello!\"</code>, but because the function is <code>async</code>, that string is automatically wrapped in a fulfilled Promise. You can use <code>.then()</code> on the result just like any other Promise. The arrow function form works the same way — just add <code>async</code> before the parameter list.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Async Functions Always Return a Promise",
+      "content": "No matter what you <code>return</code> from an <code>async</code> function — a number, a string, an object, or even <code>undefined</code> — the actual return value is always a <strong>Promise</strong> that resolves to that value. If you throw inside an async function, the returned Promise is <strong>rejected</strong> with that error. This is why async/await and <code>.then()</code>/<code>.catch()</code> are fully interchangeable."
+    },
+    {
+      "type": "text",
+      "title": "The await Keyword",
+      "content": "<p>The <code>await</code> keyword can only be used <strong>inside an async function</strong> (or at the top level of a module). It pauses the function's execution until the awaited Promise settles, then returns the resolved value.</p><p>Think of <code>await</code> as saying: <em>\"Wait here until this Promise resolves, then give me the result.\"</em></p><p>If the awaited Promise rejects, <code>await</code> throws the rejection reason — which you can catch with <code>try/catch</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Using await to Unwrap Promises",
+      "code": "function fetchUser(id) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      resolve({ id: id, name: \"Alice\" });\n    }, 800);\n  });\n}\n\nfunction fetchPosts(userName) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      resolve([userName + \"'s Post 1\", userName + \"'s Post 2\"]);\n    }, 500);\n  });\n}\n\nasync function showUserPosts() {\n  console.log(\"Fetching user...\");\n  const user = await fetchUser(1);       // Pause until resolved\n  console.log(\"User:\", user.name);\n\n  console.log(\"Fetching posts...\");\n  const posts = await fetchPosts(user.name); // Pause again\n  console.log(\"Posts:\", posts);\n}\n\nshowUserPosts();",
+      "explanation": "Without async/await this would require chaining <code>.then()</code> calls. Here, <code>await fetchUser(1)</code> pauses <code>showUserPosts</code> until the Promise resolves, then stores the result in <code>user</code>. The second <code>await</code> works the same way for posts. The code reads top-to-bottom, just like synchronous code.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Error Handling with try/catch",
+      "content": "<p>When an awaited Promise rejects, it <strong>throws</strong> the rejection reason just like a regular <code>throw</code> statement. This means you can use standard <code>try/catch</code> blocks to handle async errors — no more separate <code>.catch()</code> chains.</p><p>You can also add a <code>finally</code> block for cleanup, which runs regardless of success or failure.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "try/catch in Async Functions",
+      "code": "function fetchData(shouldFail) {\n  return new Promise(function (resolve, reject) {\n    setTimeout(function () {\n      if (shouldFail) {\n        reject(new Error(\"Network error\"));\n      } else {\n        resolve({ status: 200, data: \"Success!\" });\n      }\n    }, 600);\n  });\n}\n\nasync function loadData() {\n  console.log(\"Loading...\");\n  try {\n    const result = await fetchData(true); // Change to false to see success\n    console.log(\"Data:\", result.data);\n  } catch (err) {\n    console.log(\"Caught error:\", err.message);\n  } finally {\n    console.log(\"Request finished (success or failure).\");\n  }\n}\n\nloadData();",
+      "explanation": "When <code>fetchData(true)</code> rejects, <code>await</code> throws the error, and the <code>catch</code> block handles it — exactly like synchronous try/catch. The <code>finally</code> block runs regardless. Try changing <code>true</code> to <code>false</code> to see the success path. This pattern replaces <code>.then().catch().finally()</code> with something more familiar.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Sequential vs Parallel Await",
+      "content": "<p>A common performance mistake is using <code>await</code> in sequence when the operations are <strong>independent</strong>. Each <code>await</code> pauses the function, so sequential awaits add up their wait times. When operations don't depend on each other, run them in parallel with <code>Promise.all</code>.</p>"
+    },
+    {
+      "type": "predict",
+      "title": "Sequential vs Parallel Timing",
+      "code": "function delay(label, ms) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      resolve(label);\n    }, ms);\n  });\n}\n\nasync function sequential() {\n  const start = Date.now();\n  const a = await delay(\"A\", 1000);\n  const b = await delay(\"B\", 1000);\n  const elapsed = Date.now() - start;\n  console.log(\"Sequential:\", a, b, \"~\" + elapsed + \"ms\");\n}\n\nasync function parallel() {\n  const start = Date.now();\n  const [a, b] = await Promise.all([\n    delay(\"A\", 1000),\n    delay(\"B\", 1000)\n  ]);\n  const elapsed = Date.now() - start;\n  console.log(\"Parallel:\", a, b, \"~\" + elapsed + \"ms\");\n}\n\nsequential();\nparallel();",
+      "answer": "Parallel: A B ~1000ms\nSequential: A B ~2000ms",
+      "explanation": "Both functions are called without <code>await</code>, so they run concurrently. <code>parallel()</code> finishes first (~1000ms) because <code>Promise.all</code> starts both delays at the same time. <code>sequential()</code> finishes second (~2000ms) because each <code>await</code> pauses until the previous one settles, making the delays run back-to-back. Use <code>Promise.all</code> with <code>await</code> whenever the operations are independent of each other."
+    },
+    {
+      "type": "code-example",
+      "title": "Parallel Requests with Promise.all and await",
+      "code": "function fetchItem(name, ms) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      console.log(name + \" fetched\");\n      resolve({ name: name, ms: ms });\n    }, ms);\n  });\n}\n\nasync function loadDashboard() {\n  console.log(\"Loading dashboard...\");\n\n  // All three requests start at the same time\n  const [user, notifications, feed] = await Promise.all([\n    fetchItem(\"User\", 300),\n    fetchItem(\"Notifications\", 500),\n    fetchItem(\"Feed\", 400)\n  ]);\n\n  console.log(\"Dashboard ready:\", user.name, notifications.name, feed.name);\n}\n\nloadDashboard();",
+      "explanation": "All three <code>fetchItem</code> calls start immediately because we pass their Promises into <code>Promise.all</code> before awaiting. The <code>await</code> pauses until all three resolve. The destructured results arrive in the same order as the Promises — <code>[user, notifications, feed]</code> — regardless of which finished first.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Async Iteration with for await...of",
+      "content": "<p>Sometimes you need to consume data that arrives <strong>piece by piece</strong> over time — for example, reading lines from a file stream or receiving messages from a WebSocket. JavaScript provides <code>for await...of</code> for iterating over <strong>async iterables</strong> — objects that produce Promises one at a time.</p><p>An async iterable implements <code>Symbol.asyncIterator</code>. The loop awaits each value before moving to the next iteration.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "for await...of with an Async Generator",
+      "code": "// An async generator produces values over time\nasync function* asyncCounter(max) {\n  for (let i = 1; i <= max; i++) {\n    // Simulate an async delay between values\n    await new Promise(function (resolve) {\n      setTimeout(resolve, 500);\n    });\n    yield i;\n  }\n}\n\nasync function main() {\n  console.log(\"Counting asynchronously:\");\n\n  for await (const num of asyncCounter(4)) {\n    console.log(\"Received:\", num);\n  }\n\n  console.log(\"Done!\");\n}\n\nmain();",
+      "explanation": "The <code>async function*</code> syntax creates an <strong>async generator</strong> — a function that can <code>yield</code> values with async pauses between them. The <code>for await...of</code> loop waits for each yielded value before proceeding. You'll see each number appear with a 500ms gap. This pattern is powerful for streaming data, paginated APIs, or any scenario where data arrives incrementally.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Common Patterns and Pitfalls",
+      "content": "<p>Async/await is elegant, but there are a few traps to watch out for:</p><ul><li><strong>Forgetting <code>await</code></strong> — Without <code>await</code>, you get a <em>Promise object</em> instead of its resolved value. This is a silent bug because the code doesn't throw an error; it just behaves unexpectedly.</li><li><strong>Unnecessary <code>async</code></strong> — If a function simply returns another Promise without doing anything else, wrapping it in <code>async</code> and using <code>await</code> adds overhead for no benefit.</li><li><strong>Top-level <code>await</code></strong> — <code>await</code> only works inside <code>async</code> functions (or at the top level of ES modules). In a regular script, you need to wrap your code in an async IIFE or call an async function.</li></ul>"
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Forgetting await Is a Silent Bug",
+      "content": "If you forget <code>await</code> before a Promise, you get the <strong>Promise object itself</strong> instead of its resolved value. Since a Promise is truthy, conditions like <code>if (result)</code> will pass even though <code>result</code> is not the data you expected. Always double-check that every Promise you depend on has an <code>await</code> (or is passed to <code>Promise.all</code>)."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Retry with Async/Await",
+      "prompt": "Write an async function <code>retry(asyncFn, maxRetries)</code> that calls <code>asyncFn()</code> (a function that returns a Promise). If the call rejects, retry up to <code>maxRetries</code> times. On each attempt, log <code>\"Attempt X...\"</code> (where X starts at 1). If it succeeds, return the resolved value. If all attempts fail, throw the last error.<br><br>Test with the provided <code>unstableFetch</code> that fails randomly. Call <code>retry(unstableFetch, 5)</code> and log the result or catch the final error.",
+      "starterCode": "// Simulates an unreliable network call\nlet attempt = 0;\nfunction unstableFetch() {\n  attempt++;\n  return new Promise(function (resolve, reject) {\n    setTimeout(function () {\n      if (attempt < 3) {\n        reject(new Error(\"Network timeout\"));\n      } else {\n        resolve({ data: \"Response OK\" });\n      }\n    }, 300);\n  });\n}\n\nasync function retry(asyncFn, maxRetries) {\n  // Your code here\n}\n\n// Test:\nretry(unstableFetch, 5)\n  .then(function (result) {\n    console.log(\"Success:\", result);\n  })\n  .catch(function (err) {\n    console.log(\"All retries failed:\", err.message);\n  });\n",
+      "validation": {
+        "expectedOutput": "Attempt 1...\nAttempt 2...\nAttempt 3...\nSuccess: { data: \"Response OK\" }",
+        "mustInclude": ["async", "await", "try", "catch"]
+      },
+      "hints": [
+        "Use a for loop from 1 to maxRetries inside the async function.",
+        "Inside the loop, wrap the await call in try/catch. On success, return the value immediately.",
+        "On failure, log the attempt and store the error. If it's the last attempt, throw the error.",
+        "Full solution:\nasync function retry(asyncFn, maxRetries) {\n  let lastError;\n  for (let i = 1; i <= maxRetries; i++) {\n    console.log(\"Attempt \" + i + \"...\");\n    try {\n      const result = await asyncFn();\n      return result;\n    } catch (err) {\n      lastError = err;\n    }\n  }\n  throw lastError;\n}"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does an async function return if you write `return 5;` inside it?",
+          "options": [
+            "The number 5",
+            "A Promise that resolves to 5",
+            "undefined",
+            "A Promise that resolves to undefined"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What happens if you forget to use `await` before a Promise inside an async function?",
+          "options": [
+            "JavaScript automatically awaits it for you",
+            "A syntax error is thrown",
+            "You get the Promise object instead of its resolved value",
+            "The function returns undefined"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which approach runs two independent async operations in the least total time?",
+          "options": [
+            "const a = await fetchA(); const b = await fetchB();",
+            "const [a, b] = await Promise.all([fetchA(), fetchB()]);",
+            "const a = await fetchA(); await fetchB().then(b => b);",
+            "All three take the same amount of time"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You learned that async functions always return a Promise and that the await keyword pauses execution until a Promise settles, letting you write asynchronous code that reads like synchronous code. You used try/catch blocks to handle errors in async functions — replacing .then().catch() chains with familiar control flow. You discovered the critical difference between sequential and parallel await: sequential awaits add up wait times, while Promise.all with await runs independent operations concurrently. You saw for await...of for iterating over async data sources. Finally, you identified common pitfalls: forgetting await silently produces Promise objects instead of values, unnecessary async wrappers add overhead, and top-level await requires an ES module or an async wrapper function.",
+  "nextLesson": 37
+}

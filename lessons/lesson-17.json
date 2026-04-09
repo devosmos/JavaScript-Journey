@@ -1,0 +1,139 @@
+{
+  "id": 17,
+  "slug": "json-and-data-exchange",
+  "title": "JSON & Data Exchange",
+  "phase": 2,
+  "group": "Functions & Data Structures",
+  "bloomLevel": "Understand",
+  "prerequisites": [15],
+  "estimatedMinutes": 20,
+  "objectives": [
+    "Explain what JSON is and how it differs from JavaScript objects",
+    "Identify JSON syntax rules including required double quotes and disallowed features",
+    "Convert JavaScript values to JSON strings using JSON.stringify() with optional formatting",
+    "Parse JSON strings into JavaScript values using JSON.parse()",
+    "Describe the limitations of JSON round-tripping for types like Date, undefined, and functions",
+    "Use JSON-based deep cloning and recognize structuredClone as the modern alternative"
+  ],
+  "review": ["objects", "arrays", "strings"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Is JSON?",
+      "content": "<p><strong>JSON</strong> (JavaScript Object Notation) is a lightweight <strong>text-based data interchange format</strong>. It is used to send and receive data between servers and web applications, store configuration files, and much more.</p><p>Although JSON's syntax was inspired by JavaScript object literals, JSON is <strong>not JavaScript</strong>. It is a language-independent format supported by virtually every programming language — Python, Java, C#, Go, and others all have built-in JSON support.</p><p>A JSON document is always a <strong>string</strong>. When you receive JSON from an API, you receive text that must be <em>parsed</em> into a JavaScript value before you can work with it. When you need to send data, you <em>serialize</em> (stringify) a JavaScript value into JSON text.</p>"
+    },
+    {
+      "type": "text",
+      "title": "JSON Syntax Rules",
+      "content": "<p>JSON looks a lot like a JavaScript object literal, but it has <strong>stricter rules</strong>:</p><ul><li><strong>Keys must be double-quoted strings</strong> — <code>\"name\"</code> is valid, <code>name</code> or <code>'name'</code> is not.</li><li><strong>Strings must use double quotes</strong> — <code>\"hello\"</code> is valid, <code>'hello'</code> is not.</li><li><strong>No trailing commas</strong> — the last item in an array or object must not be followed by a comma.</li><li><strong>No comments</strong> — <code>//</code> and <code>/* */</code> are not allowed.</li><li><strong>No functions or methods</strong> — only data, no executable code.</li><li><strong>No <code>undefined</code></strong> — only <code>null</code> is supported as an empty value.</li></ul><p>The six types allowed in JSON are: <strong>string</strong>, <strong>number</strong>, <strong>boolean</strong> (<code>true</code>/<code>false</code>), <strong>null</strong>, <strong>object</strong> (curly braces), and <strong>array</strong> (square brackets).</p><table><tr><th>Feature</th><th>JavaScript Object</th><th>JSON</th></tr><tr><td>Keys</td><td>Unquoted or quoted</td><td>Double-quoted only</td></tr><tr><td>Strings</td><td>Single or double quotes</td><td>Double quotes only</td></tr><tr><td>Trailing commas</td><td>Allowed</td><td>Not allowed</td></tr><tr><td>Comments</td><td>Allowed</td><td>Not allowed</td></tr><tr><td>Functions</td><td>Allowed</td><td>Not allowed</td></tr><tr><td>undefined</td><td>Allowed</td><td>Not allowed</td></tr></table>"
+    },
+    {
+      "type": "code-example",
+      "title": "JSON.stringify() — Objects to JSON Strings",
+      "code": "const user = {\n  name: \"Alice\",\n  age: 28,\n  isAdmin: true,\n  hobbies: [\"reading\", \"hiking\"]\n};\n\n// Basic stringify\nconst jsonString = JSON.stringify(user);\nconsole.log(jsonString);\n// '{\"name\":\"Alice\",\"age\":28,\"isAdmin\":true,\"hobbies\":[\"reading\",\"hiking\"]}'\nconsole.log(typeof jsonString); // \"string\"\n\n// Pretty-printed with 2-space indentation\nconst pretty = JSON.stringify(user, null, 2);\nconsole.log(pretty);\n// {\n//   \"name\": \"Alice\",\n//   \"age\": 28,\n//   \"isAdmin\": true,\n//   \"hobbies\": [\n//     \"reading\",\n//     \"hiking\"\n//   ]\n// }\n\n// Replacer function — filter or transform values\nconst filtered = JSON.stringify(user, (key, value) => {\n  if (key === \"age\") return undefined; // omit this property\n  return value;\n}, 2);\nconsole.log(filtered);\n// {\n//   \"name\": \"Alice\",\n//   \"isAdmin\": true,\n//   \"hobbies\": [\n//     \"reading\",\n//     \"hiking\"\n//   ]\n// }",
+      "explanation": "<code>JSON.stringify(value, replacer, space)</code> converts a JavaScript value into a JSON string. The optional <strong>second argument</strong> is a <em>replacer</em> — either an array of property names to include, or a function that can filter or transform values (returning <code>undefined</code> omits a property). The optional <strong>third argument</strong> controls indentation for readable output — pass a number of spaces or a string like <code>\"\\t\"</code>.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "JSON.parse() — JSON Strings to Objects",
+      "code": "const jsonText = '{\"title\":\"JavaScript Journey: Zero to Hero\",\"lessons\":16,\"active\":true}';\n\n// Parse the JSON string into a JavaScript object\nconst course = JSON.parse(jsonText);\nconsole.log(course.title);   // \"JavaScript Journey: Zero to Hero\"\nconsole.log(course.lessons); // 16\nconsole.log(course.active);  // true\nconsole.log(typeof course);  // \"object\"\n\n// Parsing an array\nconst jsonArray = '[1, 2, 3, \"four\", null]';\nconst arr = JSON.parse(jsonArray);\nconsole.log(arr); // [1, 2, 3, \"four\", null]\n\n// Reviver function — transform values during parsing\nconst eventJson = '{\"name\":\"Launch\",\"date\":\"2025-06-15T10:00:00.000Z\"}';\nconst event = JSON.parse(eventJson, (key, value) => {\n  if (key === \"date\") return new Date(value);\n  return value;\n});\nconsole.log(event.date instanceof Date); // true\nconsole.log(event.date.getFullYear());   // 2025",
+      "explanation": "<code>JSON.parse(text, reviver)</code> converts a JSON string into a JavaScript value. If the string is not valid JSON, it throws a <code>SyntaxError</code>. The optional <strong>reviver</strong> function is called for every key-value pair and lets you transform values during parsing — commonly used to convert date strings back into <code>Date</code> objects.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Warning — Data Lost in JSON Round-Trips",
+      "content": "Several JavaScript types <strong>cannot survive</strong> a <code>JSON.stringify()</code> → <code>JSON.parse()</code> round-trip:<br><br><code>const data = {</code><br><code>&nbsp;&nbsp;date: new Date(),         // becomes a string</code><br><code>&nbsp;&nbsp;regex: /abc/g,            // becomes {}</code><br><code>&nbsp;&nbsp;func: function() {},      // removed entirely</code><br><code>&nbsp;&nbsp;undef: undefined,         // removed entirely</code><br><code>&nbsp;&nbsp;inf: Infinity,            // becomes null</code><br><code>&nbsp;&nbsp;nan: NaN                  // becomes null</code><br><code>};</code><br><br><code>Date</code> objects become strings, <code>undefined</code> and functions are silently dropped, and special numbers like <code>Infinity</code> and <code>NaN</code> become <code>null</code>. Always be aware of these limitations when converting data to JSON."
+    },
+    {
+      "type": "code-example",
+      "title": "What Gets Lost in JSON",
+      "code": "const original = {\n  name: \"Test\",\n  date: new Date(\"2025-01-15\"),\n  pattern: /abc/gi,\n  greet: function() { return \"hi\"; },\n  nothing: undefined,\n  count: NaN,\n  big: Infinity\n};\n\nconsole.log(\"Original:\");\nconsole.log(\"date:\", original.date instanceof Date);     // true\nconsole.log(\"greet:\", typeof original.greet);             // \"function\"\nconsole.log(\"nothing:\", original.nothing);                // undefined\nconsole.log(\"count:\", original.count);                    // NaN\n\nconst roundTripped = JSON.parse(JSON.stringify(original));\n\nconsole.log(\"\\nAfter JSON round-trip:\");\nconsole.log(\"date:\", typeof roundTripped.date);           // \"string\" (not Date!)\nconsole.log(\"pattern:\", JSON.stringify(roundTripped.pattern)); // {}\nconsole.log(\"greet:\", roundTripped.greet);                // undefined (removed)\nconsole.log(\"nothing:\", roundTripped.nothing);            // undefined (removed)\nconsole.log(\"count:\", roundTripped.count);                // null\nconsole.log(\"big:\", roundTripped.big);                    // null\n\nconsole.log(\"\\nKeys that survived:\", Object.keys(roundTripped));\n// [\"name\", \"date\", \"pattern\", \"count\", \"big\"]  — greet & nothing are gone",
+      "explanation": "This example demonstrates exactly what <code>JSON.stringify()</code> does to types it doesn't natively support. <code>Date</code> becomes an ISO string, <code>RegExp</code> becomes an empty object, <strong>functions</strong> and <code>undefined</code> are silently removed, and <code>NaN</code>/<code>Infinity</code> become <code>null</code>. These silent data losses are a common source of bugs.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Deep Cloning with JSON & structuredClone",
+      "code": "// Deep clone using JSON (the classic trick)\nconst original = {\n  name: \"Alice\",\n  scores: [95, 88, 72],\n  address: { city: \"Portland\", state: \"OR\" }\n};\n\nconst jsonClone = JSON.parse(JSON.stringify(original));\njsonClone.scores.push(100);\njsonClone.address.city = \"Seattle\";\n\nconsole.log(\"Original scores:\", original.scores);  // [95, 88, 72] — unchanged!\nconsole.log(\"Clone scores:\", jsonClone.scores);     // [95, 88, 72, 100]\nconsole.log(\"Original city:\", original.address.city); // \"Portland\" — unchanged!\nconsole.log(\"Clone city:\", jsonClone.address.city);   // \"Seattle\"\n\n// Modern alternative: structuredClone (recommended)\nconst betterClone = structuredClone(original);\nbetterClone.scores.push(55);\nconsole.log(\"Original scores:\", original.scores);     // [95, 88, 72] — still safe\nconsole.log(\"Better clone scores:\", betterClone.scores); // [95, 88, 72, 55]\n\n// structuredClone handles Dates correctly!\nconst withDate = { event: \"Launch\", when: new Date(\"2025-06-15\") };\nconst dateClone = structuredClone(withDate);\nconsole.log(dateClone.when instanceof Date); // true (preserved!)",
+      "explanation": "<code>JSON.parse(JSON.stringify(obj))</code> is a classic trick for creating a <strong>deep copy</strong> — a fully independent clone where nested objects are also copied. However, it loses Dates, functions, and other non-JSON types. The modern <code>structuredClone(obj)</code> function (available in all modern browsers and Node.js 17+) is a better choice: it handles Dates, RegExps, Maps, Sets, and more.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Tip — Prefer structuredClone for Deep Copies",
+      "content": "The <code>JSON.parse(JSON.stringify(obj))</code> deep-clone trick was popular for years, but <code>structuredClone(obj)</code> is now the recommended approach. It's built into the platform, handles more types (Date, Map, Set, ArrayBuffer, etc.), and doesn't silently drop data.<br><br><code>const clone = structuredClone(original);</code><br><br>The only thing <code>structuredClone</code> cannot copy is <strong>functions</strong> — it will throw an error if the object contains any. If you need to clone objects with functions, you'll need a custom solution."
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — JSON Gotcha",
+      "code": "const input = {\n  a: 1,\n  b: undefined,\n  c: function() { return 2; },\n  d: [3, undefined, 4]\n};\n\nconst output = JSON.parse(JSON.stringify(input));\nconsole.log(Object.keys(output));\nconsole.log(output.d);",
+      "answer": "[\"a\", \"d\"]\n[3, null, 4]",
+      "explanation": "Properties with <code>undefined</code> or function values are <strong>removed entirely</strong> from the JSON output, so <code>b</code> and <code>c</code> disappear — only <code>a</code> and <code>d</code> survive as keys.<br><br>Inside arrays, <code>undefined</code> is replaced with <code>null</code> (rather than being removed) because arrays need to preserve their index positions. So <code>[3, undefined, 4]</code> becomes <code>[3, null, 4]</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Parse & Transform API Data",
+      "prompt": "Write a function called <code>transformResponse</code> that takes a JSON <strong>string</strong> representing an API response and returns an array of simplified product objects.<br><br>The input JSON has this shape:<br><code>{\"status\":\"ok\",\"results\":[{\"id\":1,\"productName\":\"Widget\",\"priceCents\":1999,\"inStock\":true}, ...]}</code><br><br>Your function should:<ol><li>Parse the JSON string.</li><li>Extract the <code>results</code> array.</li><li>Return a new array where each product has only: <code>name</code> (renamed from <code>productName</code>), <code>price</code> (converted from cents to dollars, e.g. 1999 → 19.99), and <code>available</code> (renamed from <code>inStock</code>).</li></ol>",
+      "starterCode": "function transformResponse(jsonString) {\n  // Your code here\n}\n\n// Test your solution:\nconst apiResponse = JSON.stringify({\n  status: \"ok\",\n  results: [\n    { id: 1, productName: \"Widget\", priceCents: 1999, inStock: true },\n    { id: 2, productName: \"Gadget\", priceCents: 4500, inStock: false },\n    { id: 3, productName: \"Doohickey\", priceCents: 750, inStock: true }\n  ]\n});\n\nconsole.log(transformResponse(apiResponse));\n// [\n//   { name: \"Widget\", price: 19.99, available: true },\n//   { name: \"Gadget\", price: 45, available: false },\n//   { name: \"Doohickey\", price: 7.5, available: true }\n// ]",
+      "validation": {
+        "tests": [
+          "typeof transformResponse === 'function'",
+          "Array.isArray(transformResponse('{\"status\":\"ok\",\"results\":[]}'))",
+          "transformResponse('{\"status\":\"ok\",\"results\":[{\"id\":1,\"productName\":\"A\",\"priceCents\":1000,\"inStock\":true}]}').length === 1",
+          "transformResponse('{\"status\":\"ok\",\"results\":[{\"id\":1,\"productName\":\"A\",\"priceCents\":1000,\"inStock\":true}]}')[0].name === 'A'",
+          "transformResponse('{\"status\":\"ok\",\"results\":[{\"id\":1,\"productName\":\"A\",\"priceCents\":1999,\"inStock\":true}]}')[0].price === 19.99",
+          "transformResponse('{\"status\":\"ok\",\"results\":[{\"id\":1,\"productName\":\"A\",\"priceCents\":1000,\"inStock\":false}]}')[0].available === false",
+          "transformResponse('{\"status\":\"ok\",\"results\":[{\"id\":1,\"productName\":\"A\",\"priceCents\":1000,\"inStock\":true}]}')[0].id === undefined"
+        ]
+      },
+      "hints": [
+        "Start by parsing: <code>const data = JSON.parse(jsonString);</code>",
+        "Use <code>data.results.map()</code> to transform each product.",
+        "Convert cents to dollars: <code>priceCents / 100</code>.",
+        "Return a new object with renamed keys: <code>{ name: item.productName, price: item.priceCents / 100, available: item.inStock }</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Which of the following is <strong>valid JSON</strong>?",
+          "options": [
+            "{name: \"Alice\", age: 28}",
+            "{\"name\": \"Alice\", \"age\": 28,}",
+            "{\"name\": \"Alice\", \"age\": 28}",
+            "{'name': 'Alice', 'age': 28}"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What happens when you call <code>JSON.stringify({ a: undefined, b: function(){} })</code>?",
+          "options": [
+            "It throws a TypeError",
+            "It returns '{\"a\":null,\"b\":null}'",
+            "It returns '{}'",
+            "It returns '{\"a\":undefined}'"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What is the main advantage of <code>structuredClone(obj)</code> over <code>JSON.parse(JSON.stringify(obj))</code> for deep cloning?",
+          "options": [
+            "structuredClone is faster for small objects",
+            "structuredClone can clone functions",
+            "structuredClone correctly preserves types like Date, Map, and Set",
+            "structuredClone produces a JSON string as output"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "JSON is a text-based data interchange format with stricter syntax than JavaScript objects — requiring double-quoted keys, no trailing commas, no comments, and no functions. Use JSON.stringify() to convert JavaScript values to JSON strings (with optional pretty-printing and filtering) and JSON.parse() to convert JSON strings back into JavaScript values. Be aware that types like Date, undefined, functions, and special numbers are lost or changed during JSON round-trips. For deep cloning, prefer the modern structuredClone() over the classic JSON.parse(JSON.stringify()) trick.",
+  "nextLesson": 18
+}

@@ -1,0 +1,163 @@
+{
+  "id": 15,
+  "slug": "objects",
+  "title": "Objects",
+  "phase": 2,
+  "group": "Functions & Data Structures",
+  "bloomLevel": "Apply",
+  "prerequisites": [13],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Create objects using literal syntax with properties and methods",
+    "Access and modify properties using dot notation and bracket notation",
+    "Add, update, and delete object properties dynamically",
+    "Define object methods and understand basic usage of the this keyword",
+    "Use computed property names, property shorthand, and method shorthand syntax",
+    "Iterate over objects with Object.keys(), Object.values(), Object.entries(), and use Object.assign() and spread syntax",
+    "Control mutability with Object.freeze() and Object.seal()",
+    "Check for property existence using the in operator and hasOwnProperty()"
+  ],
+  "review": ["arrays", "functions", "reference types"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Is an Object?",
+      "content": "<p>An <strong>object</strong> is a collection of <strong>key–value pairs</strong>. Each key (also called a <strong>property name</strong>) is a string (or Symbol), and each value can be any type — a number, string, boolean, array, function, or even another object.</p><p>While arrays store ordered lists accessed by numeric index, objects store <strong>named</strong> data accessed by descriptive keys. This makes them perfect for representing real-world entities like a user, a product, or a configuration.</p><p>Objects are the backbone of JavaScript — almost everything in the language is built on them.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Object Literals — Creating Objects",
+      "code": "// Object literal syntax\nconst user = {\n  name: \"Alice\",\n  age: 28,\n  isAdmin: false,\n  hobbies: [\"reading\", \"hiking\", \"coding\"],\n  address: {\n    city: \"Portland\",\n    state: \"OR\"\n  }\n};\n\nconsole.log(user);\nconsole.log(typeof user); // \"object\"\n\n// An empty object\nconst empty = {};\nconsole.log(empty); // {}\n\n// Objects can contain methods (functions as values)\nconst calculator = {\n  add: function(a, b) {\n    return a + b;\n  },\n  subtract(a, b) {       // method shorthand (ES6)\n    return a - b;\n  }\n};\n\nconsole.log(calculator.add(5, 3));      // 8\nconsole.log(calculator.subtract(10, 4)); // 6",
+      "explanation": "The <strong>object literal</strong> <code>{}</code> is the most common way to create objects. Inside the braces, you define <strong>property: value</strong> pairs separated by commas. Values can be any type, including arrays, nested objects, and functions. When a function is stored as a property, it's called a <strong>method</strong>.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Accessing Properties — Dot vs Bracket Notation",
+      "code": "const product = {\n  name: \"Wireless Mouse\",\n  price: 29.99,\n  \"in-stock\": true,       // key with special characters\n  123: \"numeric key\"       // numeric key\n};\n\n// Dot notation — clean and common\nconsole.log(product.name);   // \"Wireless Mouse\"\nconsole.log(product.price);  // 29.99\n\n// Bracket notation — required for special keys\nconsole.log(product[\"in-stock\"]); // true\nconsole.log(product[123]);        // \"numeric key\"\n\n// Bracket notation with variables (dynamic access)\nconst field = \"price\";\nconsole.log(product[field]);      // 29.99\n\n// Dot notation does NOT work with variables\n// console.log(product.field);    // undefined (looks for key \"field\")\n\n// Accessing a property that doesn't exist\nconsole.log(product.color);      // undefined",
+      "explanation": "<strong>Dot notation</strong> (<code>obj.key</code>) is concise and preferred when the property name is a valid identifier. <strong>Bracket notation</strong> (<code>obj[\"key\"]</code>) is required when the key contains special characters, starts with a number, or is stored in a variable. If you access a property that doesn't exist, JavaScript returns <code>undefined</code> rather than throwing an error.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Adding, Modifying & Deleting Properties",
+      "code": "const car = {\n  make: \"Toyota\",\n  model: \"Camry\",\n  year: 2022\n};\n\n// Add new properties\ncar.color = \"blue\";\ncar[\"mileage\"] = 15000;\nconsole.log(car);\n// { make: \"Toyota\", model: \"Camry\", year: 2022, color: \"blue\", mileage: 15000 }\n\n// Modify existing properties\ncar.year = 2023;\ncar.mileage = 18000;\nconsole.log(car.year);    // 2023\nconsole.log(car.mileage); // 18000\n\n// Delete a property\ndelete car.mileage;\nconsole.log(car.mileage);     // undefined\nconsole.log(\"mileage\" in car); // false\n\n// Note: const prevents reassigning the variable, NOT changing the object\n// car = {};       // TypeError: Assignment to constant variable\ncar.make = \"Honda\"; // This is perfectly fine!\nconsole.log(car.make); // \"Honda\"",
+      "explanation": "Objects are <strong>mutable</strong> — you can add, change, or remove properties at any time using dot or bracket notation. The <code>delete</code> operator removes a property entirely (not just sets it to <code>undefined</code>). Remember: declaring an object with <code>const</code> prevents you from reassigning the <em>variable</em>, but the object itself can still be modified.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key Concept — Objects Are Reference Types",
+      "content": "Just like arrays, objects are <strong>reference types</strong>. When you assign an object to a new variable, you copy the <strong>reference</strong> (memory address), not the data. Both variables point to the <strong>same</strong> object.<br><br><code>const original = { x: 1, y: 2 };</code><br><code>const copy = original;</code><br><code>copy.x = 99;</code><br><code>console.log(original.x); // 99 — original is affected!</code><br><br>To create an independent <strong>shallow copy</strong>, use the spread operator <code>{ ...obj }</code> or <code>Object.assign({}, obj)</code>. This copies all top-level properties into a new object, but nested objects are still shared."
+    },
+    {
+      "type": "code-example",
+      "title": "Object Methods and this",
+      "code": "const pet = {\n  name: \"Luna\",\n  species: \"cat\",\n  age: 3,\n\n  // Method using 'this' to access the object's own properties\n  describe() {\n    return `${this.name} is a ${this.age}-year-old ${this.species}.`;\n  },\n\n  haveBirthday() {\n    this.age += 1;\n    console.log(`Happy birthday, ${this.name}! Now ${this.age} years old.`);\n  }\n};\n\nconsole.log(pet.describe()); // \"Luna is a 3-year-old cat.\"\npet.haveBirthday();          // \"Happy birthday, Luna! Now 4 years old.\"\nconsole.log(pet.age);        // 4\n\n// 'this' refers to the object that called the method\nconst team = {\n  name: \"Engineering\",\n  members: [\"Alice\", \"Bob\", \"Charlie\"],\n  showTeam() {\n    console.log(`Team: ${this.name}`);\n    console.log(`Members: ${this.members.join(\", \")}`);\n  }\n};\n\nteam.showTeam();\n// Team: Engineering\n// Members: Alice, Bob, Charlie",
+      "explanation": "Inside an object method, <code>this</code> refers to the <strong>object the method was called on</strong>. This lets methods read and modify the object's own properties. Use the <strong>method shorthand</strong> (<code>methodName() { }</code>) instead of <code>methodName: function() { }</code> — it's cleaner and the standard modern style.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Shorthand Syntax & Computed Property Names",
+      "code": "// Property shorthand — when variable name matches key name\nconst title = \"JavaScript Journey: Zero to Hero\";\nconst price = 0;\nconst rating = 4.8;\n\nconst course = { title, price, rating };\nconsole.log(course);\n// { title: \"JavaScript Journey: Zero to Hero\", price: 0, rating: 4.8 }\n\n// Method shorthand (already seen above)\nconst utils = {\n  greet(name) {\n    return `Hello, ${name}!`;\n  }\n};\nconsole.log(utils.greet(\"World\")); // \"Hello, World!\"\n\n// Computed property names — use an expression as a key\nconst field = \"email\";\nconst value = \"alice@example.com\";\n\nconst userInfo = {\n  [field]: value,\n  [`${field}Verified`]: true\n};\nconsole.log(userInfo);\n// { email: \"alice@example.com\", emailVerified: true }\n\n// Practical use: dynamic key from a variable\nfunction createPair(key, val) {\n  return { [key]: val };\n}\nconsole.log(createPair(\"color\", \"red\")); // { color: \"red\" }",
+      "explanation": "<strong>Property shorthand</strong> lets you write <code>{ name }</code> instead of <code>{ name: name }</code> when the variable name matches the key. <strong>Computed property names</strong> (<code>[expression]</code>) let you use any expression as a property key — handy when keys come from variables, function parameters, or template literals.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Object.keys, values, entries, assign & Spread",
+      "code": "const movie = {\n  title: \"Inception\",\n  director: \"Christopher Nolan\",\n  year: 2010,\n  rating: 8.8\n};\n\n// Object.keys — array of property names\nconsole.log(Object.keys(movie));\n// [\"title\", \"director\", \"year\", \"rating\"]\n\n// Object.values — array of values\nconsole.log(Object.values(movie));\n// [\"Inception\", \"Christopher Nolan\", 2010, 8.8]\n\n// Object.entries — array of [key, value] pairs\nconsole.log(Object.entries(movie));\n// [[\"title\",\"Inception\"],[\"director\",\"Christopher Nolan\"],[\"year\",2010],[\"rating\",8.8]]\n\n// Iterating with for...of and destructuring\nfor (const [key, value] of Object.entries(movie)) {\n  console.log(`${key}: ${value}`);\n}\n\n// Object.assign — merge objects into a target\nconst defaults = { theme: \"light\", lang: \"en\", fontSize: 14 };\nconst userPrefs = { theme: \"dark\", fontSize: 18 };\nconst settings = Object.assign({}, defaults, userPrefs);\nconsole.log(settings);\n// { theme: \"dark\", lang: \"en\", fontSize: 18 }\n\n// Spread syntax — a cleaner way to merge / copy\nconst settingsSpread = { ...defaults, ...userPrefs };\nconsole.log(settingsSpread);\n// { theme: \"dark\", lang: \"en\", fontSize: 18 }",
+      "explanation": "<code>Object.keys()</code>, <code>Object.values()</code>, and <code>Object.entries()</code> convert an object's data into <strong>arrays</strong> you can loop over or process with array methods. <code>Object.assign(target, ...sources)</code> copies properties from source objects into the target (later sources override earlier ones). The <strong>spread syntax</strong> <code>{ ...obj }</code> does the same thing more concisely and is the preferred modern approach.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Tip — Spread Creates a Shallow Copy",
+      "content": "Both <code>{ ...obj }</code> and <code>Object.assign({}, obj)</code> create a <strong>shallow copy</strong> — top-level properties are duplicated, but nested objects are still shared by reference.<br><br><code>const original = { a: 1, nested: { b: 2 } };</code><br><code>const clone = { ...original };</code><br><code>clone.a = 99;         // does NOT affect original.a</code><br><code>clone.nested.b = 99;  // DOES affect original.nested.b!</code><br><br>For a true deep copy, use <code>structuredClone(obj)</code> (available in modern browsers and Node.js 17+)."
+    },
+    {
+      "type": "text",
+      "title": "Freezing & Sealing Objects",
+      "content": "<p>JavaScript provides two built-in ways to restrict changes to an object:</p><ul><li><code>Object.freeze(obj)</code> — makes the object <strong>completely immutable</strong>. You cannot add, modify, or delete any properties. Attempts to change the object fail silently (or throw in strict mode).</li><li><code>Object.seal(obj)</code> — prevents adding or deleting properties, but you <strong>can still modify</strong> existing property values.</li></ul><p>Both are <strong>shallow</strong> — nested objects inside a frozen/sealed object are not automatically frozen or sealed.</p><table><tr><th>Operation</th><th>freeze()</th><th>seal()</th><th>Normal</th></tr><tr><td>Read properties</td><td>Yes</td><td>Yes</td><td>Yes</td></tr><tr><td>Modify existing values</td><td>No</td><td>Yes</td><td>Yes</td></tr><tr><td>Add new properties</td><td>No</td><td>No</td><td>Yes</td></tr><tr><td>Delete properties</td><td>No</td><td>No</td><td>Yes</td></tr></table>"
+    },
+    {
+      "type": "text",
+      "title": "Checking for Properties",
+      "content": "<p>Two common ways to check whether an object has a specific property:</p><ul><li><code>\"key\" in obj</code> — returns <code>true</code> if the property exists on the object <em>or</em> anywhere in its prototype chain.</li><li><code>obj.hasOwnProperty(\"key\")</code> — returns <code>true</code> only if the property belongs directly to <em>that</em> object (not inherited).</li></ul><p>For most everyday code, the <code>in</code> operator is sufficient. Use <code>hasOwnProperty()</code> when you specifically need to exclude inherited properties (you'll learn more about prototypes in a later lesson).</p>"
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Mutation Surprise",
+      "code": "const a = { x: 1, y: 2 };\nconst b = a;\nb.x = 10;\n\nconst c = { ...a };\nc.y = 20;\n\nconsole.log(a.x);\nconsole.log(a.y);",
+      "answer": "10\n2",
+      "explanation": "<code>b = a</code> copies the <strong>reference</strong>, so <code>b</code> and <code>a</code> point to the same object. Setting <code>b.x = 10</code> changes <code>a.x</code> to <code>10</code>.<br><br><code>c = { ...a }</code> creates a <strong>new</strong> object with its own copies of <code>a</code>'s properties. Changing <code>c.y = 20</code> does <strong>not</strong> affect <code>a.y</code>, which remains <code>2</code>.<br><br>This is exactly why spread copies are important when you need to avoid unintended mutations."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Contact Book",
+      "prompt": "Create an object called <code>contactBook</code> with the following methods:<ol><li><code>addContact(name, phone, email)</code> — stores a contact as an object in an internal <code>contacts</code> array.</li><li><code>findContact(name)</code> — returns the contact object whose name matches (case-insensitive), or <code>undefined</code> if not found.</li><li><code>removeContact(name)</code> — removes the contact with the given name (case-insensitive) and returns <code>true</code> if removed, <code>false</code> if not found.</li><li><code>listContacts()</code> — returns an array of all contact names (strings).</li></ol><p>Use <code>this</code> to access the contacts array from each method.</p>",
+      "starterCode": "const contactBook = {\n  contacts: [],\n\n  addContact(name, phone, email) {\n    // Your code here\n  },\n\n  findContact(name) {\n    // Your code here\n  },\n\n  removeContact(name) {\n    // Your code here\n  },\n\n  listContacts() {\n    // Your code here\n  }\n};\n\n// Test your solution:\ncontactBook.addContact(\"Alice\", \"555-1234\", \"alice@example.com\");\ncontactBook.addContact(\"Bob\", \"555-5678\", \"bob@example.com\");\ncontactBook.addContact(\"Charlie\", \"555-9012\", \"charlie@example.com\");\n\nconsole.log(contactBook.listContacts());\n// [\"Alice\", \"Bob\", \"Charlie\"]\n\nconsole.log(contactBook.findContact(\"bob\"));\n// { name: \"Bob\", phone: \"555-5678\", email: \"bob@example.com\" }\n\nconsole.log(contactBook.removeContact(\"Alice\")); // true\nconsole.log(contactBook.removeContact(\"Diana\")); // false\nconsole.log(contactBook.listContacts());\n// [\"Bob\", \"Charlie\"]",
+      "validation": {
+        "tests": [
+          "typeof contactBook === 'object'",
+          "typeof contactBook.addContact === 'function'",
+          "typeof contactBook.findContact === 'function'",
+          "typeof contactBook.removeContact === 'function'",
+          "typeof contactBook.listContacts === 'function'",
+          "contactBook.contacts = []; contactBook.addContact('Test', '000', 'test@test.com'); contactBook.contacts.length === 1",
+          "contactBook.contacts = []; contactBook.addContact('Alice', '555-1234', 'a@b.com'); JSON.stringify(contactBook.findContact('alice')) === JSON.stringify({name:'Alice',phone:'555-1234',email:'a@b.com'})",
+          "contactBook.contacts = [{name:'A',phone:'1',email:'a'},{name:'B',phone:'2',email:'b'}]; contactBook.removeContact('a') === true && contactBook.contacts.length === 1",
+          "contactBook.contacts = [{name:'A',phone:'1',email:'a'}]; contactBook.removeContact('Z') === false",
+          "contactBook.contacts = [{name:'Alice',phone:'1',email:'a'},{name:'Bob',phone:'2',email:'b'}]; JSON.stringify(contactBook.listContacts()) === '[\"Alice\",\"Bob\"]'"
+        ]
+      },
+      "hints": [
+        "In <code>addContact</code>, push a new object <code>{ name, phone, email }</code> using property shorthand.",
+        "In <code>findContact</code>, use <code>this.contacts.find()</code> and compare <code>name.toLowerCase()</code>.",
+        "In <code>removeContact</code>, use <code>findIndex()</code> to locate the contact, then <code>splice()</code> to remove it. Return <code>true</code> if the index is not <code>-1</code>.",
+        "In <code>listContacts</code>, use <code>this.contacts.map(c => c.name)</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Which notation <strong>must</strong> you use to access a property whose name is stored in a variable?",
+          "options": [
+            "Dot notation — obj.variable",
+            "Bracket notation — obj[variable]",
+            "Either notation works the same",
+            "Parentheses notation — obj(variable)"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What does <code>Object.freeze(obj)</code> prevent?",
+          "options": [
+            "Reading any properties",
+            "Adding new properties only",
+            "Adding, modifying, and deleting properties",
+            "Using the object in comparisons"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What is the result of the following code?<br><code>const a = { n: 1 }; const b = { ...a }; b.n = 5; console.log(a.n);</code>",
+          "options": [
+            "5 — because b is the same object as a",
+            "1 — because spread creates an independent shallow copy",
+            "undefined — because a.n was deleted",
+            "Error — you cannot spread an object"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You now know how to create objects with literal syntax, access properties with dot and bracket notation, and add, modify, or delete properties dynamically. You learned how to define methods that use <code>this</code> to reference their own object, and how shorthand syntax and computed property names keep your code concise. <code>Object.keys()</code>, <code>Object.values()</code>, and <code>Object.entries()</code> convert objects into arrays for easy iteration, while <code>Object.assign()</code> and the spread operator <code>{ ...obj }</code> let you merge and copy objects. <code>Object.freeze()</code> and <code>Object.seal()</code> control mutability, and the <code>in</code> operator and <code>hasOwnProperty()</code> let you check for property existence. Remember: objects are reference types — always use spread or <code>structuredClone()</code> when you need an independent copy.",
+  "nextLesson": 16
+}

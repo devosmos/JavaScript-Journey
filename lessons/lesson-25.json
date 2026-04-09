@@ -1,0 +1,141 @@
+{
+  "id": 25,
+  "slug": "higher-order-functions",
+  "title": "Higher-Order Functions",
+  "phase": 3,
+  "group": "The DOM & Interactivity",
+  "bloomLevel": "Analyze",
+  "prerequisites": [11, 14],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Define what makes a function higher-order and identify higher-order functions in existing code",
+    "Explain why JavaScript functions are first-class citizens and demonstrate assigning, passing, and returning them",
+    "Use the callback pattern with setTimeout, event handlers, and array methods",
+    "Write functions that return other functions using the factory and partial-application patterns",
+    "Compose small functions into pipelines using compose and pipe utilities",
+    "Recognise that map, filter, reduce, sort, and forEach are all higher-order functions"
+  ],
+  "review": ["functions", "arrow functions", "array methods", "closures"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Is a Higher-Order Function?",
+      "content": "<p>A <strong>higher-order function</strong> (HOF) is any function that does at least one of the following:</p><ul><li><strong>Takes one or more functions as arguments</strong> — for example, <code>array.map(callback)</code>.</li><li><strong>Returns a function</strong> as its result — for example, a factory that produces customised functions.</li></ul><p>You have already used many higher-order functions without knowing it: <code>forEach</code>, <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>setTimeout</code>, and <code>addEventListener</code> all accept a function argument. In this lesson you will explore <em>why</em> the pattern works, learn to write your own higher-order functions, and discover how to compose small functions into powerful pipelines.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Functions as First-Class Citizens",
+      "code": "// 1. Assign a function to a variable\nconst greet = function (name) {\n  return \"Hello, \" + name + \"!\";\n};\nconsole.log(greet(\"Alice\")); // \"Hello, Alice!\"\n\n// 2. Store functions in a data structure\nconst actions = {\n  add: (a, b) => a + b,\n  subtract: (a, b) => a - b,\n  multiply: (a, b) => a * b\n};\nconsole.log(actions.add(3, 4));       // 7\nconsole.log(actions.multiply(3, 4));  // 12\n\n// 3. Pass a function as an argument\nfunction runTwice(fn) {\n  fn();\n  fn();\n}\nrunTwice(() => console.log(\"Running!\"));\n// \"Running!\"\n// \"Running!\"\n\n// 4. Return a function from another function\nfunction makeGreeter(greeting) {\n  return function (name) {\n    return greeting + \", \" + name + \"!\";\n  };\n}\nconst hola = makeGreeter(\"Hola\");\nconsole.log(hola(\"Carlos\")); // \"Hola, Carlos!\"",
+      "explanation": "In JavaScript, functions are <strong>first-class values</strong> — they can be assigned to variables, stored in arrays or objects, passed as arguments, and returned from other functions, just like numbers or strings. This is the foundation that makes higher-order functions possible. Without first-class functions, patterns like callbacks and function factories would not exist.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key — First-Class Functions",
+      "content": "When we say functions are <strong>first-class citizens</strong> in JavaScript, we mean they are treated like any other value. You can:<ul><li>Assign them to variables and object properties.</li><li>Pass them as arguments to other functions.</li><li>Return them from functions.</li><li>Store them in arrays, maps, or sets.</li></ul>This is what separates JavaScript from languages where functions are only declarations. Understanding first-class functions is the key to unlocking higher-order patterns, callbacks, closures, and functional programming techniques."
+    },
+    {
+      "type": "code-example",
+      "title": "The Callback Pattern",
+      "code": "// --- Callback with setTimeout ---\nfunction delayedGreet(name, callback) {\n  console.log(\"Starting timer for \" + name + \"...\");\n  setTimeout(() => {\n    const message = \"Hello, \" + name + \"!\";\n    callback(message);\n  }, 0);\n}\n\ndelayedGreet(\"Alice\", function (msg) {\n  console.log(\"Callback received: \" + msg);\n});\n// \"Starting timer for Alice...\"\n// (after timeout) \"Callback received: Hello, Alice!\"\n\n// --- Callback with array methods ---\nconst numbers = [1, 2, 3, 4, 5];\n\n// map takes a callback and applies it to every element\nconst doubled = numbers.map(n => n * 2);\nconsole.log(doubled); // [2, 4, 6, 8, 10]\n\n// filter takes a callback that returns true/false\nconst evens = numbers.filter(n => n % 2 === 0);\nconsole.log(evens); // [2, 4]\n\n// sort takes an optional comparison callback\nconst words = [\"banana\", \"apple\", \"cherry\"];\nconst sorted = words.sort((a, b) => a.localeCompare(b));\nconsole.log(sorted); // [\"apple\", \"banana\", \"cherry\"]",
+      "explanation": "A <strong>callback</strong> is simply a function you pass to another function to be called later. The higher-order function controls <em>when</em> and <em>how</em> the callback runs. <code>setTimeout</code> calls the callback after a delay. <code>map</code> calls it once per element. <code>sort</code> calls it repeatedly to compare pairs. The callback pattern is everywhere in JavaScript — events, timers, promises, and array methods all rely on it.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Functions That Return Functions",
+      "code": "// --- Factory pattern ---\nfunction createMultiplier(factor) {\n  return function (number) {\n    return number * factor;\n  };\n}\n\nconst double = createMultiplier(2);\nconst triple = createMultiplier(3);\nconst toPercent = createMultiplier(100);\n\nconsole.log(double(5));     // 10\nconsole.log(triple(5));     // 15\nconsole.log(toPercent(0.42)); // 42\n\n// --- Partial application ---\nfunction add(a, b) {\n  return a + b;\n}\n\nfunction partial(fn, firstArg) {\n  return function (...rest) {\n    return fn(firstArg, ...rest);\n  };\n}\n\nconst addTen = partial(add, 10);\nconsole.log(addTen(5));  // 15\nconsole.log(addTen(20)); // 30\n\n// --- Practical example: tax calculator ---\nfunction withTax(rate) {\n  return function (price) {\n    return +(price * (1 + rate)).toFixed(2);\n  };\n}\n\nconst withVAT = withTax(0.20);   // 20% VAT\nconst withSalesTax = withTax(0.08); // 8% sales tax\n\nconsole.log(withVAT(100));       // 120\nconsole.log(withSalesTax(100));  // 108",
+      "explanation": "A function that <strong>returns a function</strong> is the second form of higher-order function. The inner function \"remembers\" values from the outer scope via <strong>closure</strong>. The <em>factory pattern</em> uses this to produce specialised functions (<code>double</code>, <code>triple</code>). <em>Partial application</em> locks in some arguments up front and returns a new function that accepts the rest — a powerful way to create reusable utilities from general-purpose functions.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Function Composition — compose and pipe",
+      "code": "// compose: apply functions right to left\nfunction compose(...fns) {\n  return function (value) {\n    return fns.reduceRight((acc, fn) => fn(acc), value);\n  };\n}\n\n// pipe: apply functions left to right (more intuitive)\nfunction pipe(...fns) {\n  return function (value) {\n    return fns.reduce((acc, fn) => fn(acc), value);\n  };\n}\n\n// Small, focused helper functions\nconst trim       = str => str.trim();\nconst toLower    = str => str.toLowerCase();\nconst split      = str => str.split(\" \");\nconst countWords = arr => arr.length;\n\n// Compose a word-count pipeline (right to left)\nconst wordCount = compose(countWords, split, toLower, trim);\nconsole.log(wordCount(\"  Hello Beautiful World  \")); // 3\n\n// Pipe the same pipeline (left to right — often easier to read)\nconst wordCountPiped = pipe(trim, toLower, split, countWords);\nconsole.log(wordCountPiped(\"  Hello Beautiful World  \")); // 3\n\n// Another pipe example: process a price\nconst applyDiscount = price => price * 0.9;\nconst addShipping   = price => price + 5;\nconst formatPrice   = price => \"$\" + price.toFixed(2);\n\nconst checkout = pipe(applyDiscount, addShipping, formatPrice);\nconsole.log(checkout(100)); // \"$95.00\"\nconsole.log(checkout(50));  // \"$50.00\"",
+      "explanation": "<strong>Function composition</strong> combines two or more functions so the output of one becomes the input of the next. <code>compose</code> applies functions <em>right to left</em> (the mathematical convention), while <code>pipe</code> applies them <em>left to right</em> (the order you read them). Both use <code>reduce</code> internally — notice that <code>compose</code> and <code>pipe</code> are themselves higher-order functions: they accept functions and return a new function.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Tip — Keep Higher-Order Code Readable",
+      "content": "Higher-order functions are powerful, but deeply nested callbacks and chains of composed functions can become hard to follow. Keep your code readable by:<ul><li><strong>Naming your callbacks</strong> — instead of passing an anonymous function, assign it to a descriptive variable first.</li><li><strong>Keeping each function small</strong> — a composed pipeline of five one-line functions is easier to understand than one large function.</li><li><strong>Using <code>pipe</code> over <code>compose</code></strong> — left-to-right order matches how most people read code.</li><li><strong>Adding comments</strong> on each step of a chain when the transformations are not obvious.</li></ul>Readable code is more valuable than clever code."
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Callback Execution Order",
+      "code": "function process(value, ...fns) {\n  let result = value;\n  for (const fn of fns) {\n    result = fn(result);\n    console.log(result);\n  }\n  return result;\n}\n\nprocess(\n  5,\n  x => x + 3,\n  x => x * 2,\n  x => x - 1\n);",
+      "answer": "8\n16\n15",
+      "explanation": "The <code>process</code> function applies each callback in order, logging after each step. Starting with <code>5</code>: the first callback adds 3 → <code>8</code>. The second multiplies by 2 → <code>16</code>. The third subtracts 1 → <code>15</code>. The callbacks execute in the exact order they are passed — left to right — because <code>for...of</code> iterates the rest-parameter array sequentially."
+    },
+    {
+      "type": "code-example",
+      "title": "Built-In Higher-Order Functions Review",
+      "code": "const people = [\n  { name: \"Alice\",   age: 30 },\n  { name: \"Bob\",     age: 17 },\n  { name: \"Charlie\", age: 25 },\n  { name: \"Diana\",   age: 15 },\n  { name: \"Eve\",     age: 35 }\n];\n\n// forEach — higher-order: takes a callback, returns undefined\npeople.forEach(p => console.log(p.name));\n\n// map — higher-order: takes a callback, returns new array\nconst names = people.map(p => p.name);\nconsole.log(\"Names:\", names);\n// [\"Alice\", \"Bob\", \"Charlie\", \"Diana\", \"Eve\"]\n\n// filter — higher-order: takes a callback, returns filtered array\nconst adults = people.filter(p => p.age >= 18);\nconsole.log(\"Adults:\", adults.map(p => p.name));\n// [\"Alice\", \"Charlie\", \"Eve\"]\n\n// reduce — higher-order: takes a callback + initial value\nconst totalAge = people.reduce((sum, p) => sum + p.age, 0);\nconsole.log(\"Total age:\", totalAge); // 122\n\n// sort — higher-order: takes an optional comparison callback\nconst byAge = [...people].sort((a, b) => a.age - b.age);\nconsole.log(\"Youngest first:\", byAge.map(p => `${p.name} (${p.age})`));\n// [\"Diana (15)\", \"Bob (17)\", \"Charlie (25)\", \"Alice (30)\", \"Eve (35)\"]\n\n// Chaining HOFs into a pipeline\nconst result = people\n  .filter(p => p.age >= 18)\n  .map(p => p.name.toUpperCase())\n  .sort();\nconsole.log(\"Sorted adult names:\", result);\n// [\"ALICE\", \"CHARLIE\", \"EVE\"]",
+      "explanation": "Every array method that accepts a callback is a higher-order function. <code>forEach</code>, <code>map</code>, <code>filter</code>, <code>reduce</code>, and <code>sort</code> all take a function as their first (or only required) argument and use it to process elements. Now that you understand the higher-order pattern, you can see these methods are not magic — they are simply functions that call <em>your</em> function at the right time.",
+      "runnable": true
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a pipe Utility",
+      "prompt": "Create a <code>pipe</code> function that accepts any number of single-argument functions and returns a new function. When the returned function is called with a value, it passes that value through each function in left-to-right order, feeding the output of each into the next.<ol><li>Define <code>pipe(...fns)</code> using rest parameters.</li><li>Return a new function that takes a single <code>value</code>.</li><li>Use <code>reduce</code> inside to apply each function in sequence.</li><li>Test it with the provided helper functions.</li></ol>",
+      "starterCode": "// Helper functions (do not modify)\nconst double    = n => n * 2;\nconst addOne    = n => n + 1;\nconst square    = n => n * n;\nconst negate    = n => -n;\nconst toString  = n => \"Result: \" + n;\n\n// Your code: define the pipe function\nfunction pipe(/* your parameters */) {\n  // Return a new function that threads a value through each fn\n}\n\n// --- Tests ---\nconst transform1 = pipe(double, addOne);\nconsole.log(transform1(5));   // 11  (5*2=10, 10+1=11)\n\nconst transform2 = pipe(addOne, double, square);\nconsole.log(transform2(3));   // 64  (3+1=4, 4*2=8, 8*8=64)\n\nconst transform3 = pipe(double, negate, toString);\nconsole.log(transform3(7));   // \"Result: -14\"  (7*2=14, -14, \"Result: -14\")\n\nconst identity = pipe();\nconsole.log(identity(42));    // 42  (no functions — value passes through)",
+      "validation": {
+        "tests": [
+          "typeof pipe === 'function'",
+          "typeof pipe(x => x) === 'function'",
+          "pipe(x => x + 1, x => x * 2)(5) === 12",
+          "pipe(x => x * 2, x => x + 1)(5) === 11",
+          "pipe(x => x + 1, x => x * 2, x => x * x)(3) === 64",
+          "pipe()(42) === 42",
+          "pipe(x => -x, x => 'Result: ' + x)(7) === 'Result: -7'"
+        ]
+      },
+      "hints": [
+        "Use rest parameters: <code>function pipe(...fns)</code> to collect all arguments into an array.",
+        "Return a function: <code>return function(value) { ... }</code>.",
+        "Use <code>fns.reduce((acc, fn) => fn(acc), value)</code> to thread the value through each function.",
+        "An empty <code>reduce</code> with an initial value returns that value unchanged — so <code>pipe()(42)</code> returns <code>42</code> automatically."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What makes a function a \"higher-order function\"?",
+          "options": [
+            "It is declared with the function keyword instead of an arrow",
+            "It takes a function as an argument or returns a function",
+            "It is defined inside another function",
+            "It uses the this keyword internally"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What will the following code log?<br><code>const make = tag => content => `&lt;${tag}&gt;${content}&lt;/${tag}&gt;`;<br>const bold = make(\"b\");<br>console.log(bold(\"hi\"));</code>",
+          "options": [
+            "undefined",
+            "&lt;b&gt;&lt;/b&gt;hi",
+            "&lt;b&gt;hi&lt;/b&gt;",
+            "An error — you cannot return an arrow function from an arrow function"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Given <code>const pipe = (...fns) => v => fns.reduce((a, f) => f(a), v);</code>, what does <code>pipe(x => x + 1, x => x * 3)(4)</code> return?",
+          "options": [
+            "13",
+            "15",
+            "12",
+            "7"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "A higher-order function either <strong>takes a function as an argument</strong> or <strong>returns a function</strong> — and many do both. Because JavaScript treats functions as <strong>first-class citizens</strong>, you can assign them to variables, pass them around, and return them freely. The <strong>callback pattern</strong> (used by <code>setTimeout</code>, event handlers, and array methods) is the most common application. Functions that <strong>return functions</strong> enable the factory pattern and partial application, where closures preserve outer values. <strong>Function composition</strong> with <code>compose</code> and <code>pipe</code> lets you build complex transformations from small, reusable pieces. Every array method you already know — <code>map</code>, <code>filter</code>, <code>reduce</code>, <code>sort</code>, <code>forEach</code> — is a higher-order function. Understanding this pattern unlocks cleaner, more declarative code and prepares you for advanced topics like functional programming and middleware architectures.",
+  "nextLesson": 26
+}

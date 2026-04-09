@@ -1,0 +1,182 @@
+{
+  "id": 44,
+  "slug": "functional-programming-patterns",
+  "title": "Functional Programming Patterns",
+  "phase": 5,
+  "group": "Advanced Patterns & APIs",
+  "bloomLevel": "Analyze",
+  "prerequisites": [14, 25],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Define pure functions and identify side effects that break purity",
+    "Apply immutability techniques including Object.freeze, spread copies, and structuredClone",
+    "Transform a multi-argument function into a curried chain of single-argument functions",
+    "Use partial application to create specialised utilities from general-purpose functions",
+    "Build compose and pipe utilities that support multi-step data transformations",
+    "Recognise Array as a functor and Promise as a monad-like structure in everyday JavaScript"
+  ],
+  "review": ["higher-order functions", "array methods", "closures", "pure functions"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why Functional Programming?",
+      "content": "<p><strong>Functional programming</strong> (FP) is a paradigm that treats computation as the evaluation of mathematical functions and avoids changing state or mutating data. JavaScript is a <em>multi-paradigm</em> language — you can write imperative, object-oriented, <em>and</em> functional code. This lesson focuses on the functional side.</p><p>FP is not about abandoning objects or classes. It is about adopting patterns — <strong>pure functions</strong>, <strong>immutability</strong>, <strong>currying</strong>, <strong>composition</strong> — that make code more predictable, testable, and easier to reason about. You already use many of these ideas every time you call <code>map</code>, <code>filter</code>, or <code>reduce</code>.</p>"
+    },
+    {
+      "type": "text",
+      "title": "Pure Functions",
+      "content": "<p>A <strong>pure function</strong> satisfies two rules:</p><ol><li><strong>Same input → same output</strong> — given identical arguments, it always returns the same result.</li><li><strong>No side effects</strong> — it does not modify external state: no mutating variables outside its scope, no writing to the DOM, no network calls, no console output.</li></ol><p>Pure functions are <strong>referentially transparent</strong> — you can replace a function call with its return value and the program behaves identically. This makes them trivial to test, cache (<em>memoise</em>), and compose.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Pure vs. Impure Functions",
+      "code": "// --- PURE: depends only on inputs, no side effects ---\nfunction add(a, b) {\n  return a + b;\n}\nconsole.log(add(2, 3)); // 5 — always 5\nconsole.log(add(2, 3)); // 5 — still 5\n\nfunction toUpperCase(str) {\n  return str.toUpperCase();\n}\nconsole.log(toUpperCase(\"hello\")); // \"HELLO\"\n\n// --- IMPURE: depends on external state ---\nlet count = 0;\nfunction increment() {\n  count += 1; // Side effect: mutates external variable\n  return count;\n}\nconsole.log(increment()); // 1\nconsole.log(increment()); // 2 — different result!\n\n// --- IMPURE: same input, different output ---\nfunction randomAdd(a) {\n  return a + Math.random(); // Non-deterministic\n}\nconsole.log(randomAdd(5)); // 5.7291...\nconsole.log(randomAdd(5)); // 5.1384... — different!\n\n// --- PURE alternative: accept randomness as input ---\nfunction pureAdd(a, random) {\n  return a + random;\n}\nconsole.log(pureAdd(5, 0.5)); // 5.5 — always 5.5",
+      "explanation": "<code>add</code> and <code>toUpperCase</code> are pure — they depend only on their arguments and return a new value without touching anything outside. <code>increment</code> is impure because it mutates the external <code>count</code> variable. <code>randomAdd</code> is impure because <code>Math.random()</code> makes its output non-deterministic. You can often refactor an impure function into a pure one by <em>injecting</em> the changing value as a parameter, as shown with <code>pureAdd</code>.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key — Why Pure Functions Matter",
+      "content": "Pure functions give you <strong>guarantees</strong> that impure functions cannot:<ul><li><strong>Testable</strong> — no mocks, stubs, or setup needed; pass input, assert output.</li><li><strong>Cacheable</strong> — because same input always produces same output, you can memoise expensive calculations.</li><li><strong>Parallelisable</strong> — no shared mutable state means no race conditions.</li><li><strong>Composable</strong> — pure functions snap together like LEGO bricks because they have no hidden dependencies.</li></ul>In practice, every real application <em>needs</em> side effects (DOM updates, network calls, logging). The FP approach is to <strong>push side effects to the edges</strong> of your program and keep the core logic pure."
+    },
+    {
+      "type": "text",
+      "title": "Immutability",
+      "content": "<p><strong>Immutability</strong> means never modifying existing data — instead, you create new copies with the changes you need. Mutation is a common source of bugs: a function changes an array passed to it, and code elsewhere breaks because it expected the original data. Immutable patterns eliminate this entire class of errors.</p><p>JavaScript does not enforce immutability by default, but the language provides several tools to help: the <strong>spread operator</strong>, <code>Object.freeze()</code>, <code>Object.assign()</code>, <code>Array.prototype.toSorted()</code> / <code>toReversed()</code> / <code>toSpliced()</code>, and <code>structuredClone()</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Immutable Updates in Practice",
+      "code": "// --- MUTATING (avoid) ---\nconst user = { name: \"Alice\", age: 30 };\nuser.age = 31; // Mutates original — BAD in FP\nconsole.log(user); // { name: \"Alice\", age: 31 }\n\n// --- IMMUTABLE: spread copy ---\nconst original = { name: \"Alice\", age: 30, scores: [90, 85] };\nconst updated = { ...original, age: 31 };\nconsole.log(original.age); // 30 — unchanged\nconsole.log(updated.age);  // 31 — new object\n\n// WARNING: spread is SHALLOW — nested objects are shared\nupdated.scores.push(95);\nconsole.log(original.scores); // [90, 85, 95] — affected!\n\n// --- DEEP COPY with structuredClone ---\nconst deep = structuredClone(original);\ndeep.scores.push(100);\nconsole.log(original.scores.length); // 3 — not affected\nconsole.log(deep.scores.length);     // 4\n\n// --- Object.freeze: prevent mutation at runtime ---\nconst config = Object.freeze({ theme: \"dark\", lang: \"en\" });\ntry {\n  config.theme = \"light\"; // Silently fails (or throws in strict mode)\n} catch (e) {\n  console.log(\"Cannot modify frozen object\");\n}\nconsole.log(config.theme); // \"dark\" — unchanged\n\n// --- Immutable array operations ---\nconst nums = [3, 1, 4, 1, 5];\nconst sorted = nums.toSorted((a, b) => a - b);  // New array\nconst reversed = nums.toReversed();               // New array\nconsole.log(nums);     // [3, 1, 4, 1, 5] — original untouched\nconsole.log(sorted);   // [1, 1, 3, 4, 5]\nconsole.log(reversed); // [5, 1, 4, 1, 3]",
+      "explanation": "The spread operator (<code>{ ...obj }</code>) creates a <strong>shallow copy</strong> — top-level properties are copied, but nested objects and arrays are still shared references. Use <code>structuredClone()</code> for a <strong>deep copy</strong> that clones the entire structure. <code>Object.freeze()</code> prevents mutation at runtime (also shallow — freeze nested objects manually if needed). The newer array methods <code>toSorted</code>, <code>toReversed</code>, and <code>toSpliced</code> return new arrays instead of modifying the original — perfect for immutable pipelines.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Best Practice — Prefer Immutable Patterns",
+      "content": "Adopt immutable-by-default thinking in your code:<ul><li>Use <code>const</code> for all bindings — switch to <code>let</code> only when reassignment is truly needed.</li><li>Return <strong>new objects/arrays</strong> from functions instead of mutating arguments.</li><li>Prefer <code>map</code>, <code>filter</code>, <code>toSorted</code>, and spread over <code>push</code>, <code>splice</code>, and <code>sort</code>.</li><li>Use <code>Object.freeze()</code> for configuration or constants that must never change.</li><li>Use <code>structuredClone()</code> when you need a true deep copy of nested data.</li></ul>Immutable code is easier to debug because you can trust that data hasn't been changed unexpectedly. Most performance concerns about \"creating too many copies\" are negligible in practice — optimise only when profiling reveals a bottleneck."
+    },
+    {
+      "type": "text",
+      "title": "Currying",
+      "content": "<p><strong>Currying</strong> transforms a function that takes multiple arguments into a chain of functions, each taking a <em>single</em> argument. A curried version of <code>add(a, b)</code> becomes <code>add(a)(b)</code>. Each call returns a new function that \"remembers\" the previous argument via closure, until all arguments are supplied and the final result is computed.</p><p>Currying is named after mathematician Haskell Curry. In languages like Haskell, all functions are automatically curried. In JavaScript, we build currying manually or with a helper utility.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Manual Currying and a Generic curry Utility",
+      "code": "// --- Manual currying ---\nfunction addCurried(a) {\n  return function (b) {\n    return a + b;\n  };\n}\nconsole.log(addCurried(2)(3)); // 5\n\nconst addTen = addCurried(10);\nconsole.log(addTen(5));  // 15\nconsole.log(addTen(20)); // 30\n\n// --- Arrow syntax (concise) ---\nconst multiply = a => b => a * b;\nconsole.log(multiply(3)(4)); // 12\n\nconst double = multiply(2);\nconsole.log(double(7));  // 14\n\n// --- Generic curry utility ---\nfunction curry(fn) {\n  return function curried(...args) {\n    if (args.length >= fn.length) {\n      return fn(...args);\n    }\n    return function (...moreArgs) {\n      return curried(...args, ...moreArgs);\n    };\n  };\n}\n\n// Usage\nfunction volume(l, w, h) {\n  return l * w * h;\n}\n\nconst curriedVolume = curry(volume);\n\nconsole.log(curriedVolume(2)(3)(4));    // 24\nconsole.log(curriedVolume(2, 3)(4));    // 24  — can pass multiple at once\nconsole.log(curriedVolume(2)(3, 4));    // 24\nconsole.log(curriedVolume(2, 3, 4));   // 24  — or all at once\n\nconst box = curriedVolume(10);\nconst tallBox = box(5);\nconsole.log(tallBox(20)); // 1000",
+      "explanation": "A manually curried function uses nested closures — each returned function captures one argument. The generic <code>curry</code> utility automates this for any function: it checks if enough arguments have been collected (comparing <code>args.length</code> to <code>fn.length</code>). If yes, it calls the original function; if not, it returns a new function that accumulates more arguments. This supports both one-at-a-time and multi-argument calls.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Currying Behavior",
+      "code": "function curry(fn) {\n  return function curried(...args) {\n    if (args.length >= fn.length) return fn(...args);\n    return (...more) => curried(...args, ...more);\n  };\n}\n\nconst sub = curry((a, b, c) => a - b - c);\n\nconst step1 = sub(10);\nconst step2 = step1(3);\nconsole.log(typeof step1);\nconsole.log(typeof step2);\nconsole.log(step2(2));\nconsole.log(sub(10, 3, 2));\nconsole.log(sub(10)(3)(2));",
+      "answer": "function\nfunction\n5\n5\n5",
+      "explanation": "The original function expects 3 arguments (<code>fn.length === 3</code>). Calling <code>sub(10)</code> provides 1 — not enough — so <code>step1</code> is a function. Calling <code>step1(3)</code> provides 2 total — still not enough — so <code>step2</code> is also a function. Calling <code>step2(2)</code> finally provides 3 arguments, so the original function runs: <code>10 - 3 - 2 = 5</code>. <code>sub(10, 3, 2)</code> passes all 3 at once — runs immediately. <code>sub(10)(3)(2)</code> chains one at a time — same result. Currying is flexible: you can supply arguments in any grouping."
+    },
+    {
+      "type": "text",
+      "title": "Partial Application",
+      "content": "<p><strong>Partial application</strong> fixes one or more arguments of a function and returns a new function that takes the remaining arguments. It looks similar to currying, but there is a key difference: currying always produces a chain of <em>unary</em> (single-argument) functions, while partial application can fix any number of arguments at once and return a function that takes the rest.</p><p>JavaScript's <code>Function.prototype.bind</code> is a built-in form of partial application (it also binds <code>this</code>). You can also write a simple <code>partial</code> helper.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Partial Application Patterns",
+      "code": "// --- Using bind for partial application ---\nfunction greet(greeting, punctuation, name) {\n  return `${greeting}, ${name}${punctuation}`;\n}\n\nconst greetHello = greet.bind(null, \"Hello\", \"!\");\nconsole.log(greetHello(\"Alice\")); // \"Hello, Alice!\"\nconsole.log(greetHello(\"Bob\"));   // \"Hello, Bob!\"\n\n// --- Custom partial utility ---\nfunction partial(fn, ...fixedArgs) {\n  return function (...remainingArgs) {\n    return fn(...fixedArgs, ...remainingArgs);\n  };\n}\n\nfunction log(level, timestamp, message) {\n  return `[${level}] ${timestamp}: ${message}`;\n}\n\nconst warn = partial(log, \"WARN\");\nconst warnNow = partial(log, \"WARN\", \"2026-02-26\");\n\nconsole.log(warn(\"2026-02-26\", \"Disk space low\"));\n// [WARN] 2026-02-26: Disk space low\n\nconsole.log(warnNow(\"Memory usage high\"));\n// [WARN] 2026-02-26: Memory usage high\n\n// --- Practical example: API URL builder ---\nfunction buildUrl(base, version, resource, id) {\n  return `${base}/${version}/${resource}/${id}`;\n}\n\nconst apiV2 = partial(buildUrl, \"https://api.example.com\", \"v2\");\nconst usersEndpoint = partial(apiV2, \"users\");\n\nconsole.log(usersEndpoint(42));\n// https://api.example.com/v2/users/42\nconsole.log(apiV2(\"posts\", 7));\n// https://api.example.com/v2/posts/7",
+      "explanation": "<code>bind</code> fixes the first N arguments (and <code>this</code>). The custom <code>partial</code> utility does the same without binding <code>this</code> — it captures <code>fixedArgs</code> via closure and spreads them before the remaining arguments. Partial application shines when you repeatedly call a function with some of the same arguments: fix the common ones and pass only what changes.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Function Composition — Going Deeper",
+      "content": "<p>In Lesson 25 you built basic <code>compose</code> and <code>pipe</code> utilities. Now let's explore composition as a core FP principle. The idea is simple: if <code>f</code> transforms <code>A → B</code> and <code>g</code> transforms <code>B → C</code>, then <code>pipe(f, g)</code> transforms <code>A → C</code>. You build complex behavior by snapping together small, focused, pure functions — like an assembly line where each station does one thing.</p><p>Composition works best when every function in the pipeline is <strong>pure</strong> and takes/returns a <strong>single value</strong>. Currying and partial application help reshape multi-argument functions into the single-argument form that composition requires.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Composition with Currying — A Real Pipeline",
+      "code": "// Utilities\nconst pipe = (...fns) => x => fns.reduce((v, f) => f(v), x);\nconst curry = fn => {\n  const curried = (...args) =>\n    args.length >= fn.length ? fn(...args) : (...more) => curried(...args, ...more);\n  return curried;\n};\n\n// Curried helper functions\nconst add      = curry((a, b) => a + b);\nconst multiply = curry((a, b) => a * b);\nconst clamp    = curry((min, max, n) => Math.min(max, Math.max(min, n)));\nconst format   = curry((prefix, value) => `${prefix}${value}`);\n\n// Build a pricing pipeline\nconst applyTax     = multiply(1.2);       // 20% tax\nconst applyDiscount = add(-10);           // $10 off\nconst clampPrice   = clamp(0, 999);       // keep in range\nconst formatUSD    = format(\"$\");          // add dollar sign\n\nconst processPrice = pipe(\n  applyDiscount,   // subtract 10\n  applyTax,        // multiply by 1.2\n  clampPrice,      // clamp 0–999\n  Math.round,      // round to integer\n  formatUSD        // format\n);\n\nconsole.log(processPrice(100)); // \"$108\"\nconsole.log(processPrice(50));  // \"$48\"\nconsole.log(processPrice(5));   // \"$0\"   (clamped — can't go negative after tax)\n\n// Each step is independently testable\nconsole.log(applyTax(100));       // 120\nconsole.log(applyDiscount(100));  // 90\nconsole.log(clampPrice(1500));    // 999\nconsole.log(formatUSD(42));       // \"$42\"",
+      "explanation": "This example shows currying and composition working together. Each curried helper is partially applied to produce a <em>unary</em> function (single input, single output). These unary functions are then snapped into a <code>pipe</code> pipeline. The result is declarative: reading top-to-bottom tells you exactly what happens to the price. Each step can be tested in isolation because all functions are pure.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Functors and Monads — A Conceptual Introduction",
+      "content": "<p>In functional programming theory, a <strong>functor</strong> is any container that implements a <code>map</code> operation — it lets you apply a function to the value(s) inside without removing them from the container. JavaScript arrays are functors: <code>[1, 2, 3].map(x => x * 2)</code> applies the function inside the array and returns a new array.</p><p>A <strong>monad</strong> goes further — it is a functor that also supports a <code>flatMap</code> (or <code>chain</code>) operation: applying a function that <em>itself</em> returns a container, and then flattening the result. <code>Array.prototype.flatMap</code> does exactly this. <code>Promise.prototype.then</code> behaves similarly — it unwraps nested Promises automatically.</p><p>You don't need to memorise category-theory definitions. The practical takeaway: <strong>if a type has <code>map</code>, treat it as a functor; if it also has <code>flatMap</code> / <code>then</code>, treat it as monad-like.</strong> Thinking in these terms helps you write generic, composable code.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Array as Functor, Promise as Monad-Like",
+      "code": "// === Array as Functor: map transforms values inside the container ===\nconst nums = [1, 2, 3];\nconst doubled = nums.map(x => x * 2);\nconsole.log(doubled); // [2, 4, 6]\n\n// Functor law: mapping identity returns an equivalent container\nconsole.log(nums.map(x => x)); // [1, 2, 3]\n\n// === Array.flatMap: the monad-like operation ===\n// Regular map would give nested arrays:\nconsole.log([1, 2, 3].map(x => [x, x * 10]));\n// [[1, 10], [2, 20], [3, 30]]\n\n// flatMap flattens one level — apply + unwrap:\nconsole.log([1, 2, 3].flatMap(x => [x, x * 10]));\n// [1, 10, 2, 20, 3, 30]\n\n// Practical: expand each user into multiple rows\nconst users = [\n  { name: \"Alice\", hobbies: [\"reading\", \"coding\"] },\n  { name: \"Bob\",   hobbies: [\"gaming\"] }\n];\n\nconst allHobbies = users.flatMap(u => u.hobbies);\nconsole.log(allHobbies); // [\"reading\", \"coding\", \"gaming\"]\n\n// === Promise.then: monad-like (auto-unwraps nested Promises) ===\nconst fetchAge = name =>\n  Promise.resolve(name === \"Alice\" ? 30 : 25);\n\nPromise.resolve(\"Alice\")\n  .then(name => fetchAge(name))   // returns Promise — .then unwraps it\n  .then(age => age + 1)\n  .then(result => console.log(result)); // 31\n\n// Without auto-unwrapping you would get Promise<Promise<number>>.\n// .then() flattens automatically — that is the monad-like behavior.",
+      "explanation": "An array's <code>map</code> applies a function to every element and wraps the results back in an array — that is the functor pattern. <code>flatMap</code> goes one step further: it maps <em>and</em> flattens, preventing nested containers. <code>Promise.then</code> does something similar: if the callback returns a Promise, <code>.then</code> automatically unwraps it so you get a flat chain instead of nested Promises. Recognising these patterns helps you write generic functions that work with <em>any</em> mappable container, not just arrays.",
+      "runnable": true
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Functional Data Pipeline",
+      "prompt": "<p>Build a complete functional data pipeline that processes an array of product objects. You will write several small <strong>pure, curried helper functions</strong> and combine them with <code>pipe</code>.</p><ol><li>Write <code>curry(fn)</code> — a generic curry utility (see the lesson examples).</li><li>Write <code>pipe(...fns)</code> — left-to-right function composition.</li><li>Write curried helpers: <code>filterBy(predicate)(array)</code>, <code>mapWith(fn)(array)</code>, <code>sortBy(keyFn)(array)</code>, and <code>take(n)(array)</code>.</li><li>Compose them into <code>topExpensiveInStock</code> — a pipeline that filters in-stock products, maps each to <code>{ name, total }</code> (where <code>total = price × quantity</code>), sorts descending by <code>total</code>, and takes the first 2.</li></ol><p>All functions must be <strong>pure</strong> — do not mutate the input array.</p>",
+      "starterCode": "// 1. curry utility\nfunction curry(fn) {\n  // Your code\n}\n\n// 2. pipe utility\nfunction pipe(...fns) {\n  // Your code\n}\n\n// 3. Curried helpers\nconst filterBy = curry(function (predicate, array) {\n  // Return a new filtered array\n});\n\nconst mapWith = curry(function (fn, array) {\n  // Return a new mapped array\n});\n\nconst sortBy = curry(function (keyFn, array) {\n  // Return a new sorted array (descending by keyFn)\n});\n\nconst take = curry(function (n, array) {\n  // Return first n items (new array)\n});\n\n// 4. Compose the pipeline\nconst topExpensiveInStock = pipe(\n  // Your pipeline steps here\n);\n\n// --- Test ---\nconst products = [\n  { name: \"Laptop\",    price: 999, quantity: 2,  inStock: true },\n  { name: \"Mouse\",     price: 25,  quantity: 10, inStock: true },\n  { name: \"Monitor\",   price: 450, quantity: 0,  inStock: false },\n  { name: \"Keyboard\",  price: 75,  quantity: 5,  inStock: true },\n  { name: \"Webcam\",    price: 60,  quantity: 3,  inStock: true }\n];\n\nconst result = topExpensiveInStock(products);\nconsole.log(result);\n// [ { name: \"Laptop\", total: 1998 }, { name: \"Keyboard\", total: 375 } ]",
+      "validation": {
+        "tests": [
+          "typeof curry === 'function'",
+          "typeof pipe === 'function'",
+          "typeof filterBy === 'function'",
+          "typeof mapWith === 'function'",
+          "typeof sortBy === 'function'",
+          "typeof take === 'function'",
+          "typeof topExpensiveInStock === 'function'",
+          "(() => { const products = [{name:'A',price:100,quantity:2,inStock:true},{name:'B',price:50,quantity:3,inStock:false},{name:'C',price:80,quantity:1,inStock:true},{name:'D',price:200,quantity:4,inStock:true}]; const r = topExpensiveInStock(products); return r.length === 2 && r[0].name === 'D' && r[0].total === 800 && r[1].name === 'A' && r[1].total === 200; })()",
+          "(() => { const products = [{name:'Laptop',price:999,quantity:2,inStock:true},{name:'Mouse',price:25,quantity:10,inStock:true},{name:'Monitor',price:450,quantity:0,inStock:false},{name:'Keyboard',price:75,quantity:5,inStock:true},{name:'Webcam',price:60,quantity:3,inStock:true}]; const r = topExpensiveInStock(products); return r.length === 2 && r[0].name === 'Laptop' && r[0].total === 1998 && r[1].name === 'Keyboard' && r[1].total === 375; })()"
+        ]
+      },
+      "hints": [
+        "Your <code>curry</code> should check <code>args.length >= fn.length</code> — if yes, call <code>fn(...args)</code>; otherwise return <code>(...more) => curried(...args, ...more)</code>.",
+        "<code>pipe(...fns)</code> returns <code>x => fns.reduce((v, f) => f(v), x)</code>.",
+        "<code>filterBy(predicate, array)</code> returns <code>array.filter(predicate)</code>.",
+        "<code>sortBy(keyFn, array)</code> should use <code>[...array].sort((a, b) => keyFn(b) - keyFn(a))</code> for descending sort without mutating.",
+        "<code>take(n, array)</code> returns <code>array.slice(0, n)</code>.",
+        "In the pipeline: <code>filterBy(p => p.inStock)</code>, then <code>mapWith(p => ({ name: p.name, total: p.price * p.quantity }))</code>, then <code>sortBy(p => p.total)</code>, then <code>take(2)</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Which of the following is a <strong>pure</strong> function?",
+          "options": [
+            "function addToCart(cart, item) { cart.push(item); return cart; }",
+            "function now() { return Date.now(); }",
+            "function sum(a, b) { return a + b; }",
+            "let count = 0; function inc() { return ++count; }"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What does <code>curry(fn)</code> do when called with fewer arguments than <code>fn.length</code>?",
+          "options": [
+            "Throws a TypeError because not enough arguments were provided",
+            "Calls fn with undefined for the missing arguments",
+            "Returns a new function that waits for the remaining arguments",
+            "Returns undefined"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which statement about <code>Object.freeze()</code> is true?",
+          "options": [
+            "It performs a deep freeze — all nested objects are also frozen",
+            "It prevents adding, removing, or modifying the object's own properties (shallow)",
+            "It makes the variable itself immutable so you cannot reassign it",
+            "It returns a new frozen copy and leaves the original mutable"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You explored core <strong>functional programming patterns</strong> in JavaScript. <strong>Pure functions</strong> guarantee the same output for the same input and produce no side effects, making them easy to test, cache, and compose. <strong>Immutability</strong> — achieved with spread copies, <code>Object.freeze()</code>, and <code>structuredClone()</code> — eliminates bugs caused by unexpected mutation. <strong>Currying</strong> transforms multi-argument functions into chains of single-argument functions, while <strong>partial application</strong> fixes some arguments to create specialised utilities. <strong>Function composition</strong> with <code>pipe</code> and <code>compose</code> snaps small pure functions into powerful data-transformation pipelines. Finally, recognising <strong>Array as a functor</strong> (via <code>map</code>) and <strong>Promise as monad-like</strong> (via <code>then</code>) helps you think generically about containers and chained transformations. Together, these patterns lead to code that is more predictable, more modular, and easier to reason about.",
+  "nextLesson": 45
+}

@@ -1,0 +1,201 @@
+{
+  "id": 29,
+  "slug": "practice-dom-interactivity",
+  "title": "Practice: DOM & Interactivity",
+  "phase": 3,
+  "group": "The DOM & Interactivity",
+  "bloomLevel": "Apply",
+  "prerequisites": [28],
+  "estimatedMinutes": 40,
+  "objectives": [
+    "Build interactive UI components by combining DOM selection, event handling, and DOM manipulation",
+    "Validate form inputs using conditional logic and regular expressions",
+    "Debug event delegation code by distinguishing target from currentTarget",
+    "Dynamically update element styles in response to user interaction",
+    "Predict the output of multi-step DOM manipulation sequences",
+    "Implement a recursive DOM tree walker that converts an element hierarchy into a nested object"
+  ],
+  "review": ["DOM selecting", "events", "DOM creation", "forms", "higher-order functions", "recursion", "error handling", "localStorage"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Phase 3 Practice — Putting It All Together",
+      "content": "<p>You've covered all of <strong>Phase 3</strong> — DOM selection, events, DOM creation and manipulation, forms, higher-order functions, recursion, error handling, and localStorage. This lesson is <em>exercise-heavy by design</em>. Each challenge combines multiple topics from the phase and asks you to build, fix, or reason about interactive code.</p><p>Work through every exercise in order. Plan your approach before writing any code, use the hints if you get stuck, and revisit earlier lessons (20–28) whenever a concept feels uncertain.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Think Before You Code",
+      "content": "Before typing a single line, take 30 seconds to <strong>plan</strong>:<ol><li><strong>Inputs</strong> — what data or elements do you start with?</li><li><strong>Outputs</strong> — what should the user see or the function return?</li><li><strong>Steps</strong> — break the problem into 3–5 small tasks.</li></ol>This habit prevents \"blank screen paralysis\" and reduces bugs. The best engineers spend more time thinking than typing."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Accordion Component",
+      "prompt": "Build a simulated accordion component. You are given an array of <code>{ header, content }</code> objects. Write a function <code>accordion(panels, clickedIndex)</code> that simulates clicking a panel header. The rules:<ol><li>Only <strong>one panel</strong> can be open at a time.</li><li>Clicking an already-open panel <strong>closes</strong> it (all panels closed).</li><li>The function should return an array of objects with an added <code>open</code> boolean property.</li></ol><p>Then write a function <code>renderAccordion(panels)</code> that logs each panel: <code>\"[v] Header\"</code> if open (content visible), or <code>\"[>] Header\"</code> if closed.</p>",
+      "starterCode": "function accordion(panels, clickedIndex) {\n  // Return a new array of panels with an 'open' property.\n  // Only the clicked panel should be open — unless it was\n  // already open, in which case all panels should be closed.\n  // Your code here\n}\n\nfunction renderAccordion(panels) {\n  // Log each panel: \"[v] Header\" if open, \"[>] Header\" if closed.\n  // If a panel is open, also log its content indented: \"    Content\"\n  // Your code here\n}\n\nconst panels = [\n  { header: \"What is JavaScript?\", content: \"A programming language for the web.\" },\n  { header: \"What is the DOM?\", content: \"The Document Object Model — a tree of nodes.\" },\n  { header: \"What are events?\", content: \"Signals that something happened in the browser.\" }\n];\n\n// Test 1: Click first panel — it opens\nlet state = accordion(panels, 0);\nrenderAccordion(state);\nconsole.log(\"---\");\n\n// Test 2: Click third panel — it opens, first closes\nstate = accordion(panels, 2);\nrenderAccordion(state);\nconsole.log(\"---\");\n\n// Test 3: Click third panel again — it closes (toggle)\nstate = accordion(state, 2);\nrenderAccordion(state);",
+      "validation": {
+        "tests": [
+          "typeof accordion === 'function'",
+          "typeof renderAccordion === 'function'",
+          "(function() { var p = [{header:'A',content:'a'},{header:'B',content:'b'}]; var r = accordion(p, 0); return r[0].open === true && r[1].open === false; })()",
+          "(function() { var p = [{header:'A',content:'a'},{header:'B',content:'b'}]; var r = accordion(p, 1); return r[0].open === false && r[1].open === true; })()",
+          "(function() { var p = [{header:'A',content:'a',open:true},{header:'B',content:'b',open:false}]; var r = accordion(p, 0); return r[0].open === false && r[1].open === false; })()",
+          "(function() { var p = [{header:'A',content:'a'},{header:'B',content:'b'},{header:'C',content:'c'}]; var r = accordion(p, 2); return r.length === 3 && r[2].open === true && r[0].open === false; })()"
+        ]
+      },
+      "hints": [
+        "Use <code>.map()</code> to return a new array. For each panel at index <code>i</code>, set <code>open: i === clickedIndex && !panel.open</code>.",
+        "The toggle logic: if the clicked panel was already open (<code>panel.open === true</code>), it should close. Otherwise, only the clicked panel opens.",
+        "A simpler approach: first check if the clicked panel is currently open. If yes, set all to closed. If no, set only the clicked one to open.",
+        "In <code>renderAccordion</code>, use a ternary: <code>panel.open ? \"[v]\" : \"[>]\"</code>. If open, log the content on the next line with leading spaces."
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Form Validator",
+      "prompt": "Write a function <code>validateForm(data)</code> that takes an object with <code>name</code>, <code>email</code>, and <code>password</code> properties and returns an object <code>{ valid, errors }</code>.<br><br>Validation rules:<ol><li><strong>name</strong> — must not be empty (after trimming whitespace).</li><li><strong>email</strong> — must match a basic email pattern: <code>/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/</code>.</li><li><strong>password</strong> — must be at least 8 characters, contain at least one digit (<code>/\\d/</code>), and at least one uppercase letter (<code>/[A-Z]/</code>).</li></ol><p><code>valid</code> should be <code>true</code> only if there are <strong>zero</strong> errors. <code>errors</code> should be an array of strings describing each failed rule.</p>",
+      "starterCode": "function validateForm(data) {\n  const errors = [];\n\n  // Validate name — not empty after trim\n  // Your code here\n\n  // Validate email — regex pattern\n  // Your code here\n\n  // Validate password — 8+ chars, has digit, has uppercase\n  // Your code here\n\n  return { valid: errors.length === 0, errors };\n}\n\n// Test 1: All valid\nconsole.log(validateForm({ name: \"Alice\", email: \"alice@example.com\", password: \"Secure1234\" }));\n// { valid: true, errors: [] }\n\n// Test 2: All invalid\nconsole.log(validateForm({ name: \"  \", email: \"not-an-email\", password: \"short\" }));\n// { valid: false, errors: [\"Name is required.\", \"Email is invalid.\", \"Password must be at least 8 characters.\", \"Password must contain a digit.\", \"Password must contain an uppercase letter.\"] }\n\n// Test 3: Partial failures\nconsole.log(validateForm({ name: \"Bob\", email: \"bob@test.co\", password: \"alllowercase1\" }));\n// { valid: false, errors: [\"Password must contain an uppercase letter.\"] }",
+      "validation": {
+        "tests": [
+          "typeof validateForm === 'function'",
+          "(function() { var r = validateForm({ name: 'A', email: 'a@b.c', password: 'Abcdefg1' }); return r.valid === true && r.errors.length === 0; })()",
+          "(function() { var r = validateForm({ name: '  ', email: 'a@b.c', password: 'Abcdefg1' }); return r.valid === false && r.errors.length === 1; })()",
+          "(function() { var r = validateForm({ name: 'A', email: 'invalid', password: 'Abcdefg1' }); return r.valid === false && r.errors.length === 1; })()",
+          "(function() { var r = validateForm({ name: 'A', email: 'a@b.c', password: 'short' }); return r.valid === false && r.errors.length >= 2; })()",
+          "(function() { var r = validateForm({ name: '', email: 'bad', password: 'no' }); return r.valid === false && r.errors.length >= 4; })()"
+        ]
+      },
+      "hints": [
+        "For name: <code>if (data.name.trim() === '') errors.push('Name is required.');</code>",
+        "For email: <code>if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(data.email)) errors.push('Email is invalid.');</code>",
+        "Check password length, then check for digit with <code>/\\d/.test(data.password)</code>, and uppercase with <code>/[A-Z]/.test(data.password)</code>. Push a separate error message for each failed check.",
+        "Return <code>{ valid: errors.length === 0, errors }</code> at the end."
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "fix-bug",
+      "title": "Fix the Event Delegation",
+      "prompt": "The code below simulates an event-delegation pattern — a single click handler on a parent <code>ul</code> should respond only when a <code>li</code> item is clicked. However, it has <strong>three bugs</strong> that cause wrong behaviour. Find and fix them so the output matches the expected results in the comments.",
+      "starterCode": "// Simulated DOM elements\nconst ul = { tagName: \"UL\", id: \"menu\" };\nconst li1 = { tagName: \"LI\", textContent: \"Home\", parentNode: ul };\nconst li2 = { tagName: \"LI\", textContent: \"About\", parentNode: ul };\nconst span = { tagName: \"SPAN\", textContent: \"icon\", parentNode: li1 };\n\nfunction handleMenuClick(event) {\n  // Bug 1: should check event.target, not event.currentTarget\n  // Bug 2: tagName comparison is case-sensitive — \"li\" won't match \"LI\"\n  // Bug 3: missing check — when a child of <li> is clicked, we need\n  //         to walk up to the <li> parent\n\n  let clicked = event.currentTarget;\n\n  if (clicked.tagName === \"li\") {\n    console.log(\"Selected: \" + clicked.textContent);\n  } else {\n    console.log(\"Ignored click\");\n  }\n}\n\n// Simulate clicks\nhandleMenuClick({ target: li1, currentTarget: ul });  // Should log: \"Selected: Home\"\nhandleMenuClick({ target: li2, currentTarget: ul });  // Should log: \"Selected: About\"\nhandleMenuClick({ target: span, currentTarget: ul }); // Should log: \"Selected: Home\" (span is inside li1)\nhandleMenuClick({ target: ul, currentTarget: ul });   // Should log: \"Ignored click\"",
+      "validation": "output.includes('Selected: Home') && output.includes('Selected: About') && output.includes('Ignored click') && (output.match(/Selected: Home/g) || []).length === 2",
+      "hints": [
+        "Bug 1: <code>event.currentTarget</code> is always the element the listener is attached to (the <code>ul</code>). You want <code>event.target</code> — the element that was actually clicked.",
+        "Bug 2: <code>tagName</code> returns uppercase in HTML (e.g., <code>\"LI\"</code>). Change the comparison to <code>\"LI\"</code> or use <code>.toLowerCase()</code>.",
+        "Bug 3: When the user clicks the <code>span</code> inside an <code>li</code>, <code>event.target</code> is the <code>span</code>. Add logic to check if the target's <code>parentNode</code> has <code>tagName === \"LI\"</code> and use that instead. A simple approach: <code>if (clicked.tagName !== \"LI\" && clicked.parentNode && clicked.parentNode.tagName === \"LI\") { clicked = clicked.parentNode; }</code>"
+      ]
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Color Picker",
+      "prompt": "Build a simulated color picker. Write a function <code>createColorPicker(colors)</code> that takes an array of CSS color strings and returns an object with:<ul><li><code>selected</code> — the currently selected color (initially <code>null</code>).</li><li><code>pick(index)</code> — sets <code>selected</code> to the color at <code>index</code> and logs <code>\"Picked: &lt;color&gt;\"</code>. If the index is out of range, log <code>\"Invalid color index\"</code> and don't change <code>selected</code>.</li><li><code>render()</code> — logs each color as <code>\"[ ] color\"</code> or <code>\"[*] color\"</code> if it's the currently selected one.</li></ul>",
+      "starterCode": "function createColorPicker(colors) {\n  // Your code here\n  // Return an object with: selected, pick(index), render()\n}\n\nconst picker = createColorPicker([\"red\", \"green\", \"blue\", \"purple\"]);\n\npicker.render();\n// [ ] red\n// [ ] green\n// [ ] blue\n// [ ] purple\n\nconsole.log(\"---\");\npicker.pick(2);\n// \"Picked: blue\"\npicker.render();\n// [ ] red\n// [ ] green\n// [*] blue\n// [ ] purple\n\nconsole.log(\"---\");\npicker.pick(0);\n// \"Picked: red\"\npicker.render();\n// [*] red\n// [ ] green\n// [ ] blue\n// [ ] purple\n\nconsole.log(\"---\");\npicker.pick(99);\n// \"Invalid color index\"\nconsole.log(\"Selected:\", picker.selected);\n// Selected: red",
+      "validation": {
+        "tests": [
+          "typeof createColorPicker === 'function'",
+          "(function() { var p = createColorPicker(['a','b']); return p.selected === null; })()",
+          "(function() { var p = createColorPicker(['a','b']); p.pick(0); return p.selected === 'a'; })()",
+          "(function() { var p = createColorPicker(['a','b']); p.pick(1); return p.selected === 'b'; })()",
+          "(function() { var p = createColorPicker(['a','b']); p.pick(0); p.pick(99); return p.selected === 'a'; })()",
+          "(function() { var p = createColorPicker(['x','y','z']); p.pick(2); p.pick(0); return p.selected === 'x'; })()"
+        ]
+      },
+      "hints": [
+        "Use a closure: declare <code>let selected = null;</code> inside the function and return an object that references it.",
+        "For <code>pick(index)</code>: check <code>if (index < 0 || index >= colors.length)</code> to handle out-of-range.",
+        "For <code>render()</code>: loop through <code>colors</code> and use a ternary — <code>colors[i] === selected ? \"[*]\" : \"[ ]\"</code>.",
+        "Return the object with a getter for <code>selected</code>: <code>get selected() { return selected; }</code> — or just use a property that you update in <code>pick()</code>."
+      ]
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — DOM Manipulation Sequence",
+      "code": "// Simulated DOM\nconst elements = [];\n\nfunction createElement(tag) {\n  return { tag, children: [], textContent: \"\", className: \"\" };\n}\n\nfunction appendChild(parent, child) {\n  parent.children.push(child);\n}\n\nconst div = createElement(\"div\");\nconst p1 = createElement(\"p\");\nconst p2 = createElement(\"p\");\nconst span = createElement(\"span\");\n\np1.textContent = \"First\";\np2.textContent = \"Second\";\nspan.textContent = \"Nested\";\n\nappendChild(div, p1);\nappendChild(div, p2);\nappendChild(p1, span);\n\nconsole.log(div.children.length);\nconsole.log(div.children[0].textContent);\nconsole.log(div.children[0].children[0].textContent);\nconsole.log(div.children[1].children.length);\n\ndiv.children.pop();\nconsole.log(div.children.length);\nconsole.log(div.children[0].tag);",
+      "answer": "2\nFirst\nNested\n0\n1\np",
+      "explanation": "<strong>Line 1:</strong> Two children were appended to <code>div</code>: <code>p1</code> and <code>p2</code>, so <code>div.children.length</code> is <code>2</code>.<br><strong>Line 2:</strong> <code>div.children[0]</code> is <code>p1</code>, whose <code>textContent</code> is <code>\"First\"</code>.<br><strong>Line 3:</strong> <code>p1.children[0]</code> is <code>span</code>, whose <code>textContent</code> is <code>\"Nested\"</code>.<br><strong>Line 4:</strong> <code>p2</code> has no children, so <code>p2.children.length</code> is <code>0</code>.<br><strong>Line 5:</strong> <code>pop()</code> removes the last child (<code>p2</code>) from <code>div</code>, leaving <code>1</code> child.<br><strong>Line 6:</strong> The remaining child is <code>p1</code>, whose <code>tag</code> is <code>\"p\"</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Recursive DOM Tree Walker",
+      "prompt": "Write a function <code>walkDOM(node)</code> that takes a simulated DOM node and returns a nested object representing its structure. Each node in the tree is an object with <code>tag</code>, <code>children</code> (array of child nodes), and optionally <code>textContent</code>.<br><br>The returned object should have:<ul><li><code>tag</code> — the node's tag name.</li><li><code>text</code> — the node's <code>textContent</code> (or <code>\"\"</code> if empty).</li><li><code>childCount</code> — the number of direct children.</li><li><code>children</code> — an array of recursively walked child objects.</li></ul>",
+      "starterCode": "function walkDOM(node) {\n  // Your code here — use recursion!\n}\n\n// Build a simulated DOM tree\nconst tree = {\n  tag: \"div\",\n  textContent: \"\",\n  children: [\n    {\n      tag: \"h1\",\n      textContent: \"Title\",\n      children: []\n    },\n    {\n      tag: \"ul\",\n      textContent: \"\",\n      children: [\n        { tag: \"li\", textContent: \"Item 1\", children: [] },\n        { tag: \"li\", textContent: \"Item 2\", children: [\n          { tag: \"strong\", textContent: \"bold\", children: [] }\n        ]},\n        { tag: \"li\", textContent: \"Item 3\", children: [] }\n      ]\n    }\n  ]\n};\n\nconst result = walkDOM(tree);\nconsole.log(JSON.stringify(result, null, 2));\n\n// Verify structure\nconsole.log(result.tag);                      // \"div\"\nconsole.log(result.childCount);               // 2\nconsole.log(result.children[0].tag);          // \"h1\"\nconsole.log(result.children[0].text);         // \"Title\"\nconsole.log(result.children[1].tag);          // \"ul\"\nconsole.log(result.children[1].childCount);   // 3\nconsole.log(result.children[1].children[1].children[0].tag); // \"strong\"",
+      "validation": {
+        "tests": [
+          "typeof walkDOM === 'function'",
+          "(function() { var r = walkDOM({ tag: 'p', textContent: 'hi', children: [] }); return r.tag === 'p' && r.text === 'hi' && r.childCount === 0 && r.children.length === 0; })()",
+          "(function() { var r = walkDOM({ tag: 'div', textContent: '', children: [{ tag: 'span', textContent: 'x', children: [] }] }); return r.childCount === 1 && r.children[0].tag === 'span'; })()",
+          "(function() { var r = walkDOM(tree); return r.tag === 'div' && r.childCount === 2; })()",
+          "(function() { var r = walkDOM(tree); return r.children[1].childCount === 3; })()",
+          "(function() { var r = walkDOM(tree); return r.children[1].children[1].children[0].tag === 'strong' && r.children[1].children[1].children[0].text === 'bold'; })()"
+        ]
+      },
+      "hints": [
+        "Base structure: return <code>{ tag: node.tag, text: node.textContent || \"\", childCount: node.children.length, children: ... }</code>.",
+        "For the <code>children</code> array, use <code>node.children.map(child => walkDOM(child))</code> — this is the recursive step.",
+        "The recursion naturally bottoms out when a node has an empty <code>children</code> array — <code>.map()</code> on an empty array returns <code>[]</code>.",
+        "Make sure you use <code>node.textContent || \"\"</code> to handle nodes without text content."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Which method returns a <strong>live</strong> HTMLCollection that updates automatically when the DOM changes?",
+          "options": [
+            "document.querySelectorAll()",
+            "document.getElementsByClassName()",
+            "document.querySelector()",
+            "document.getElementById()"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "In event delegation, you attach a listener to a <strong>parent</strong> element. Which property of the event object tells you the <em>actual</em> element that was clicked?",
+          "options": [
+            "event.currentTarget",
+            "event.target",
+            "event.srcElement",
+            "event.delegateTarget"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What happens when you call <code>event.stopPropagation()</code>?",
+          "options": [
+            "The default browser action (e.g., navigating a link) is cancelled",
+            "The event is removed from the event queue permanently",
+            "The event stops bubbling up to ancestor elements",
+            "All event listeners on the current element are removed"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Which <code>localStorage</code> method removes <strong>all</strong> stored key-value pairs for the current origin?",
+          "options": [
+            "localStorage.removeAll()",
+            "localStorage.deleteAll()",
+            "localStorage.clear()",
+            "localStorage.reset()"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "In the state-driven rendering pattern, what is the correct response when a user action occurs?",
+          "options": [
+            "Update the DOM directly, then read the DOM to update the state",
+            "Update the state, save to storage, then call a render function to update the DOM",
+            "Call render first, then update the state based on what was rendered",
+            "Save directly to localStorage, then read it back to update the DOM"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You've combined your Phase 3 skills — DOM selection, events, DOM creation, forms, higher-order functions, recursion, error handling, and localStorage — into hands-on, realistic exercises. You built an accordion component, wrote a form validator with regex, debugged event delegation code, created an interactive color picker, predicted DOM manipulation output, and implemented a recursive DOM tree walker. If any exercise was tough, revisit the relevant lesson (20–28) and try again. Next up: Phase 4!",
+  "nextLesson": 30
+}

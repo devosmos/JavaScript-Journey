@@ -1,0 +1,176 @@
+{
+  "id": 18,
+  "slug": "regular-expressions",
+  "title": "Regular Expressions",
+  "phase": 2,
+  "group": "Functions & Data Structures",
+  "bloomLevel": "Apply",
+  "prerequisites": [5],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Create regular expressions using literal notation and the RegExp constructor",
+    "Use character classes, quantifiers, and anchors to build precise patterns",
+    "Apply flags to control matching behaviour including global, case-insensitive, and multiline",
+    "Use capturing groups, non-capturing groups, and alternation to structure patterns",
+    "Apply regular expressions with String and RegExp methods such as test, match, matchAll, replace, search, and split"
+  ],
+  "review": ["strings", "string methods"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Are Regular Expressions?",
+      "content": "<p>A <strong>regular expression</strong> (regex or regexp) is a <strong>pattern</strong> used to match character combinations in strings. They are a powerful tool for searching, validating, extracting, and replacing text.</p><p>JavaScript provides two ways to create a regular expression:</p><ol><li><strong>Literal notation</strong> — the pattern is placed between forward slashes: <code>/pattern/flags</code></li><li><strong>The RegExp constructor</strong> — useful when the pattern is dynamic: <code>new RegExp(\"pattern\", \"flags\")</code></li></ol><p>Both produce a <code>RegExp</code> object with the same methods. The literal syntax is more common because it's shorter and parsed at load time, while the constructor is needed when building patterns from variables at runtime.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Creating Regular Expressions",
+      "code": "// Literal notation — most common\nconst regex1 = /hello/;\nconsole.log(regex1.test(\"hello world\")); // true\nconsole.log(regex1.test(\"Hi there\"));   // false\n\n// RegExp constructor — useful for dynamic patterns\nconst word = \"world\";\nconst regex2 = new RegExp(word);\nconsole.log(regex2.test(\"hello world\")); // true\n\n// Adding flags\nconst caseInsensitive = /hello/i;\nconsole.log(caseInsensitive.test(\"Hello World\")); // true\n\nconst dynamicWithFlags = new RegExp(word, \"i\");\nconsole.log(dynamicWithFlags.test(\"HELLO WORLD\")); // true\n\n// typeof and instanceof\nconsole.log(typeof regex1);            // \"object\"\nconsole.log(regex1 instanceof RegExp); // true",
+      "explanation": "The <code>.test()</code> method returns <code>true</code> if the pattern is found anywhere in the string. Literal regex is written between <code>/</code> slashes with optional flags after the closing slash. The <code>RegExp</code> constructor takes the pattern as a string (no surrounding slashes) and flags as an optional second argument.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Basic Patterns",
+      "content": "<p>The simplest regex patterns match <strong>literal characters</strong> — <code>/cat/</code> matches the exact sequence \"cat\" within any string.</p><p>Beyond literal characters, regex offers special <strong>metacharacters</strong> with special meaning:</p><ul><li><code>.</code> (dot) — matches <strong>any single character</strong> except a newline.</li><li><code>\\</code> (backslash) — <strong>escapes</strong> the next character, turning a metacharacter into a literal. For example, <code>\\.</code> matches an actual period.</li></ul><p>The metacharacters that need escaping when you want to match them literally are: <code>. * + ? ^ $ { } [ ] ( ) | \\</code>.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Escaping Special Characters",
+      "content": "Regular expressions use several characters with special meaning: <code>. * + ? ^ $ { } [ ] ( ) | \\</code>. To match any of these <strong>literally</strong>, prefix them with a backslash.<br><br>For example, to match a dollar amount like <code>$9.99</code>, you need: <code>/\\$\\d+\\.\\d{2}/</code> — the <code>$</code> and <code>.</code> are escaped so they match actual characters, not anchors or wildcards.<br><br>When using the <code>RegExp</code> constructor with a string, you need <strong>double backslashes</strong> because the string itself consumes one level of escaping: <code>new RegExp(\"\\\\d+\")</code> is equivalent to <code>/\\d+/</code>."
+    },
+    {
+      "type": "text",
+      "title": "Character Classes",
+      "content": "<p>A <strong>character class</strong> matches a single character from a defined set. You create custom sets with square brackets or use built-in shorthand classes:</p><h4>Custom Character Classes</h4><ul><li><code>[abc]</code> — matches <code>a</code>, <code>b</code>, or <code>c</code>.</li><li><code>[a-z]</code> — matches any lowercase letter (range).</li><li><code>[0-9]</code> — matches any digit.</li><li><code>[a-zA-Z0-9]</code> — matches any letter or digit.</li></ul><h4>Shorthand Classes</h4><table><tr><th>Shorthand</th><th>Equivalent</th><th>Description</th></tr><tr><td><code>\\d</code></td><td><code>[0-9]</code></td><td>Any digit</td></tr><tr><td><code>\\D</code></td><td><code>[^0-9]</code></td><td>Any non-digit</td></tr><tr><td><code>\\w</code></td><td><code>[a-zA-Z0-9_]</code></td><td>Any word character</td></tr><tr><td><code>\\W</code></td><td><code>[^a-zA-Z0-9_]</code></td><td>Any non-word character</td></tr><tr><td><code>\\s</code></td><td>whitespace</td><td>Space, tab, newline, etc.</td></tr><tr><td><code>\\S</code></td><td>non-whitespace</td><td>Any non-whitespace character</td></tr></table><h4>Negation</h4><p>A caret <code>^</code> at the <strong>start</strong> of a character class negates it: <code>[^abc]</code> matches any character <em>except</em> <code>a</code>, <code>b</code>, or <code>c</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Character Classes in Action",
+      "code": "// Custom character classes\nconsole.log(/[aeiou]/.test(\"hello\"));  // true — contains a vowel\nconsole.log(/[aeiou]/.test(\"rhythm\")); // false — no vowels\n\n// Ranges\nconsole.log(/[a-z]/.test(\"Hello\"));    // true — has lowercase letters\nconsole.log(/[0-9]/.test(\"abc\"));      // false — no digits\n\n// Shorthand classes\nconsole.log(/\\d/.test(\"Room 42\"));     // true — contains a digit\nconsole.log(/\\w/.test(\"@#$!\"));        // false — no word characters\nconsole.log(/\\s/.test(\"hello world\")); // true — contains a space\n\n// Negation with [^...]\nconsole.log(/[^0-9]/.test(\"12345\")); // false — all are digits\nconsole.log(/[^0-9]/.test(\"123a5\")); // true — 'a' is not a digit\n\n// Combine classes in patterns\nconst hexColor = /^#[0-9a-fA-F]{6}$/;\nconsole.log(hexColor.test(\"#FF5733\")); // true\nconsole.log(hexColor.test(\"#xyz123\")); // false\nconsole.log(hexColor.test(\"FF5733\"));  // false — missing #",
+      "explanation": "Character classes match <strong>one character at a time</strong> from the specified set. Ranges like <code>[a-z]</code> use the Unicode code point order. The negated class <code>[^...]</code> matches any character <em>not</em> in the set. Shorthand classes like <code>\\d</code>, <code>\\w</code>, and <code>\\s</code> are convenient aliases for common sets.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Quantifiers",
+      "content": "<p><strong>Quantifiers</strong> specify how many times the preceding element should be matched:</p><table><tr><th>Quantifier</th><th>Meaning</th><th>Example</th></tr><tr><td><code>*</code></td><td>0 or more</td><td><code>/go*d/</code> matches \"gd\", \"god\", \"good\", \"goood\"</td></tr><tr><td><code>+</code></td><td>1 or more</td><td><code>/go+d/</code> matches \"god\", \"good\" but not \"gd\"</td></tr><tr><td><code>?</code></td><td>0 or 1 (optional)</td><td><code>/colou?r/</code> matches \"color\" and \"colour\"</td></tr><tr><td><code>{n}</code></td><td>Exactly n</td><td><code>/\\d{4}/</code> matches exactly 4 digits</td></tr><tr><td><code>{n,m}</code></td><td>Between n and m</td><td><code>/\\d{2,4}/</code> matches 2 to 4 digits</td></tr><tr><td><code>{n,}</code></td><td>n or more</td><td><code>/\\d{2,}/</code> matches 2 or more digits</td></tr></table><h4>Greedy vs Lazy</h4><p>By default, quantifiers are <strong>greedy</strong> — they match as much text as possible. Adding a <code>?</code> after a quantifier makes it <strong>lazy</strong> — it matches as little as possible.</p><ul><li><code>.*</code> — greedy: matches as much as possible</li><li><code>.*?</code> — lazy: matches as little as possible</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Quantifiers & Greedy vs Lazy",
+      "code": "// Basic quantifiers\nconsole.log(/go*d/.test(\"gd\"));      // true — 0 o's\nconsole.log(/go+d/.test(\"gd\"));      // false — needs at least 1 o\nconsole.log(/go+d/.test(\"goood\"));    // true — 3 o's\nconsole.log(/colou?r/.test(\"color\")); // true — u is optional\nconsole.log(/colou?r/.test(\"colour\")); // true\n\n// Exact and range counts\nconsole.log(/^\\d{5}$/.test(\"90210\"));   // true — exactly 5 digits\nconsole.log(/^\\d{5}$/.test(\"9021\"));    // false — only 4\nconsole.log(/^\\d{2,4}$/.test(\"99\"));    // true — 2 digits\nconsole.log(/^\\d{2,4}$/.test(\"12345\")); // false — 5 digits\n\n// Greedy vs lazy\nconst html = \"<b>bold</b> and <i>italic</i>\";\n\n// Greedy: matches from first < to LAST >\nconst greedy = html.match(/<.+>/);\nconsole.log(greedy[0]); // \"<b>bold</b> and <i>italic</i>\"\n\n// Lazy: matches from first < to FIRST >\nconst lazy = html.match(/<.+?>/);\nconsole.log(lazy[0]); // \"<b>\"",
+      "explanation": "Greedy quantifiers grab as much text as possible, then backtrack if needed. Lazy quantifiers (with <code>?</code> appended) take the minimum match. The greedy <code>&lt;.+&gt;</code> matches from the first <code>&lt;</code> all the way to the last <code>&gt;</code>, while <code>&lt;.+?&gt;</code> stops at the first <code>&gt;</code> it encounters.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Anchors and Boundaries",
+      "content": "<p><strong>Anchors</strong> don't match actual characters — they match <em>positions</em> in the string:</p><ul><li><code>^</code> — matches the <strong>start</strong> of the string (or start of a line with the <code>m</code> flag).</li><li><code>$</code> — matches the <strong>end</strong> of the string (or end of a line with the <code>m</code> flag).</li><li><code>\\b</code> — matches a <strong>word boundary</strong> — the position between a word character (<code>\\w</code>) and a non-word character.</li><li><code>\\B</code> — matches a <strong>non-word boundary</strong>.</li></ul><p>Anchors are essential for <strong>validation</strong>. Without <code>^</code> and <code>$</code>, a pattern like <code>/\\d{5}/</code> would match any string <em>containing</em> five consecutive digits — including <code>\"abc12345xyz\"</code>. Using <code>/^\\d{5}$/</code> ensures the <strong>entire</strong> string is exactly five digits.</p>"
+    },
+    {
+      "type": "text",
+      "title": "Groups and Alternation",
+      "content": "<p><strong>Groups</strong> and <strong>alternation</strong> let you structure complex patterns:</p><h4>Capturing Groups <code>(...)</code></h4><p>Parentheses create a <strong>capturing group</strong> that remembers the matched text. You can access captured values through <code>.match()</code>, <code>.matchAll()</code>, or <code>.exec()</code> results.</p><h4>Non-Capturing Groups <code>(?:...)</code></h4><p>When you need grouping for structure but don't need to capture the text, use <code>(?:...)</code>. This is slightly more efficient and keeps your capture indices clean.</p><h4>Alternation <code>|</code></h4><p>The pipe character acts as a logical <strong>OR</strong>: <code>/cat|dog/</code> matches either \"cat\" or \"dog\". Use parentheses to limit the scope: <code>/I like (cats|dogs)/</code> matches \"I like cats\" or \"I like dogs\".</p><h4>Backreferences</h4><p>You can refer back to a captured group within the same regex using <code>\\1</code>, <code>\\2</code>, etc. For example, <code>/(\\w+)\\s\\1/</code> matches a repeated word like \"the the\" — <code>\\1</code> refers to whatever the first group captured.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Anchors, Groups & Alternation",
+      "code": "// Anchors: ^ and $\nconsole.log(/^\\d+$/.test(\"12345\"));  // true — entire string is digits\nconsole.log(/^\\d+$/.test(\"123abc\")); // false — non-digit characters\n\n// Word boundary: \\b\nconsole.log(/\\bcat\\b/.test(\"the cat sat\"));   // true — whole word\nconsole.log(/\\bcat\\b/.test(\"concatenate\"));   // false — part of a word\n\n// Capturing groups\nconst datePattern = /(\\d{4})-(\\d{2})-(\\d{2})/;\nconst match = \"2025-12-25\".match(datePattern);\nconsole.log(match[0]); // \"2025-12-25\" — full match\nconsole.log(match[1]); // \"2025\" — year\nconsole.log(match[2]); // \"12\"   — month\nconsole.log(match[3]); // \"25\"   — day\n\n// Alternation\nconst pet = /\\b(cat|dog|fish)\\b/;\nconsole.log(pet.test(\"I have a cat\"));  // true\nconsole.log(pet.test(\"I have a bird\")); // false\n\n// Backreference — finding repeated words\nconst repeated = /\\b(\\w+)\\s+\\1\\b/i;\nconsole.log(repeated.test(\"the the\"));   // true\nconsole.log(repeated.test(\"the cat\"));   // false",
+      "explanation": "Anchors <code>^</code> and <code>$</code> ensure the pattern matches the entire string, not just a substring. Word boundaries <code>\\b</code> prevent partial matches inside other words. Capturing groups <code>()</code> let you extract parts of a match — <code>match[1]</code>, <code>match[2]</code>, etc. hold the captured values. Backreferences like <code>\\1</code> refer to text already captured by a group.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Flags",
+      "content": "<p><strong>Flags</strong> modify how the regex engine processes a pattern. They appear after the closing slash in literal notation or as the second argument to <code>RegExp()</code>:</p><table><tr><th>Flag</th><th>Name</th><th>Effect</th></tr><tr><td><code>g</code></td><td>Global</td><td>Find <strong>all</strong> matches, not just the first.</td></tr><tr><td><code>i</code></td><td>Case-insensitive</td><td>Ignore upper/lower case distinctions.</td></tr><tr><td><code>m</code></td><td>Multiline</td><td><code>^</code> and <code>$</code> match the start/end of each <strong>line</strong>, not just the whole string.</td></tr><tr><td><code>s</code></td><td>DotAll</td><td>Makes <code>.</code> match <strong>newlines</strong> too (normally it doesn't).</td></tr><tr><td><code>u</code></td><td>Unicode</td><td>Enables full Unicode matching, including surrogate pairs and <code>\\p{}</code> property escapes.</td></tr></table><p>You can combine multiple flags: <code>/pattern/gi</code> matches all occurrences regardless of case.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Test Your Patterns with test() First",
+      "content": "When building a regex, start by testing it with <code>regex.test(string)</code>. This method simply returns <code>true</code> or <code>false</code>, making it the fastest way to verify whether a pattern matches.<br><br><code>const pattern = /^\\d{3}-\\d{4}$/;</code><br><code>console.log(pattern.test(\"555-1234\")); // true</code><br><code>console.log(pattern.test(\"abc-defg\")); // false</code><br><br>Once you know the pattern works, switch to <code>.match()</code>, <code>.matchAll()</code>, or <code>.replace()</code> as needed. Debugging a complex regex is much easier when you can quickly verify matches with <code>test()</code>."
+    },
+    {
+      "type": "text",
+      "title": "String Methods with Regex",
+      "content": "<p>JavaScript provides several string and RegExp methods that work with regular expressions:</p><table><tr><th>Method</th><th>Returns</th><th>Description</th></tr><tr><td><code>regex.test(str)</code></td><td>Boolean</td><td>Returns <code>true</code> if the pattern matches anywhere in the string.</td></tr><tr><td><code>str.match(regex)</code></td><td>Array or null</td><td>Without <code>g</code> flag: returns the first match with captured groups. With <code>g</code>: returns an array of all matches (no groups).</td></tr><tr><td><code>str.matchAll(regex)</code></td><td>Iterator</td><td>Returns an iterator of all matches with capture groups. Requires the <code>g</code> flag.</td></tr><tr><td><code>str.search(regex)</code></td><td>Number</td><td>Returns the index of the first match, or <code>-1</code> if not found.</td></tr><tr><td><code>str.replace(regex, rep)</code></td><td>String</td><td>Replaces the first match (or all with <code>g</code> flag). The replacement can use <code>$1</code>, <code>$2</code> for captured groups.</td></tr><tr><td><code>str.replaceAll(regex, rep)</code></td><td>String</td><td>Replaces all matches. The regex <strong>must</strong> have the <code>g</code> flag.</td></tr><tr><td><code>str.split(regex)</code></td><td>Array</td><td>Splits the string using the regex as the separator.</td></tr></table>"
+    },
+    {
+      "type": "code-example",
+      "title": "String Methods with Regular Expressions",
+      "code": "const text = \"Call 555-1234 or 555-5678 today!\";\n\n// test — boolean check\nconsole.log(/\\d{3}-\\d{4}/.test(text)); // true\n\n// match (without g) — first match + groups\nconst first = text.match(/(\\d{3})-(\\d{4})/);\nconsole.log(first[0]); // \"555-1234\"\nconsole.log(first[1]); // \"555\"  (prefix)\nconsole.log(first[2]); // \"1234\" (number)\n\n// match (with g) — all matches, no groups\nconst all = text.match(/\\d{3}-\\d{4}/g);\nconsole.log(all); // [\"555-1234\", \"555-5678\"]\n\n// search — index of first match\nconsole.log(text.search(/\\d{3}/)); // 5\n\n// replace with capture groups ($1, $2)\nconst formatted = text.replace(/(\\d{3})-(\\d{4})/g, \"($1) $2\");\nconsole.log(formatted); // \"Call (555) 1234 or (555) 5678 today!\"\n\n// split with regex\nconst csv = \"apple, banana,  cherry ,date\";\nconst fruits = csv.split(/\\s*,\\s*/);\nconsole.log(fruits); // [\"apple\", \"banana\", \"cherry\", \"date\"]",
+      "explanation": "Without the <code>g</code> flag, <code>.match()</code> returns the first match along with captured groups in <code>[1]</code>, <code>[2]</code>, etc. With <code>g</code>, it returns all matches as a flat array but without group details — use <code>.matchAll()</code> when you need both. The <code>.replace()</code> method can reference captured groups in the replacement string with <code>$1</code>, <code>$2</code>, etc. Using <code>.split()</code> with a regex handles inconsistent delimiters like varying whitespace around commas.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output",
+      "code": "const str = \"abc 123 def 456\";\nconsole.log(/\\d+/.test(str));\nconsole.log(str.match(/[a-z]+/g));\nconsole.log(str.search(/\\d/));\nconsole.log(\"2025-01-15\".replace(/(\\d{4})-(\\d{2})-(\\d{2})/, \"$2/$3/$1\"));",
+      "answer": "true\n[\"abc\", \"def\"]\n4\n01/15/2025",
+      "explanation": "<code>/\\d+/.test(str)</code> returns <code>true</code> because the string contains digits. <code>str.match(/[a-z]+/g)</code> with the global flag finds all sequences of lowercase letters: <code>[\"abc\", \"def\"]</code>. <code>str.search(/\\d/)</code> returns <code>4</code>, the index of the first digit character <code>1</code>. The <code>.replace()</code> rearranges date components using captured groups: <code>$2</code> (month), <code>$3</code> (day), <code>$1</code> (year) produce <code>\"01/15/2025\"</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Extract Hashtags",
+      "prompt": "Write a function called <code>extractHashtags</code> that takes a string and returns an array of all hashtag words found in the text, <strong>without the # symbol</strong>. A hashtag starts with <code>#</code> followed by one or more word characters (<code>\\w</code>).<br><br>For example:<br><code>extractHashtags(\"Love #JavaScript and #coding!\")</code> → <code>[\"JavaScript\", \"coding\"]</code><br><code>extractHashtags(\"No hashtags here.\")</code> → <code>[]</code><br><br>Use <code>.matchAll()</code> with a regex that has a <strong>capturing group</strong> to capture just the word part after the <code>#</code>.",
+      "starterCode": "function extractHashtags(text) {\n  // 1. Create a regex that matches # followed by word characters\n  //    Use a capturing group to capture just the word part\n  //    Don't forget the g flag!\n\n  // 2. Use matchAll() to find all matches\n\n  // 3. Extract the captured group from each match and return as an array\n\n}\n\n// Test your solution:\nconsole.log(extractHashtags(\"Love #JavaScript and #coding!\"));\n// [\"JavaScript\", \"coding\"]\n\nconsole.log(extractHashtags(\"#HTML #CSS #JS are essential\"));\n// [\"HTML\", \"CSS\", \"JS\"]\n\nconsole.log(extractHashtags(\"No hashtags here.\"));\n// []\n",
+      "validation": {
+        "tests": [
+          "typeof extractHashtags === 'function'",
+          "Array.isArray(extractHashtags('no tags'))",
+          "extractHashtags('no tags').length === 0",
+          "extractHashtags('#hello').length === 1",
+          "extractHashtags('#hello')[0] === 'hello'",
+          "extractHashtags('#one #two #three').length === 3",
+          "extractHashtags('I love #JS and #code')[0] === 'JS'",
+          "extractHashtags('I love #JS and #code')[1] === 'code'"
+        ]
+      },
+      "hints": [
+        "The regex pattern is: /#(\\w+)/g — the parentheses capture the word part without the #.",
+        "Use [...text.matchAll(regex)] to convert the iterator into an array.",
+        "Each match result is an array where index [1] is the first captured group.",
+        "Map over the matches: matches.map(m => m[1]) to extract just the hashtag words."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does the regex <code>/\\bcat\\b/</code> match?",
+          "options": [
+            "Any string containing the letters c, a, t in any order",
+            "The word \"cat\" only when it appears as a whole word",
+            "The word \"cat\" only at the start of a string",
+            "Any string that starts and ends with \"cat\""
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What is the difference between <code>/a+/</code> and <code>/a+?/</code>?",
+          "options": [
+            "/a+/ is invalid syntax; /a+?/ matches one or more 'a' characters",
+            "/a+/ matches one or more 'a's greedily (as many as possible); /a+?/ matches one or more 'a's lazily (as few as possible)",
+            "/a+/ matches exactly one 'a'; /a+?/ makes the 'a' optional",
+            "They are identical — the ? has no effect after +"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What does <code>\"hello world\".match(/\\w+/g)</code> return?",
+          "options": [
+            "\"hello\"",
+            "[\"hello world\"]",
+            "[\"hello\", \"world\"]",
+            "null"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "Regular expressions are patterns that match character combinations in strings. You can create them with literal notation (/pattern/flags) or the RegExp constructor. Character classes (\\d, \\w, \\s, [...]) match sets of characters, quantifiers (*, +, ?, {n,m}) control repetition, and anchors (^, $, \\b) match positions. Capturing groups (...) extract parts of matches, alternation (|) provides alternatives, and flags (g, i, m, s, u) modify matching behaviour. JavaScript offers multiple methods for working with regex — test() for boolean checks, match()/matchAll() for extracting matches, replace() for substitutions, search() for finding positions, and split() for breaking strings apart.",
+  "nextLesson": 19
+}

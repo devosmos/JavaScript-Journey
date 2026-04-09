@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" fill="none">
+  <style>
+    text { font-family: 'Inter', system-ui, sans-serif; }
+    .title { font-size: 14px; fill: #1E1B2E; font-weight: 700; }
+    .label { font-size: 11px; fill: #1E1B2E; font-weight: 600; }
+    .code { font-size: 10px; fill: #6B7280; font-family: 'Fira Code', monospace; }
+    .arrow { stroke: #7C3AED; stroke-width: 2; fill: none; marker-end: url(#lar); }
+  </style>
+  <defs>
+    <marker id="lar" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
+      <polygon points="0 0, 8 3, 0 6" fill="#7C3AED"/>
+    </marker>
+  </defs>
+
+  <!-- Call Stack -->
+  <rect x="10" y="40" width="120" height="240" rx="8" fill="#EDE8FF" stroke="#7C3AED" stroke-width="2"/>
+  <text x="32" y="30" class="title">Call Stack</text>
+
+  <rect x="18" y="220" width="104" height="28" rx="4" fill="#7C3AED"/>
+  <text x="30" y="239" class="label" fill="white">main()</text>
+
+  <rect x="18" y="186" width="104" height="28" rx="4" fill="#A78BFA"/>
+  <text x="26" y="205" class="label" fill="white">handleClick()</text>
+
+  <rect x="18" y="152" width="104" height="28" rx="4" fill="#C084FC"/>
+  <text x="30" y="171" class="label" fill="white">fetch()</text>
+
+  <!-- Web APIs -->
+  <rect x="160" y="40" width="140" height="120" rx="8" fill="#F3F0FF" stroke="#A78BFA" stroke-width="2"/>
+  <text x="188" y="30" class="title">Web APIs</text>
+  <text x="172" y="66" class="code">setTimeout()</text>
+  <text x="172" y="82" class="code">fetch()</text>
+  <text x="172" y="98" class="code">addEventListener()</text>
+  <text x="172" y="114" class="code">DOM events</text>
+  <text x="172" y="130" class="code">XMLHttpRequest</text>
+
+  <!-- Arrow: Stack → Web APIs -->
+  <path d="M130 165 L160 100" class="arrow"/>
+
+  <!-- Microtask Queue -->
+  <rect x="160" y="180" width="180" height="50" rx="8" fill="#D1FAE5" stroke="#10B981" stroke-width="2"/>
+  <text x="195" y="200" class="label" fill="#065F46">Microtask Queue</text>
+  <text x="172" y="218" class="code" fill="#065F46">Promise.then, queueMicrotask</text>
+
+  <!-- Task Queue -->
+  <rect x="160" y="245" width="180" height="50" rx="8" fill="#FEF3C7" stroke="#F59E0B" stroke-width="2"/>
+  <text x="208" y="265" class="label" fill="#92400E">Task Queue</text>
+  <text x="172" y="283" class="code" fill="#92400E">setTimeout, setInterval, I/O</text>
+
+  <!-- Arrow: Web APIs → Microtask -->
+  <path d="M250 160 L250 180" class="arrow"/>
+
+  <!-- Arrow: Web APIs → Task Queue -->
+  <path d="M270 160 L270 245" class="arrow" stroke-dasharray="4,4"/>
+
+  <!-- Event Loop Circle -->
+  <circle cx="420" cy="210" r="50" fill="none" stroke="#7C3AED" stroke-width="3" stroke-dasharray="8,4"/>
+  <text x="394" y="206" class="title" fill="#7C3AED">Event</text>
+  <text x="400" y="222" class="title" fill="#7C3AED">Loop</text>
+
+  <!-- Arrow: Micro → Event Loop -->
+  <path d="M340 205 L370 210" class="arrow"/>
+
+  <!-- Arrow: Task → Event Loop -->
+  <path d="M340 270 L390 240" class="arrow"/>
+
+  <!-- Arrow: Event Loop → Call Stack -->
+  <path d="M420 160 C420 80 80 80 80 140" class="arrow" stroke-dasharray="6,4"/>
+
+  <!-- Priority label -->
+  <text x="345" y="172" class="code" fill="#10B981" font-weight="600">① Priority</text>
+  <text x="345" y="302" class="code" fill="#F59E0B" font-weight="600">② After microtasks</text>
+</svg>

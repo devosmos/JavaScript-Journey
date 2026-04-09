@@ -1,0 +1,145 @@
+{
+  "id": 22,
+  "slug": "dom-events",
+  "title": "DOM: Events",
+  "phase": 3,
+  "group": "The DOM & Interactivity",
+  "bloomLevel": "Apply",
+  "prerequisites": [21],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Explain what DOM events are and how they let JavaScript respond to user interactions",
+    "Attach and remove event listeners using addEventListener and removeEventListener",
+    "Use the event object to access event details like type, target, and currentTarget",
+    "Handle common mouse, keyboard, form, and page lifecycle events",
+    "Describe event bubbling and capturing, and apply event delegation to handle events efficiently",
+    "Prevent default browser behavior and stop event propagation when needed"
+  ],
+  "review": ["DOM selecting", "functions", "objects"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Are Events?",
+      "content": "<p>An <strong>event</strong> is a signal that something has happened in the browser. Events fire when a user clicks a button, types in an input field, moves the mouse, submits a form, or even when the page finishes loading. JavaScript can <strong>listen</strong> for these signals and run a function in response — that function is called an <strong>event handler</strong> (or <strong>event listener</strong>).</p><p>Events are the bridge between your static HTML page and dynamic, interactive behavior. Without events, your JavaScript would run once when the page loads and then sit idle forever.</p><table><tr><th>Category</th><th>Examples</th></tr><tr><td>Mouse events</td><td><code>click</code>, <code>dblclick</code>, <code>mouseenter</code>, <code>mouseleave</code></td></tr><tr><td>Keyboard events</td><td><code>keydown</code>, <code>keyup</code></td></tr><tr><td>Form events</td><td><code>input</code>, <code>change</code>, <code>submit</code>, <code>focus</code>, <code>blur</code></td></tr><tr><td>Page / lifecycle events</td><td><code>load</code>, <code>DOMContentLoaded</code></td></tr></table>"
+    },
+    {
+      "type": "code-example",
+      "title": "addEventListener — Attaching Event Handlers",
+      "code": "document.body.innerHTML = `\n  <button id=\"greet-btn\">Say Hello</button>\n  <button id=\"count-btn\">Click Me</button>\n`;\n\n// Basic addEventListener syntax:\n// element.addEventListener(eventType, handlerFunction)\n\nconst greetBtn = document.querySelector(\"#greet-btn\");\n\ngreetBtn.addEventListener(\"click\", function () {\n  console.log(\"Hello! The button was clicked.\");\n});\n\n// You can attach MULTIPLE listeners to the same event\nconst countBtn = document.querySelector(\"#count-btn\");\nlet clicks = 0;\n\ncountBtn.addEventListener(\"click\", function () {\n  clicks++;\n  console.log(\"Click count: \" + clicks);\n});\n\ncountBtn.addEventListener(\"click\", function () {\n  console.log(\"Second listener also fires!\");\n});\n\n// Simulate clicks to see output\ngreetBtn.click();\ncountBtn.click();\ncountBtn.click();",
+      "explanation": "<code>addEventListener(type, handler)</code> registers a function to run every time the specified event occurs on that element. Unlike older approaches, you can attach <strong>multiple listeners</strong> for the same event on the same element — they all fire in the order they were added. The first argument is the event name as a string (no <code>on</code> prefix), and the second is the callback function.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Avoid Inline Event Handlers",
+      "content": "You may see older code that sets event handlers directly in HTML:<br><br><code>&lt;button onclick=\"alert('Hi')\"&gt;Click&lt;/button&gt;</code><br><br>or assigns them via properties:<br><br><code>button.onclick = function () { ... };</code><br><br>Both approaches have serious drawbacks. Inline HTML handlers <strong>mix JavaScript into your markup</strong>, making code harder to read and maintain. The property approach (<code>.onclick</code>) only allows <strong>one handler per event</strong> — assigning a second one overwrites the first. Always use <code>addEventListener</code> instead — it keeps your HTML clean, supports multiple listeners, and gives you fine-grained control with the options object."
+    },
+    {
+      "type": "code-example",
+      "title": "The Event Object",
+      "code": "document.body.innerHTML = `\n  <div id=\"container\">\n    <button id=\"action-btn\" data-action=\"save\">Save</button>\n  </div>\n`;\n\nconst btn = document.querySelector(\"#action-btn\");\nconst container = document.querySelector(\"#container\");\n\n// The handler receives an event object as its first argument\nbtn.addEventListener(\"click\", function (event) {\n  // event.type — the name of the event\n  console.log(\"Event type: \" + event.type); // \"click\"\n\n  // event.target — the element that triggered the event\n  console.log(\"Target tag: \" + event.target.tagName); // \"BUTTON\"\n  console.log(\"Target data: \" + event.target.dataset.action); // \"save\"\n\n  // event.currentTarget — the element the listener is attached to\n  console.log(\"currentTarget: \" + event.currentTarget.id); // \"action-btn\"\n});\n\n// When listening on a parent, target and currentTarget differ\ncontainer.addEventListener(\"click\", function (event) {\n  console.log(\"Container heard a click!\");\n  console.log(\"target: \" + event.target.id);        // \"action-btn\"\n  console.log(\"currentTarget: \" + event.currentTarget.id); // \"container\"\n});\n\nbtn.click();",
+      "explanation": "Every event handler automatically receives an <strong>event object</strong> as its first parameter. Key properties include: <code>event.type</code> (the event name), <code>event.target</code> (the element that <em>originated</em> the event), and <code>event.currentTarget</code> (the element the listener is <em>attached to</em>). When an event bubbles up to a parent, <code>target</code> stays the same but <code>currentTarget</code> changes to the parent element.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Common Events — Keyboard, Form & Page",
+      "code": "document.body.innerHTML = `\n  <input id=\"name-input\" type=\"text\" value=\"\">\n  <select id=\"color-select\">\n    <option value=\"red\">Red</option>\n    <option value=\"blue\">Blue</option>\n  </select>\n`;\n\nconst input = document.querySelector(\"#name-input\");\nconst select = document.querySelector(\"#color-select\");\n\n// \"input\" fires on every keystroke / value change\ninput.addEventListener(\"input\", function (event) {\n  console.log(\"Typing: \" + event.target.value);\n});\n\n// \"change\" fires when the value is committed (blur for text, select for dropdowns)\nselect.addEventListener(\"change\", function (event) {\n  console.log(\"Color changed to: \" + event.target.value);\n});\n\n// \"focus\" and \"blur\"\ninput.addEventListener(\"focus\", function () {\n  console.log(\"Input focused\");\n});\n\ninput.addEventListener(\"blur\", function () {\n  console.log(\"Input lost focus\");\n});\n\n// Simulate interactions\ninput.focus();\ninput.value = \"Alice\";\ninput.dispatchEvent(new Event(\"input\"));\ninput.blur();\nselect.value = \"blue\";\nselect.dispatchEvent(new Event(\"change\"));",
+      "explanation": "Different elements fire different events. <code>input</code> fires on every keystroke or value change, while <code>change</code> fires only when the user commits a new value (e.g., leaving a text field or choosing a dropdown option). <code>focus</code> and <code>blur</code> fire when elements gain or lose focus. For keyboard events, <code>keydown</code> and <code>keyup</code> provide an <code>event.key</code> property with the key name (e.g., <code>\"Enter\"</code>, <code>\"a\"</code>, <code>\"ArrowUp\"</code>).",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Event Bubbling and Capturing",
+      "content": "<p>When an event fires on an element, it doesn't just stay there — it travels through the DOM tree in three phases:</p><ol><li><strong>Capturing phase</strong> — the event travels <em>down</em> from <code>document</code> through every ancestor to the target element.</li><li><strong>Target phase</strong> — the event reaches the element where it actually occurred.</li><li><strong>Bubbling phase</strong> — the event travels back <em>up</em> from the target through every ancestor to <code>document</code>.</li></ol><p>By default, listeners fire during the <strong>bubbling phase</strong>. This is why a click on a <code>&lt;button&gt;</code> inside a <code>&lt;div&gt;</code> also triggers any click listener on the <code>&lt;div&gt;</code> — the event \"bubbles up.\"</p><p>You can listen during the <strong>capturing phase</strong> by passing <code>{ capture: true }</code> as the third argument to <code>addEventListener</code>.</p><p>To stop an event from continuing its journey, call <code>event.stopPropagation()</code>. To prevent the browser's default action (like following a link or submitting a form), call <code>event.preventDefault()</code>.</p>"
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Event Bubbling",
+      "code": "document.body.innerHTML = `\n  <div id=\"outer\">\n    <div id=\"inner\">\n      <button id=\"btn\">Click</button>\n    </div>\n  </div>\n`;\n\ndocument.querySelector(\"#outer\").addEventListener(\"click\", function () {\n  console.log(\"outer\");\n});\n\ndocument.querySelector(\"#inner\").addEventListener(\"click\", function () {\n  console.log(\"inner\");\n});\n\ndocument.querySelector(\"#btn\").addEventListener(\"click\", function () {\n  console.log(\"button\");\n});\n\ndocument.querySelector(\"#btn\").click();",
+      "answer": "button\ninner\nouter",
+      "explanation": "When the button is clicked, the event first fires the handler on the <strong>target</strong> itself (<code>\"button\"</code>). Then it <strong>bubbles up</strong> — it triggers the handler on <code>#inner</code> (<code>\"inner\"</code>), then the handler on <code>#outer</code> (<code>\"outer\"</code>). Bubbling goes from the most specific element outward to the most general ancestor. If any handler called <code>event.stopPropagation()</code>, the bubbling would stop at that point."
+    },
+    {
+      "type": "code-example",
+      "title": "Event Delegation — One Listener for Many Elements",
+      "code": "document.body.innerHTML = `\n  <ul id=\"todo-list\">\n    <li data-id=\"1\">Buy groceries</li>\n    <li data-id=\"2\">Walk the dog</li>\n    <li data-id=\"3\">Write code</li>\n  </ul>\n`;\n\nconst list = document.querySelector(\"#todo-list\");\n\n// Instead of adding a listener to EVERY <li>, add ONE to the parent\nlist.addEventListener(\"click\", function (event) {\n  // Check if the clicked element is actually an <li>\n  if (event.target.tagName === \"LI\") {\n    const id = event.target.dataset.id;\n    console.log(\"Clicked item #\" + id + \": \" + event.target.textContent);\n  }\n});\n\n// This works even for dynamically added items!\nconst newItem = document.createElement(\"li\");\nnewItem.dataset.id = \"4\";\nnewItem.textContent = \"Learn events\";\nlist.appendChild(newItem);\n\n// Simulate clicks\nlist.children[0].click(); // \"Clicked item #1: Buy groceries\"\nlist.children[3].click(); // \"Clicked item #4: Learn events\"",
+      "explanation": "Event delegation takes advantage of bubbling: instead of attaching listeners to every child, you attach <strong>one listener to a common ancestor</strong> and use <code>event.target</code> to determine which child was clicked. This is more efficient (fewer listeners) and automatically works for elements added to the DOM <strong>after</strong> the listener was set up — a huge benefit in dynamic applications.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key Concept — Event Delegation",
+      "content": "Event delegation is one of the most important patterns in DOM programming. Instead of attaching a listener to every individual element:<br><br><code>// Wasteful — one listener per item<br>items.forEach(item => item.addEventListener(\"click\", handler));</code><br><br>You attach <strong>one listener to a parent</strong> and inspect <code>event.target</code>:<br><br><code>// Efficient — one listener handles all items<br>list.addEventListener(\"click\", function (event) {<br>&nbsp;&nbsp;if (event.target.matches(\".item\")) { handler(event); }<br>});</code><br><br>Benefits:<ul><li><strong>Performance</strong> — fewer listeners means less memory usage.</li><li><strong>Dynamic elements</strong> — new child elements are automatically handled without re-attaching listeners.</li><li><strong>Simpler cleanup</strong> — only one listener to remove.</li></ul>Use <code>event.target.matches(selector)</code> or <code>event.target.closest(selector)</code> to identify which child triggered the event."
+    },
+    {
+      "type": "code-example",
+      "title": "removeEventListener — Cleaning Up",
+      "code": "document.body.innerHTML = `\n  <button id=\"alert-btn\">Show Alert</button>\n  <button id=\"stop-btn\">Stop Listening</button>\n`;\n\nconst alertBtn = document.querySelector(\"#alert-btn\");\nconst stopBtn = document.querySelector(\"#stop-btn\");\n\n// removeEventListener requires a NAMED function reference\nfunction handleClick() {\n  console.log(\"Alert button clicked!\");\n}\n\nalertBtn.addEventListener(\"click\", handleClick);\n\n// Simulate a click — handler fires\nalertBtn.click(); // \"Alert button clicked!\"\n\n// Remove the listener — must pass the SAME function reference\nalertBtn.removeEventListener(\"click\", handleClick);\n\n// This click does nothing — the listener has been removed\nalertBtn.click(); // (no output)\n\n// Common mistake: anonymous functions can't be removed!\nconst btn2 = document.querySelector(\"#stop-btn\");\nbtn2.addEventListener(\"click\", function () {\n  console.log(\"This can never be removed individually!\");\n});\n// btn2.removeEventListener(\"click\", function () { ... });\n// ^ This does NOT work — it's a different function object\n\nconsole.log(\"Tip: Always use named functions if you need to remove listeners.\");",
+      "explanation": "<code>removeEventListener</code> removes a previously registered handler, but it requires the <strong>exact same function reference</strong> that was passed to <code>addEventListener</code>. This means <strong>anonymous functions cannot be removed</strong> — you must store the function in a variable or use a named function declaration. This is a common source of bugs: if you pass a new anonymous function to <code>removeEventListener</code>, it won't match the original and the listener stays attached.",
+      "runnable": true
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Interactive Counter",
+      "prompt": "Build an interactive counter using DOM events. Set up three buttons: <strong>Increment (+)</strong>, <strong>Decrement (−)</strong>, and <strong>Reset</strong>, plus a <code>&lt;span&gt;</code> to display the current count. Use <strong>event delegation</strong> — attach a single click listener to a parent container and use <code>event.target</code> to determine which button was clicked.<ol><li>Clicking the <code>+</code> button increases the count by 1.</li><li>Clicking the <code>−</code> button decreases the count by 1.</li><li>Clicking <code>Reset</code> sets the count back to 0.</li><li>After every action, update the text content of the <code>#count</code> span with the current value.</li></ol><p>The starter code includes the HTML setup and a <code>getCount()</code> helper for testing. Complete the event listener logic.</p>",
+      "starterCode": "document.body.innerHTML = `\n  <div id=\"counter-app\">\n    <span id=\"count\">0</span>\n    <button id=\"inc-btn\">+</button>\n    <button id=\"dec-btn\">-</button>\n    <button id=\"reset-btn\">Reset</button>\n  </div>\n`;\n\nlet count = 0;\n\nfunction getCount() {\n  return count;\n}\n\n// Use event delegation: attach ONE listener to #counter-app\nconst app = document.querySelector(\"#counter-app\");\n\n// Your code here\n\n\n// Test your solution:\ndocument.querySelector(\"#inc-btn\").click();\ndocument.querySelector(\"#inc-btn\").click();\ndocument.querySelector(\"#inc-btn\").click();\nconsole.log(\"After 3 increments: \" + getCount()); // 3\n\ndocument.querySelector(\"#dec-btn\").click();\nconsole.log(\"After 1 decrement: \" + getCount()); // 2\n\ndocument.querySelector(\"#reset-btn\").click();\nconsole.log(\"After reset: \" + getCount()); // 0\nconsole.log(\"Display shows: \" + document.querySelector(\"#count\").textContent); // \"0\"",
+      "validation": {
+        "tests": [
+          "document.querySelector('#inc-btn').click(); getCount() === 1",
+          "document.querySelector('#inc-btn').click(); document.querySelector('#inc-btn').click(); getCount() === 3",
+          "document.querySelector('#dec-btn').click(); getCount() === 2",
+          "document.querySelector('#reset-btn').click(); getCount() === 0",
+          "document.querySelector('#reset-btn').click(); document.querySelector('#count').textContent === '0'",
+          "document.querySelector('#inc-btn').click(); document.querySelector('#count').textContent === '1'"
+        ]
+      },
+      "hints": [
+        "Add a click listener to <code>app</code> (the parent <code>#counter-app</code> div) — not to each button individually.",
+        "Inside the handler, check <code>event.target.id</code> to determine which button was clicked: <code>\"inc-btn\"</code>, <code>\"dec-btn\"</code>, or <code>\"reset-btn\"</code>.",
+        "After changing <code>count</code>, update the display: <code>document.querySelector(\"#count\").textContent = count;</code>",
+        "Use an <code>if / else if</code> chain or a <code>switch</code> statement on <code>event.target.id</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What is the correct way to attach a click handler to a button?",
+          "options": [
+            "button.onClick(function () { ... })",
+            "button.addEventListener(\"click\", function () { ... })",
+            "button.attachEvent(\"click\", function () { ... })",
+            "addEventListener(button, \"click\", function () { ... })"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "In an event handler, what is the difference between <code>event.target</code> and <code>event.currentTarget</code>?",
+          "options": [
+            "They always refer to the same element",
+            "event.target is the element the listener is attached to; event.currentTarget is the clicked element",
+            "event.target is the element that triggered the event; event.currentTarget is the element the listener is attached to",
+            "event.currentTarget only exists during the capturing phase"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "Why must you use a <strong>named function</strong> (not an anonymous function) when you want to later remove an event listener?",
+          "options": [
+            "Anonymous functions are slower than named functions",
+            "removeEventListener requires the exact same function reference, and each anonymous function creates a new reference",
+            "Anonymous functions do not receive the event object",
+            "Named functions automatically unbind when the element is removed"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You now know how to make web pages interactive with DOM events. You can attach handlers with <code>addEventListener</code>, read event details from the <strong>event object</strong> (<code>type</code>, <code>target</code>, <code>currentTarget</code>), and respond to mouse, keyboard, form, and lifecycle events. You understand that events <strong>bubble</strong> up from child to parent, which enables the powerful <strong>event delegation</strong> pattern — one listener on a parent can handle events from all its children, even dynamically added ones. You also know how to clean up listeners with <code>removeEventListener</code> (using named function references) and how to control default behavior with <code>preventDefault</code> and <code>stopPropagation</code>. These skills are essential for building any interactive web application.",
+  "nextLesson": 23
+}

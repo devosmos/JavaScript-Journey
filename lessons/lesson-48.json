@@ -1,0 +1,162 @@
+{
+  "id": 48,
+  "slug": "canvas-basics",
+  "title": "Canvas Basics",
+  "phase": 5,
+  "group": "Advanced Patterns & APIs",
+  "bloomLevel": "Apply",
+  "prerequisites": [23],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Create a canvas element, obtain a 2D rendering context, and explain the canvas coordinate system",
+    "Draw rectangles using fillRect, strokeRect, and clearRect, and build custom shapes with paths using beginPath, moveTo, lineTo, arc, and closePath",
+    "Apply colors and styles to canvas drawings using fillStyle, strokeStyle, lineWidth, and linear gradients",
+    "Render text on a canvas with fillText and strokeText, and control appearance with the font, textAlign, and textBaseline properties",
+    "Use coordinate transformations — translate, rotate, and scale — and manage transformation state with save and restore",
+    "Build a simple animation loop using requestAnimationFrame that clears and redraws the canvas each frame"
+  ],
+  "review": ["DOM", "functions", "loops", "Math object"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "The Canvas Element",
+      "content": "<p>The <code>&lt;canvas&gt;</code> element gives you a <strong>pixel-based drawing surface</strong> controlled entirely by JavaScript. Unlike regular HTML elements, the canvas has no built-in shapes or text rendering — <em>you</em> draw everything programmatically through an API called the <strong>2D rendering context</strong>.</p><p>To start drawing you need two things:</p><ol><li>A <code>&lt;canvas&gt;</code> element with a <code>width</code> and <code>height</code> (in pixels).</li><li>A reference to its 2D context, obtained with <code>canvas.getContext('2d')</code>.</li></ol><p>The canvas uses a coordinate system where <strong>(0, 0) is the top-left corner</strong>. The x-axis increases to the right and the y-axis increases <strong>downward</strong> — the opposite of the math coordinate system you may be used to. All drawing commands reference these coordinates.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Canvas Coordinate System",
+      "content": "The canvas coordinate system starts at <strong>(0, 0) in the top-left corner</strong>. The <strong>x-axis</strong> increases to the <strong>right</strong> and the <strong>y-axis</strong> increases <strong>downward</strong>. This means <code>y = 0</code> is the top edge and <code>y = canvas.height</code> is the bottom edge. Every drawing method — <code>fillRect</code>, <code>moveTo</code>, <code>arc</code>, <code>fillText</code>, etc. — uses this same coordinate system. Forgetting that y grows downward is one of the most common mistakes when starting with canvas."
+    },
+    {
+      "type": "code-example",
+      "title": "Setting Up a Canvas and Drawing Rectangles",
+      "code": "// Create a canvas element and add it to the page\ndocument.body.innerHTML = '<canvas id=\"myCanvas\" width=\"400\" height=\"200\"></canvas>';\n\nconst canvas = document.querySelector(\"#myCanvas\");\nconst ctx = canvas.getContext(\"2d\");\n\n// fillRect(x, y, width, height) — draws a filled rectangle\nctx.fillStyle = \"#3b82f6\";\nctx.fillRect(20, 20, 150, 80);\n\n// strokeRect(x, y, width, height) — draws an outlined rectangle\nctx.strokeStyle = \"#ef4444\";\nctx.lineWidth = 3;\nctx.strokeRect(200, 20, 150, 80);\n\n// clearRect(x, y, width, height) — erases a rectangular area\n// Cut a hole in the blue rectangle\nctx.clearRect(50, 40, 60, 40);\n\nconsole.log(\"Canvas size:\", canvas.width, \"x\", canvas.height);\n// Canvas size: 400 x 200\nconsole.log(\"Context type:\", ctx.constructor.name);\n// Context type: CanvasRenderingContext2D",
+      "explanation": "<code>getContext('2d')</code> returns a <code>CanvasRenderingContext2D</code> object — the API you use for all 2D drawing. <code>fillRect</code> draws a solid rectangle at the given (x, y) position with the specified width and height, using the current <code>fillStyle</code>. <code>strokeRect</code> draws just the outline using <code>strokeStyle</code> and <code>lineWidth</code>. <code>clearRect</code> erases pixels in the specified area, making them transparent. These three rectangle methods are the simplest way to draw on a canvas.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Drawing with Paths",
+      "content": "<p>Beyond rectangles, the canvas uses a <strong>path-based drawing model</strong> for all other shapes. A path is a series of connected points and curves. The workflow is:</p><ol><li><code>beginPath()</code> — start a new path (clears any previous path data).</li><li>Use drawing commands like <code>moveTo(x, y)</code> (move without drawing), <code>lineTo(x, y)</code> (draw a line to a point), and <code>arc(x, y, radius, startAngle, endAngle)</code> (draw a circular arc).</li><li><code>closePath()</code> — optionally draw a straight line back to the starting point.</li><li><code>fill()</code> or <code>stroke()</code> — render the path as a filled shape or an outline.</li></ol><p>Think of it like drawing with a pen: <code>moveTo</code> lifts the pen and places it somewhere, <code>lineTo</code> draws a line from the current position, and <code>arc</code> draws a curve. Nothing appears on screen until you call <code>fill()</code> or <code>stroke()</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Paths — Triangles and Circles",
+      "code": "document.body.innerHTML = '<canvas id=\"myCanvas\" width=\"400\" height=\"220\"></canvas>';\nconst canvas = document.querySelector(\"#myCanvas\");\nconst ctx = canvas.getContext(\"2d\");\n\n// --- Draw a filled triangle ---\nctx.beginPath();\nctx.moveTo(60, 160);   // Bottom-left vertex\nctx.lineTo(130, 30);   // Top vertex\nctx.lineTo(200, 160);  // Bottom-right vertex\nctx.closePath();        // Line back to start\nctx.fillStyle = \"#10b981\";\nctx.fill();\n\n// --- Draw a stroked circle ---\nctx.beginPath();\n// arc(centerX, centerY, radius, startAngle, endAngle)\nctx.arc(310, 100, 60, 0, Math.PI * 2);\nctx.strokeStyle = \"#8b5cf6\";\nctx.lineWidth = 4;\nctx.stroke();\n\n// --- Draw a filled semicircle ---\nctx.beginPath();\nctx.arc(310, 100, 40, 0, Math.PI); // Half circle (0 to π)\nctx.fillStyle = \"rgba(139, 92, 246, 0.3)\";\nctx.fill();\n\nconsole.log(\"Triangle and circles drawn!\");",
+      "explanation": "The triangle is drawn using three <code>lineTo</code> calls and <code>closePath()</code> to connect the last point back to the first, then <code>fill()</code> to render it solid. The circle uses <code>arc()</code> with a start angle of <code>0</code> and an end angle of <code>Math.PI * 2</code> (a full circle in radians). The semicircle uses <code>Math.PI</code> (half a circle). Notice the <code>rgba</code> fill style for semi-transparent color. Always call <code>beginPath()</code> before starting a new shape — otherwise the previous path data remains and both shapes get filled or stroked together.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Colors, Gradients, and Styles",
+      "code": "document.body.innerHTML = '<canvas id=\"myCanvas\" width=\"400\" height=\"200\"></canvas>';\nconst canvas = document.querySelector(\"#myCanvas\");\nconst ctx = canvas.getContext(\"2d\");\n\n// --- Solid colors (any CSS color works) ---\nctx.fillStyle = \"#f59e0b\";\nctx.fillRect(10, 10, 80, 80);\n\nctx.fillStyle = \"rgb(59, 130, 246)\";\nctx.fillRect(100, 10, 80, 80);\n\nctx.fillStyle = \"rgba(239, 68, 68, 0.5)\"; // Semi-transparent\nctx.fillRect(150, 30, 80, 80);             // Overlaps the blue box\n\n// --- Linear gradient ---\nconst gradient = ctx.createLinearGradient(250, 10, 390, 100);\ngradient.addColorStop(0, \"#3b82f6\");   // Start color\ngradient.addColorStop(0.5, \"#8b5cf6\"); // Middle color\ngradient.addColorStop(1, \"#ec4899\");   // End color\n\nctx.fillStyle = gradient;\nctx.fillRect(250, 10, 140, 90);\n\n// --- Styled lines ---\nctx.beginPath();\nctx.moveTo(10, 150);\nctx.lineTo(390, 150);\nctx.strokeStyle = \"#6b7280\";\nctx.lineWidth = 2;\nctx.setLineDash([10, 5]); // Dashed line: 10px dash, 5px gap\nctx.stroke();\n\nctx.beginPath();\nctx.moveTo(10, 180);\nctx.lineTo(390, 180);\nctx.strokeStyle = \"#1f2937\";\nctx.lineWidth = 4;\nctx.setLineDash([]);      // Solid line (reset dashes)\nctx.stroke();\n\nconsole.log(\"Gradient type:\", gradient.constructor.name);\n// Gradient type: CanvasGradient",
+      "explanation": "<code>fillStyle</code> and <code>strokeStyle</code> accept any valid CSS color string — hex, <code>rgb()</code>, <code>rgba()</code>, or named colors. For gradients, <code>createLinearGradient(x0, y0, x1, y1)</code> defines a gradient line from one point to another, and <code>addColorStop(offset, color)</code> adds color stops along that line (offset ranges from 0 to 1). You assign the gradient object to <code>fillStyle</code> just like a color string. <code>setLineDash([dash, gap])</code> creates dashed lines; pass an empty array to reset to solid. These styles remain active until you change them.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Drawing Text on Canvas",
+      "code": "document.body.innerHTML = '<canvas id=\"myCanvas\" width=\"400\" height=\"200\"></canvas>';\nconst canvas = document.querySelector(\"#myCanvas\");\nconst ctx = canvas.getContext(\"2d\");\n\n// --- fillText draws solid text ---\nctx.font = \"bold 28px sans-serif\";\nctx.fillStyle = \"#1f2937\";\nctx.fillText(\"Hello, Canvas!\", 20, 50);\n\n// --- strokeText draws outlined text ---\nctx.font = \"bold 36px serif\";\nctx.strokeStyle = \"#3b82f6\";\nctx.lineWidth = 2;\nctx.strokeText(\"Outlined\", 20, 110);\n\n// --- Text alignment ---\n// Draw a reference line at the center\nctx.beginPath();\nctx.moveTo(300, 10);\nctx.lineTo(300, 190);\nctx.strokeStyle = \"#e5e7eb\";\nctx.lineWidth = 1;\nctx.setLineDash([4, 4]);\nctx.stroke();\nctx.setLineDash([]);\n\nctx.font = \"16px sans-serif\";\nctx.fillStyle = \"#6b7280\";\n\nctx.textAlign = \"left\";\nctx.fillText(\"left\", 300, 50);\n\nctx.textAlign = \"center\";\nctx.fillText(\"center\", 300, 90);\n\nctx.textAlign = \"right\";\nctx.fillText(\"right\", 300, 130);\n\n// --- Measuring text ---\nctx.font = \"bold 28px sans-serif\";\nconst metrics = ctx.measureText(\"Hello, Canvas!\");\nconsole.log(\"Text width:\", Math.round(metrics.width), \"px\");\n// Text width: ~220 px (varies by browser/font)",
+      "explanation": "<code>fillText(text, x, y)</code> draws solid text and <code>strokeText(text, x, y)</code> draws outlined text at the given coordinates. The <code>font</code> property uses CSS font syntax (e.g., <code>\"bold 28px sans-serif\"</code>). <code>textAlign</code> controls horizontal alignment relative to the x coordinate — <code>\"left\"</code> (default), <code>\"center\"</code>, or <code>\"right\"</code>. <code>textBaseline</code> controls vertical alignment (e.g., <code>\"top\"</code>, <code>\"middle\"</code>, <code>\"alphabetic\"</code>). Use <code>measureText()</code> to get the pixel width of a string before drawing, which is useful for centering or wrapping text.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Transformations — translate, rotate, scale",
+      "content": "<p>Canvas transformations change the <strong>coordinate system</strong> itself, not individual shapes. Every drawing command after a transformation uses the new coordinate system. The three fundamental transformations are:</p><ul><li><code>translate(x, y)</code> — shifts the origin (0, 0) to a new position. Drawing at (0, 0) after <code>translate(100, 50)</code> actually draws at (100, 50) on the canvas.</li><li><code>rotate(angle)</code> — rotates the coordinate system clockwise by the given angle <strong>in radians</strong>. Rotation happens around the <em>current origin</em>, so translate first to rotate around a specific point.</li><li><code>scale(sx, sy)</code> — multiplies all coordinates by the given factors. <code>scale(2, 2)</code> makes everything twice as large.</li></ul><p>Transformations are <strong>cumulative</strong> — each one builds on the previous state. To prevent transformations from affecting later drawings, wrap them in <code>save()</code> and <code>restore()</code>.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Always Pair save() and restore()",
+      "content": "Canvas transformations are <strong>cumulative</strong> — calling <code>translate(50, 0)</code> twice moves the origin 100 pixels right, not 50. This makes it easy to accidentally corrupt the coordinate system for later drawings.<br><br>The solution is <code>ctx.save()</code> and <code>ctx.restore()</code>. <code>save()</code> pushes the current state (transformations, styles, clipping region) onto a stack. <code>restore()</code> pops the most recent state, undoing any changes made since the last <code>save()</code>.<br><br><strong>Pattern:</strong><br><code>ctx.save();&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;// snapshot current state<br>ctx.translate(...);<br>ctx.rotate(...);<br>// ...draw...<br>ctx.restore();&nbsp;&nbsp;// undo transformations</code><br><br>Think of <code>save/restore</code> like opening and closing a scope for transformations. Get in the habit of using them every time you transform — future you will thank present you."
+    },
+    {
+      "type": "code-example",
+      "title": "Transformations — Rotated Rectangles with save/restore",
+      "code": "document.body.innerHTML = '<canvas id=\"myCanvas\" width=\"400\" height=\"250\"></canvas>';\nconst canvas = document.querySelector(\"#myCanvas\");\nconst ctx = canvas.getContext(\"2d\");\n\n// Helper: convert degrees to radians\nfunction toRadians(degrees) {\n  return degrees * (Math.PI / 180);\n}\n\n// --- Draw a rotated rectangle at a given center ---\nfunction drawRotatedRect(cx, cy, w, h, angleDeg, color) {\n  ctx.save();                          // Save current state\n  ctx.translate(cx, cy);               // Move origin to center\n  ctx.rotate(toRadians(angleDeg));     // Rotate around center\n  ctx.fillStyle = color;\n  ctx.fillRect(-w / 2, -h / 2, w, h); // Draw centered on origin\n  ctx.restore();                       // Restore original state\n}\n\n// Draw several rotated rectangles — each is independent!\ndrawRotatedRect(100, 120, 100, 60, 0, \"#3b82f6\");   // No rotation\ndrawRotatedRect(100, 120, 100, 60, 30, \"rgba(59,130,246,0.4)\"); // 30°\ndrawRotatedRect(100, 120, 100, 60, 60, \"rgba(59,130,246,0.2)\"); // 60°\n\ndrawRotatedRect(300, 120, 80, 80, 45, \"#ef4444\");    // 45° red square\n\n// Without save/restore, the second set of rectangles would\n// inherit the transformations from the first set!\nconsole.log(\"Rotated rectangles drawn!\");",
+      "explanation": "To rotate a shape around its own center: (1) <code>translate</code> to the center point, (2) <code>rotate</code> by the desired angle, (3) draw the shape centered at the origin (negative half-width and half-height). The <code>save()</code> / <code>restore()</code> calls isolate each drawing from the others. Without them, the second call to <code>drawRotatedRect</code> would inherit the translation and rotation from the first call, producing incorrect results. The helper <code>toRadians</code> converts degrees to radians since all canvas angle methods use radians.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Transformation Order",
+      "code": "document.body.innerHTML = '<canvas id=\"c\" width=\"400\" height=\"200\"></canvas>';\nconst ctx = document.querySelector(\"#c\").getContext(\"2d\");\n\nctx.save();\nctx.translate(100, 50);\nctx.scale(2, 2);\nctx.fillRect(0, 0, 30, 30);\nctx.restore();\n\n// Where does the rectangle appear and how big is it?\n// What are the pixel coordinates of its top-left corner?\n// What are the pixel dimensions of the rectangle on screen?\nconsole.log(\"Top-left corner: (100, 50)\");\nconsole.log(\"Drawn size: 60 x 60 pixels\");",
+      "answer": "Top-left corner: (100, 50)\nDrawn size: 60 x 60 pixels",
+      "explanation": "The <code>translate(100, 50)</code> moves the origin to (100, 50). Then <code>scale(2, 2)</code> doubles all subsequent coordinates and sizes. <code>fillRect(0, 0, 30, 30)</code> draws at the current origin (100, 50 in canvas pixels) with a size of 30×30 — but the 2× scale makes the actual rendered size <strong>60×60 pixels</strong>. The top-left corner stays at (100, 50) because <code>fillRect</code> starts at (0, 0) in the transformed coordinate system, which maps to (100, 50) on the canvas. After <code>restore()</code>, all transformations are undone."
+    },
+    {
+      "type": "text",
+      "title": "Simple Animation with requestAnimationFrame",
+      "content": "<p>Canvas drawings are <strong>static</strong> — once drawn, pixels don't move on their own. To create animation, you use a technique called an <strong>animation loop</strong>:</p><ol><li><strong>Clear</strong> the canvas (erase the previous frame).</li><li><strong>Update</strong> positions, angles, or other state variables.</li><li><strong>Draw</strong> the new frame.</li><li><strong>Request</strong> the next frame with <code>requestAnimationFrame(callback)</code>.</li></ol><p><code>requestAnimationFrame</code> tells the browser to call your function before the next screen repaint — typically 60 times per second. Unlike <code>setInterval</code>, it automatically pauses when the tab is hidden and synchronises with the display's refresh rate for smoother animation.</p><p>The pattern looks like this:</p><pre><code>function animate() {\n  ctx.clearRect(0, 0, canvas.width, canvas.height);\n  // update state...\n  // draw...\n  requestAnimationFrame(animate);\n}\nanimate(); // Start the loop</code></pre>"
+    },
+    {
+      "type": "code-example",
+      "title": "Animating a Bouncing Ball",
+      "code": "document.body.innerHTML = '<canvas id=\"myCanvas\" width=\"400\" height=\"200\"></canvas>';\nconst canvas = document.querySelector(\"#myCanvas\");\nconst ctx = canvas.getContext(\"2d\");\n\n// Ball state\nlet x = 50;\nlet y = 100;\nlet dx = 3;   // Horizontal speed\nlet dy = 2;   // Vertical speed\nconst radius = 15;\n\nlet frameCount = 0;\n\nfunction animate() {\n  // 1. Clear the canvas\n  ctx.clearRect(0, 0, canvas.width, canvas.height);\n\n  // 2. Update position\n  x += dx;\n  y += dy;\n\n  // Bounce off walls\n  if (x + radius > canvas.width || x - radius < 0) {\n    dx = -dx;\n  }\n  if (y + radius > canvas.height || y - radius < 0) {\n    dy = -dy;\n  }\n\n  // 3. Draw the ball\n  ctx.beginPath();\n  ctx.arc(x, y, radius, 0, Math.PI * 2);\n  ctx.fillStyle = \"#3b82f6\";\n  ctx.fill();\n\n  // Draw a shadow/trail effect\n  ctx.beginPath();\n  ctx.arc(x, y, radius + 3, 0, Math.PI * 2);\n  ctx.strokeStyle = \"rgba(59, 130, 246, 0.3)\";\n  ctx.lineWidth = 2;\n  ctx.stroke();\n\n  frameCount++;\n\n  // 4. Request next frame (stop after 180 frames for demo)\n  if (frameCount < 180) {\n    requestAnimationFrame(animate);\n  } else {\n    ctx.font = \"16px sans-serif\";\n    ctx.fillStyle = \"#6b7280\";\n    ctx.textAlign = \"center\";\n    ctx.fillText(\"Animation complete! (\" + frameCount + \" frames)\", 200, 190);\n    console.log(\"Animation finished after\", frameCount, \"frames\");\n  }\n}\n\n// Start the animation\nanimate();",
+      "explanation": "Each frame follows the clear → update → draw → request cycle. <code>clearRect(0, 0, canvas.width, canvas.height)</code> erases the entire canvas. The ball's position is updated by adding its velocity (<code>dx</code>, <code>dy</code>), and the direction reverses when the ball hits an edge. <code>requestAnimationFrame(animate)</code> schedules the next call, creating a smooth loop tied to the display refresh rate. The animation stops after 180 frames to keep the demo finite. In a real application, you would use <code>cancelAnimationFrame(id)</code> to stop the loop when needed.",
+      "runnable": true
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Draw a Night Sky Scene",
+      "prompt": "<p>Create a canvas scene depicting a simple <strong>night sky</strong> with the following elements:</p><ol><li>Set up a <code>400×300</code> canvas using <code>document.body.innerHTML</code>.</li><li>Fill the entire canvas background with a <strong>dark blue</strong> color (e.g., <code>\"#0f172a\"</code>).</li><li>Draw a <strong>yellow filled circle</strong> (the moon) in the upper-right area of the canvas using <code>arc</code>.</li><li>Draw at least <strong>5 stars</strong> using a loop. Each star should be a small filled circle (radius 2) at different positions. Use a <code>stars</code> array of <code>{x, y}</code> objects for positions.</li><li>Draw <strong>ground</strong> as a dark green filled rectangle (<code>\"#064e3b\"</code>) across the bottom of the canvas (e.g., the last 50 pixels of height).</li><li>Add the text <strong>\"Starry Night\"</strong> centered on the canvas using <code>fillText</code> with white color and a <code>\"20px sans-serif\"</code> font.</li></ol><p>Log <code>\"Scene complete!\"</code> when finished.</p>",
+      "starterCode": "// 1. Create the canvas\n\n\n// 2. Get the 2D context\n\n\n// 3. Fill the background with dark blue\n\n\n// 4. Draw the moon (yellow filled circle)\n\n\n// 5. Draw stars using a loop\nconst stars = [\n  { x: 50, y: 30 },\n  { x: 120, y: 70 },\n  { x: 200, y: 20 },\n  { x: 280, y: 90 },\n  { x: 370, y: 45 }\n];\n\n\n// 6. Draw the ground (dark green rectangle at the bottom)\n\n\n// 7. Draw the title text \"Starry Night\" centered\n\n\nconsole.log(\"Scene complete!\");",
+      "validation": {
+        "tests": [
+          "document.querySelector('canvas') !== null",
+          "document.querySelector('canvas').width === 400",
+          "document.querySelector('canvas').height === 300",
+          "document.querySelector('canvas').getContext('2d') !== null",
+          "typeof stars !== 'undefined' && Array.isArray(stars) && stars.length >= 5"
+        ]
+      },
+      "hints": [
+        "Start with <code>document.body.innerHTML = '&lt;canvas id=\"myCanvas\" width=\"400\" height=\"300\"&gt;&lt;/canvas&gt;'</code> and get the context with <code>canvas.getContext('2d')</code>.",
+        "Fill the background with <code>ctx.fillStyle = '#0f172a'; ctx.fillRect(0, 0, 400, 300);</code>.",
+        "Draw the moon with <code>ctx.beginPath(); ctx.arc(330, 60, 35, 0, Math.PI * 2); ctx.fillStyle = '#fbbf24'; ctx.fill();</code>.",
+        "Loop through the <code>stars</code> array and draw each star: <code>ctx.beginPath(); ctx.arc(star.x, star.y, 2, 0, Math.PI * 2); ctx.fillStyle = 'white'; ctx.fill();</code>.",
+        "For the title: <code>ctx.font = '20px sans-serif'; ctx.fillStyle = 'white'; ctx.textAlign = 'center'; ctx.fillText('Starry Night', 200, 170);</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What method do you call on a <code>&lt;canvas&gt;</code> element to obtain the 2D drawing API?",
+          "options": [
+            "canvas.getContext('2d')",
+            "canvas.create2D()",
+            "canvas.getRenderingContext()",
+            "document.getCanvasContext('2d')"
+          ],
+          "correct": 0
+        },
+        {
+          "question": "In the canvas coordinate system, which direction does the y-axis increase?",
+          "options": [
+            "Upward, like a standard math graph",
+            "Downward, from the top of the canvas",
+            "To the right, same as the x-axis",
+            "It depends on the browser"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Why should you use <code>ctx.save()</code> and <code>ctx.restore()</code> when applying transformations?",
+          "options": [
+            "They improve animation performance by caching pixels",
+            "They are required — transformations throw errors without them",
+            "They isolate transformations so they don't affect subsequent drawings",
+            "They automatically clear the canvas between frames"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned how to use the HTML <code>&lt;canvas&gt;</code> element and its <strong>2D rendering context</strong> to draw graphics with JavaScript. You can create and size a canvas, obtain the context with <code>getContext('2d')</code>, and draw filled and stroked <strong>rectangles</strong> with <code>fillRect</code>, <code>strokeRect</code>, and <code>clearRect</code>. You built custom shapes using the <strong>path API</strong> — <code>beginPath</code>, <code>moveTo</code>, <code>lineTo</code>, <code>arc</code>, <code>closePath</code>, <code>fill</code>, and <code>stroke</code>. You applied <strong>colors and styles</strong> including solid colors, transparency with <code>rgba</code>, linear gradients, and dashed lines. You rendered <strong>text</strong> with <code>fillText</code> and <code>strokeText</code>, controlling appearance via <code>font</code>, <code>textAlign</code>, and <code>textBaseline</code>. You used <strong>transformations</strong> — <code>translate</code>, <code>rotate</code>, and <code>scale</code> — and learned to isolate them with <code>save()</code> and <code>restore()</code>. Finally, you built a simple <strong>animation loop</strong> using <code>requestAnimationFrame</code> that clears, updates, and redraws the canvas each frame.",
+  "nextLesson": 49
+}

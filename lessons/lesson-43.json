@@ -1,0 +1,172 @@
+{
+  "id": 43,
+  "slug": "proxies-and-reflect",
+  "title": "Proxies & Reflect",
+  "phase": 5,
+  "group": "Advanced Patterns & APIs",
+  "bloomLevel": "Analyze",
+  "prerequisites": [15, 32],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Create a Proxy that intercepts operations on a target object using a handler with traps",
+    "Implement common traps including get, set, has, deleteProperty, apply, and construct",
+    "Use the Reflect API to forward intercepted operations with default behavior",
+    "Build a validation proxy that enforces type constraints on property assignments",
+    "Construct an observable object that reacts to property changes with callback functions",
+    "Apply practical proxy patterns such as default values, logging, and negative array indexing"
+  ],
+  "review": ["objects", "classes", "getters/setters"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Is a Proxy?",
+      "content": "<p>A <strong>Proxy</strong> wraps an existing object (the <em>target</em>) and lets you intercept fundamental operations — reading properties, writing properties, calling functions, and more. You define these interceptions in a <em>handler</em> object using methods called <strong>traps</strong>.</p><p>The basic syntax is <code>new Proxy(target, handler)</code>. When code interacts with the proxy, JavaScript checks the handler for a matching trap. If a trap exists, it runs your custom logic; if not, the operation passes through to the target unchanged.</p><p>Proxies are a powerful metaprogramming tool — they let you change <em>how</em> an object behaves without modifying the object itself.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Your First Proxy",
+      "code": "const target = { name: \"Alice\", age: 30 };\n\nconst handler = {\n  get(target, property, receiver) {\n    console.log(`Reading \"${property}\"`);\n    return target[property];\n  },\n  set(target, property, value, receiver) {\n    console.log(`Writing \"${property}\" = ${value}`);\n    target[property] = value;\n    return true; // Indicates success\n  }\n};\n\nconst proxy = new Proxy(target, handler);\n\nconsole.log(proxy.name); // Reading \"name\" → \"Alice\"\nproxy.age = 31;          // Writing \"age\" = 31\nconsole.log(proxy.age);  // Reading \"age\" → 31\n\n// The target is also updated\nconsole.log(target.age); // 31",
+      "explanation": "The <code>get</code> trap fires whenever a property is read from the proxy. The <code>set</code> trap fires when a property is assigned. Both traps receive the <code>target</code> object and the <code>property</code> name. The <code>set</code> trap must return <code>true</code> to indicate the assignment succeeded (returning a falsy value causes a <code>TypeError</code> in strict mode). Notice that changes made through the proxy also affect the original target object.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Proxies Are Transparent Wrappers",
+      "content": "A well-designed Proxy is <strong>transparent</strong> — code that uses it can't easily tell whether it's talking to a proxy or the real object. This is called the <em>membrane pattern</em>. The proxy forwards all operations to the target and only adds interception logic (validation, logging, etc.) on top. This transparency makes proxies a powerful abstraction that can be swapped in without changing calling code."
+    },
+    {
+      "type": "text",
+      "title": "Common Traps",
+      "content": "<p>JavaScript Proxies support <strong>13 traps</strong>, each corresponding to an internal operation. Here are the most commonly used ones:</p><ul><li><code>get(target, prop, receiver)</code> — reading a property.</li><li><code>set(target, prop, value, receiver)</code> — writing a property.</li><li><code>has(target, prop)</code> — the <code>in</code> operator.</li><li><code>deleteProperty(target, prop)</code> — the <code>delete</code> operator.</li><li><code>apply(target, thisArg, args)</code> — calling a function.</li><li><code>construct(target, args, newTarget)</code> — using <code>new</code>.</li></ul><p>Each trap gives you full control over the corresponding operation. If you don't define a trap, the operation falls through to the target with default behavior.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "has, deleteProperty, and apply Traps",
+      "code": "// --- \"has\" trap: intercept the \"in\" operator ---\nconst range = new Proxy({ min: 1, max: 100 }, {\n  has(target, prop) {\n    const num = Number(prop);\n    return num >= target.min && num <= target.max;\n  }\n});\n\nconsole.log(50 in range);  // true\nconsole.log(150 in range); // false\nconsole.log(1 in range);   // true\n\n// --- \"deleteProperty\" trap: prevent deletion ---\nconst locked = new Proxy({ x: 1, y: 2, z: 3 }, {\n  deleteProperty(target, prop) {\n    console.log(`Blocked delete of \"${prop}\"`);\n    return false; // Prevent deletion\n  }\n});\n\ndelete locked.x; // Blocked delete of \"x\"\nconsole.log(locked.x); // 1 — still exists!\n\n// --- \"apply\" trap: intercept function calls ---\nfunction greet(name) {\n  return `Hello, ${name}!`;\n}\n\nconst trackedGreet = new Proxy(greet, {\n  apply(target, thisArg, args) {\n    console.log(`Called with args: ${JSON.stringify(args)}`);\n    return target.apply(thisArg, args);\n  }\n});\n\nconsole.log(trackedGreet(\"Bob\")); // Called with args: [\"Bob\"] → \"Hello, Bob!\"",
+      "explanation": "The <code>has</code> trap redefines what <code>in</code> means — here we make it check whether a number is within a range. The <code>deleteProperty</code> trap can block deletions by returning <code>false</code>. The <code>apply</code> trap intercepts function calls, allowing you to log arguments, modify return values, or add timing. Each trap gives you surgical control over one specific operation.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "The Reflect API",
+      "content": "<p>The <strong>Reflect</strong> object is a built-in companion to Proxy. It provides static methods that mirror every Proxy trap — <code>Reflect.get()</code>, <code>Reflect.set()</code>, <code>Reflect.has()</code>, <code>Reflect.deleteProperty()</code>, and so on.</p><p>Why use Reflect instead of directly accessing the target?</p><ul><li><strong>Correct forwarding</strong> — <code>Reflect</code> methods handle edge cases (like receivers for getters/setters) that manual forwarding can miss.</li><li><strong>Consistent return values</strong> — <code>Reflect.set()</code> returns a boolean indicating success, rather than the assigned value.</li><li><strong>Cleaner code</strong> — your trap logic stays focused on what you're intercepting, while <code>Reflect</code> handles the default behavior.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Using Reflect in Proxy Traps",
+      "code": "const user = { name: \"Alice\", age: 30 };\n\nconst handler = {\n  get(target, prop, receiver) {\n    console.log(`GET ${prop}`);\n    return Reflect.get(target, prop, receiver);\n  },\n  set(target, prop, value, receiver) {\n    console.log(`SET ${prop} = ${value}`);\n    return Reflect.set(target, prop, value, receiver);\n  },\n  has(target, prop) {\n    console.log(`HAS ${prop}`);\n    return Reflect.has(target, prop);\n  },\n  deleteProperty(target, prop) {\n    console.log(`DELETE ${prop}`);\n    return Reflect.deleteProperty(target, prop);\n  }\n};\n\nconst proxy = new Proxy(user, handler);\n\nproxy.name;               // GET name\nproxy.email = \"a@b.com\";  // SET email = a@b.com\nconsole.log(\"age\" in proxy);     // HAS age → true\ndelete proxy.email;        // DELETE email\nconsole.log(proxy.email);  // GET email → undefined",
+      "explanation": "Each trap uses <code>Reflect</code> to perform the default operation after logging. <code>Reflect.get(target, prop, receiver)</code> is preferred over <code>target[prop]</code> because it correctly handles the <code>receiver</code> — this matters when the target has getters that reference <code>this</code>. The pattern is simple: add your custom logic, then delegate to <code>Reflect</code>.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Validation Proxy",
+      "content": "<p>One of the most practical uses of Proxies is <strong>runtime validation</strong>. By intercepting <code>set</code>, you can enforce rules on what values are allowed — type checks, range limits, required formats, and more. The target object stays clean; all the validation logic lives in the handler.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Type-Checking Proxy",
+      "code": "function createTypeSafe(schema, initial = {}) {\n  return new Proxy(initial, {\n    set(target, prop, value, receiver) {\n      if (prop in schema) {\n        const expectedType = schema[prop];\n        const actualType = typeof value;\n        if (actualType !== expectedType) {\n          throw new TypeError(\n            `\"${prop}\" must be ${expectedType}, got ${actualType}`\n          );\n        }\n      }\n      return Reflect.set(target, prop, value, receiver);\n    },\n    get(target, prop, receiver) {\n      return Reflect.get(target, prop, receiver);\n    }\n  });\n}\n\nconst user = createTypeSafe(\n  { name: \"string\", age: \"number\", active: \"boolean\" },\n  { name: \"Alice\", age: 30, active: true }\n);\n\nconsole.log(user.name); // \"Alice\"\nuser.age = 31;          // OK\nconsole.log(user.age);  // 31\n\ntry {\n  user.age = \"thirty\"; // Wrong type!\n} catch (e) {\n  console.log(e.message); // '\"age\" must be number, got string'\n}\n\ntry {\n  user.active = 1; // Should be boolean\n} catch (e) {\n  console.log(e.message); // '\"active\" must be boolean, got number'\n}",
+      "explanation": "The <code>set</code> trap checks incoming values against a <code>schema</code> object that maps property names to expected <code>typeof</code> results. If a value doesn't match, it throws a <code>TypeError</code>. Properties not in the schema are allowed through without validation. This pattern is excellent for configuration objects, form data, or API responses where you want runtime guarantees.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Observable Objects",
+      "content": "<p>Another powerful pattern is making objects <strong>observable</strong> — automatically notifying listeners whenever a property changes. This is the foundation of reactivity systems in frameworks like Vue.js. A Proxy's <code>set</code> trap is the perfect hook for triggering callbacks when state changes.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Simple Reactive/Observable Object",
+      "code": "function observable(target) {\n  const listeners = new Map(); // prop → Set of callbacks\n\n  const proxy = new Proxy(target, {\n    set(target, prop, value, receiver) {\n      const oldValue = target[prop];\n      const result = Reflect.set(target, prop, value, receiver);\n      if (oldValue !== value && listeners.has(prop)) {\n        for (const fn of listeners.get(prop)) {\n          fn(value, oldValue, prop);\n        }\n      }\n      return result;\n    }\n  });\n\n  proxy.on = function (prop, callback) {\n    if (!listeners.has(prop)) listeners.set(prop, new Set());\n    listeners.get(prop).add(callback);\n  };\n\n  return proxy;\n}\n\nconst state = observable({ count: 0, message: \"hello\" });\n\nstate.on(\"count\", (newVal, oldVal) => {\n  console.log(`count changed: ${oldVal} → ${newVal}`);\n});\n\nstate.on(\"message\", (newVal) => {\n  console.log(`message is now: \"${newVal}\"`);\n});\n\nstate.count = 1;          // count changed: 0 → 1\nstate.count = 2;          // count changed: 1 → 2\nstate.message = \"world\";  // message is now: \"world\"\nstate.count = 2;          // No log — value didn't change",
+      "explanation": "The <code>observable</code> function wraps an object in a Proxy. The <code>set</code> trap compares old and new values — if they differ, it notifies all callbacks registered for that property. The <code>on</code> method is added directly to the proxy for subscribing to changes. This is a simplified version of how Vue 3's reactivity system works under the hood.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Proxy Performance Overhead",
+      "content": "Every operation on a Proxy goes through an extra layer of indirection — each <code>get</code>, <code>set</code>, or function call hits the handler before reaching the target. For most applications this overhead is negligible, but in <strong>hot loops</strong> or <strong>performance-critical paths</strong> (e.g., processing millions of items), Proxies can be measurably slower than direct property access. Profile before using Proxies in tight loops. Consider using Proxies at the API boundary (where objects are created or returned) rather than in inner computation loops."
+    },
+    {
+      "type": "text",
+      "title": "Practical Proxy Patterns",
+      "content": "<p>Beyond validation and observability, Proxies enable several handy patterns:</p><ul><li><strong>Default values</strong> — return a fallback when a property doesn't exist.</li><li><strong>Logging / debugging</strong> — trace every operation on an object during development.</li><li><strong>Negative array indexing</strong> — access array elements from the end using negative indices (like Python).</li></ul><p>Let's look at each one:</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Default Values, Logging, and Negative Indexing",
+      "code": "// 1. Default values — return a fallback for missing properties\nconst withDefaults = (target, defaults) => new Proxy(target, {\n  get(target, prop, receiver) {\n    const value = Reflect.get(target, prop, receiver);\n    return value !== undefined ? value : defaults[prop];\n  }\n});\n\nconst config = withDefaults(\n  { theme: \"dark\" },\n  { theme: \"light\", lang: \"en\", debug: false }\n);\nconsole.log(config.theme); // \"dark\" (exists on target)\nconsole.log(config.lang);  // \"en\" (from defaults)\nconsole.log(config.debug); // false (from defaults)\n\n// 2. Negative array indexing — like Python\nfunction negativeArray(arr) {\n  return new Proxy(arr, {\n    get(target, prop, receiver) {\n      const index = Number(prop);\n      if (!Number.isNaN(index) && index < 0) {\n        return target[target.length + index];\n      }\n      return Reflect.get(target, prop, receiver);\n    }\n  });\n}\n\nconst fruits = negativeArray([\"apple\", \"banana\", \"cherry\"]);\nconsole.log(fruits[-1]); // \"cherry\"\nconsole.log(fruits[-2]); // \"banana\"\nconsole.log(fruits[0]);  // \"apple\"\nconsole.log(fruits.length); // 3",
+      "explanation": "The default-values proxy checks if the target has a defined value; if not, it falls back to the <code>defaults</code> object. The negative-indexing proxy converts negative numeric indices to positive ones by adding <code>target.length</code>, mimicking Python's <code>arr[-1]</code> syntax. Both patterns are transparent — calling code doesn't know it's using a proxy.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Proxy Trap",
+      "code": "const handler = {\n  get(target, prop) {\n    return prop in target ? target[prop] : `No \"${prop}\" here`;\n  },\n  has(target, prop) {\n    return prop === \"secret\" ? false : prop in target;\n  }\n};\n\nconst obj = new Proxy({ x: 10, secret: 42 }, handler);\n\nconsole.log(obj.x);\nconsole.log(obj.y);\nconsole.log(\"secret\" in obj);\nconsole.log(obj.secret);",
+      "answer": "10\nNo \"y\" here\nfalse\n42",
+      "explanation": "<code>obj.x</code> finds <code>x</code> on the target and returns <code>10</code>. <code>obj.y</code> doesn't exist on the target, so the <code>get</code> trap returns the fallback string. <code>\"secret\" in obj</code> triggers the <code>has</code> trap, which explicitly returns <code>false</code> for <code>\"secret\"</code> — hiding its existence from the <code>in</code> operator. However, <code>obj.secret</code> uses the <code>get</code> trap, which finds <code>secret</code> on the target and returns <code>42</code>. The <code>has</code> and <code>get</code> traps are independent — hiding a property from <code>in</code> does not prevent reading it."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Type-Safe Object with Proxy",
+      "prompt": "<p>Write a function <code>typeSafe(schema)</code> that returns a Proxy-wrapped object. The <code>schema</code> is an object mapping property names to type strings (e.g. <code>{ name: \"string\", age: \"number\" }</code>).</p><p>Rules:</p><ul><li>The <code>set</code> trap must check that the assigned value matches the expected <code>typeof</code>. If it doesn't, throw a <code>TypeError</code> with the message: <code>\"Expected &lt;type&gt; for &lt;prop&gt;, got &lt;actual&gt;\"</code>.</li><li>Properties <strong>not</strong> in the schema should be allowed without checking.</li><li>Reading properties should work normally.</li></ul><p>Expected output:</p><pre>Alice\n30\nExpected number for age, got string\nalice@example.com</pre>",
+      "starterCode": "function typeSafe(schema) {\n  // Return a new Proxy with an empty object as target\n  // Add a \"set\" trap that validates types against the schema\n  // Your code here\n}\n\nconst person = typeSafe({ name: \"string\", age: \"number\" });\n\nperson.name = \"Alice\";\nperson.age = 30;\nconsole.log(person.name); // \"Alice\"\nconsole.log(person.age);  // 30\n\ntry {\n  person.age = \"old\"; // Should throw\n} catch (e) {\n  console.log(e.message); // \"Expected number for age, got string\"\n}\n\nperson.email = \"alice@example.com\"; // Not in schema — allowed\nconsole.log(person.email);\n",
+      "validation": {
+        "tests": [
+          "typeof typeSafe === 'function'",
+          "typeof typeSafe({ x: 'number' }) === 'object'",
+          "(() => { const o = typeSafe({ x: 'number' }); o.x = 5; return o.x === 5; })()",
+          "(() => { const o = typeSafe({ x: 'number' }); try { o.x = 'hi'; return false; } catch(e) { return e instanceof TypeError; } })()",
+          "(() => { const o = typeSafe({ x: 'number' }); try { o.x = 'hi'; return false; } catch(e) { return e.message === 'Expected number for x, got string'; } })()",
+          "(() => { const o = typeSafe({ n: 'string' }); o.other = 123; return o.other === 123; })()"
+        ]
+      },
+      "hints": [
+        "Start with <code>return new Proxy({}, { set(target, prop, value, receiver) { ... } });</code>",
+        "Inside set: check <code>if (prop in schema)</code>. If so, compare <code>typeof value</code> to <code>schema[prop]</code>.",
+        "If the types don't match: <code>throw new TypeError(`Expected ${schema[prop]} for ${prop}, got ${typeof value}`);</code>",
+        "Don't forget to call <code>Reflect.set(target, prop, value, receiver)</code> and return its result to actually store the value."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What are the two arguments passed to <code>new Proxy()</code>?",
+          "options": [
+            "A handler and a callback function",
+            "A target object and a handler object with traps",
+            "A schema and a validation function",
+            "A prototype and a constructor"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Why is <code>Reflect.set(target, prop, value, receiver)</code> preferred over <code>target[prop] = value</code> inside a Proxy set trap?",
+          "options": [
+            "Reflect.set is faster than direct assignment",
+            "Reflect.set correctly handles the receiver and returns a boolean indicating success",
+            "target[prop] = value does not actually assign the property",
+            "Reflect.set automatically validates the value type"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What happens when you access a property on a Proxy that has no <code>get</code> trap defined?",
+          "options": [
+            "It throws a ReferenceError",
+            "It returns undefined regardless of the target's properties",
+            "The operation passes through to the target with default behavior",
+            "It returns the handler object instead"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned how to use <strong>Proxy</strong> to intercept fundamental operations on objects — reading, writing, membership checks, deletion, and function calls — using <strong>traps</strong> in a handler object. The <strong>Reflect</strong> API mirrors every Proxy trap and provides correct default-behavior forwarding, especially when receivers and getters are involved. You built practical patterns including a <strong>validation proxy</strong> that enforces type safety at runtime, an <strong>observable object</strong> that reacts to property changes, and utility proxies for default values, logging, and negative array indexing. Proxies are a powerful metaprogramming tool, but remember to consider their performance overhead in hot paths.",
+  "nextLesson": 44
+}

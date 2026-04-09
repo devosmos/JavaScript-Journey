@@ -1,0 +1,158 @@
+{
+  "id": 14,
+  "slug": "array-methods-map-filter-reduce",
+  "title": "Array Methods: map, filter, reduce",
+  "phase": 2,
+  "group": "Functions & Data Structures",
+  "bloomLevel": "Apply",
+  "prerequisites": [11, 13],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Use forEach to iterate over array elements and perform side effects",
+    "Transform arrays with map and return a new array of the same length",
+    "Select elements from an array using filter with a Boolean-returning callback",
+    "Accumulate array values into a single result using reduce with an initial value",
+    "Chain map, filter, and reduce together to build concise data-transformation pipelines",
+    "Recognise when to use some, every, flat, and flatMap for common array tasks"
+  ],
+  "review": ["arrays", "arrow functions", "callbacks"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why Array Methods?",
+      "content": "<p>In Lesson 13 you learned to create and modify arrays with loops and basic methods. That works, but JavaScript provides <strong>higher-order array methods</strong> — functions that accept a callback and handle the iteration for you.</p><p>These methods let you write code that is:</p><ul><li><strong>Declarative</strong> — you describe <em>what</em> you want, not <em>how</em> to loop.</li><li><strong>Composable</strong> — you can chain methods together into a pipeline.</li><li><strong>Safer</strong> — most return a <strong>new</strong> array instead of mutating the original.</li></ul><p>This lesson covers the \"big three\" — <code>map</code>, <code>filter</code>, and <code>reduce</code> — along with <code>forEach</code> and a handful of other useful methods.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "forEach — Iterate Without Returning",
+      "code": "const fruits = [\"apple\", \"banana\", \"cherry\"];\n\n// forEach runs a function once for each element\nfruits.forEach((fruit, index) => {\n  console.log(`${index}: ${fruit}`);\n});\n// 0: apple\n// 1: banana\n// 2: cherry\n\n// Common use: side effects like logging or updating the DOM\nconst prices = [9.99, 4.50, 12.00];\nlet total = 0;\nprices.forEach(price => {\n  total += price;\n});\nconsole.log(\"Total:\", total); // 26.49",
+      "explanation": "<code>forEach</code> calls its callback once for each element, passing the <strong>element</strong>, its <strong>index</strong>, and the <strong>array</strong> itself. It always returns <code>undefined</code> — you cannot capture a result from it. Use <code>forEach</code> when you want to <em>do</em> something with each element (a side effect) rather than <em>produce</em> a new array.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "map — Transform Every Element",
+      "code": "const numbers = [1, 2, 3, 4, 5];\n\n// Double each number\nconst doubled = numbers.map(n => n * 2);\nconsole.log(doubled);  // [2, 4, 6, 8, 10]\nconsole.log(numbers);  // [1, 2, 3, 4, 5] — unchanged!\n\n// Convert strings to uppercase\nconst names = [\"alice\", \"bob\", \"charlie\"];\nconst upper = names.map(name => name.toUpperCase());\nconsole.log(upper); // [\"ALICE\", \"BOB\", \"CHARLIE\"]\n\n// Extract a property from objects\nconst users = [\n  { name: \"Alice\", age: 28 },\n  { name: \"Bob\", age: 34 },\n  { name: \"Charlie\", age: 22 }\n];\nconst userNames = users.map(user => user.name);\nconsole.log(userNames); // [\"Alice\", \"Bob\", \"Charlie\"]",
+      "explanation": "<code>map</code> creates a <strong>new array</strong> of the same length by applying the callback to every element. The original array is never modified. Use <code>map</code> whenever you need to <em>transform</em> each element — doubling numbers, formatting strings, extracting properties, etc.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key Concept — Immutability",
+      "content": "<code>map</code>, <code>filter</code>, and <code>reduce</code> do <strong>not mutate</strong> the original array. They return a <strong>new</strong> value (a new array or a single accumulated result). This is by design — keeping the original data intact makes your code easier to debug, test, and reason about.<br><br>If you need to change the original array in place, use mutating methods like <code>splice</code> or <code>sort</code> — but prefer the immutable approach when possible."
+    },
+    {
+      "type": "code-example",
+      "title": "filter — Select Matching Elements",
+      "code": "const scores = [45, 82, 67, 90, 55, 73, 98];\n\n// Keep only passing scores (>= 70)\nconst passing = scores.filter(score => score >= 70);\nconsole.log(passing); // [82, 90, 73, 98]\n\n// Remove falsy values from an array\nconst mixed = [0, \"hello\", \"\", null, 42, undefined, \"world\"];\nconst truthy = mixed.filter(Boolean);\nconsole.log(truthy); // [\"hello\", 42, \"world\"]\n\n// Filter objects by a property\nconst products = [\n  { name: \"Shirt\", price: 25, inStock: true },\n  { name: \"Shoes\", price: 80, inStock: false },\n  { name: \"Hat\",   price: 15, inStock: true },\n  { name: \"Jacket\", price: 120, inStock: true }\n];\nconst affordable = products.filter(p => p.inStock && p.price < 50);\nconsole.log(affordable);\n// [{ name: \"Shirt\", price: 25, inStock: true },\n//  { name: \"Hat\",   price: 15, inStock: true }]",
+      "explanation": "<code>filter</code> returns a <strong>new array</strong> containing only the elements for which the callback returns a <strong>truthy</strong> value. The result may be shorter than the original (or empty), but elements are never transformed — they're included as-is. The shorthand <code>filter(Boolean)</code> removes all falsy values (<code>0</code>, <code>\"\"</code>, <code>null</code>, <code>undefined</code>, <code>NaN</code>, <code>false</code>).",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "reduce — Accumulate into a Single Value",
+      "code": "const nums = [10, 20, 30, 40];\n\n// Sum all numbers\nconst sum = nums.reduce((accumulator, current) => {\n  return accumulator + current;\n}, 0);\nconsole.log(\"Sum:\", sum); // 100\n\n// Find the maximum value\nconst max = nums.reduce((best, current) => {\n  return current > best ? current : best;\n}, -Infinity);\nconsole.log(\"Max:\", max); // 40\n\n// Count occurrences of each word\nconst words = [\"yes\", \"no\", \"yes\", \"maybe\", \"no\", \"yes\"];\nconst counts = words.reduce((tally, word) => {\n  tally[word] = (tally[word] || 0) + 1;\n  return tally;\n}, {});\nconsole.log(counts); // { yes: 3, no: 2, maybe: 1 }",
+      "explanation": "<code>reduce</code> processes each element and <strong>accumulates</strong> a single result. It takes two arguments: a callback with <code>(accumulator, currentValue)</code>, and an <strong>initial value</strong> for the accumulator. On each iteration, the callback's return value becomes the new accumulator. The final accumulator is the result. You can reduce to a number, string, object, or even another array — it's the most versatile array method.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — reduce Accumulator",
+      "code": "const letters = [\"a\", \"b\", \"c\", \"d\"];\n\nconst result = letters.reduce((acc, letter, index) => {\n  return acc + letter + index;\n}, \">\");\n\nconsole.log(result);",
+      "answer": ">a0b1c2d3",
+      "explanation": "The accumulator starts as <code>\">\"</code>. On each iteration, the current letter and its index are concatenated onto the accumulator:<br><code>\">\"</code> + <code>\"a\"</code> + <code>0</code> → <code>\">a0\"</code><br><code>\">a0\"</code> + <code>\"b\"</code> + <code>1</code> → <code>\">a0b1\"</code><br><code>\">a0b1\"</code> + <code>\"c\"</code> + <code>2</code> → <code>\">a0b1c2\"</code><br><code>\">a0b1c2\"</code> + <code>\"d\"</code> + <code>3</code> → <code>\">a0b1c2d3\"</code>.<br>Always provide an initial value to <code>reduce</code> so the first iteration behaves predictably."
+    },
+    {
+      "type": "diagram",
+      "title": "Array Method Pipeline",
+      "src": "assets/diagrams/array-methods.svg",
+      "alt": "Visual pipeline showing filter, map, and reduce transforming data"
+    },
+    {
+      "type": "code-example",
+      "title": "Chaining Methods — A Data Pipeline",
+      "code": "const orders = [\n  { product: \"Widget\",  qty: 2, price: 9.99,  shipped: true },\n  { product: \"Gadget\",  qty: 1, price: 24.99, shipped: false },\n  { product: \"Gizmo\",   qty: 5, price: 4.99,  shipped: true },\n  { product: \"Doohick\", qty: 3, price: 14.99, shipped: true },\n  { product: \"Thingam\", qty: 1, price: 49.99, shipped: false }\n];\n\n// Pipeline: shipped orders → line totals → grand total\nconst shippedTotal = orders\n  .filter(order => order.shipped)                // keep shipped only\n  .map(order => order.qty * order.price)         // calculate line totals\n  .reduce((sum, lineTotal) => sum + lineTotal, 0); // sum them up\n\nconsole.log(\"Shipped total: $\" + shippedTotal.toFixed(2));\n// Shipped total: $89.90\n\n// You can also inspect intermediate steps\nconst shippedOrders = orders.filter(o => o.shipped);\nconst lineTotals = shippedOrders.map(o => o.qty * o.price);\nconsole.log(\"Line totals:\", lineTotals); // [19.98, 24.95, 44.97]",
+      "explanation": "Method chaining passes the result of one method directly into the next: <code>filter</code> narrows down the data, <code>map</code> transforms it, and <code>reduce</code> collapses it into a single value. Because each method returns a new array (or value), you can chain them on consecutive lines for a clean, readable pipeline. Breaking the chain into separate variables is fine when you need to debug or reuse intermediate results.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Choosing the Right Method",
+      "content": "Ask yourself what you want back:<br><br><strong>\"I want to do something with each element.\"</strong> → <code>forEach</code> (no return value).<br><strong>\"I want a new array with each element transformed.\"</strong> → <code>map</code> (same length as input).<br><strong>\"I want a new array with only some elements.\"</strong> → <code>filter</code> (same or fewer).<br><strong>\"I want to collapse the array into one thing.\"</strong> → <code>reduce</code> (number, string, object…).<br><strong>\"Does at least one / every element pass a test?\"</strong> → <code>some</code> / <code>every</code>.<br><br>If you're using <code>map</code> and ignoring the new array, you probably want <code>forEach</code>. If you're using <code>reduce</code> to build a new array, consider <code>map</code> or <code>filter</code> instead."
+    },
+    {
+      "type": "text",
+      "title": "some, every, flat & flatMap",
+      "content": "<p>A few more methods you'll encounter frequently:</p><ul><li><code>some(callback)</code> — returns <code>true</code> if <strong>at least one</strong> element passes the test.</li><li><code>every(callback)</code> — returns <code>true</code> only if <strong>all</strong> elements pass the test.</li><li><code>flat(depth)</code> — flattens nested arrays to the specified depth (default 1).</li><li><code>flatMap(callback)</code> — equivalent to <code>map()</code> followed by <code>flat(1)</code>. Useful when your mapping function returns arrays and you want a single flat result.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "some, every & flatMap",
+      "code": "const ages = [16, 21, 14, 32, 18];\n\n// some — is anyone 21 or older?\nconsole.log(ages.some(age => age >= 21));  // true\n\n// every — is everyone 18 or older?\nconsole.log(ages.every(age => age >= 18)); // false\n\n// flatMap — split sentences into individual words\nconst sentences = [\"Hello world\", \"foo bar baz\"];\nconst wordsMap = sentences.map(s => s.split(\" \"));\nconsole.log(wordsMap);  // [[\"Hello\", \"world\"], [\"foo\", \"bar\", \"baz\"]]\n\nconst wordsFlatMap = sentences.flatMap(s => s.split(\" \"));\nconsole.log(wordsFlatMap); // [\"Hello\", \"world\", \"foo\", \"bar\", \"baz\"]",
+      "explanation": "<code>some</code> short-circuits on the first <code>true</code>; <code>every</code> short-circuits on the first <code>false</code> — so they're efficient even on large arrays. <code>flatMap</code> is a convenient shortcut for the common pattern of mapping each element to an array and then flattening the result. It only flattens one level deep.",
+      "runnable": true
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Data Transformation Pipeline",
+      "prompt": "You have an array of student objects. Write a pipeline that:<ol><li>Filters out students whose <code>grade</code> is below <code>60</code>.</li><li>Maps the remaining students to strings in the format <code>\"Name: grade\"</code> (e.g., <code>\"Alice: 92\"</code>).</li><li>Uses <code>reduce</code> to join them into a single comma-separated string.</li></ol><p>Store the final result in a variable called <code>roster</code> and log it.</p>",
+      "starterCode": "const students = [\n  { name: \"Alice\",   grade: 92 },\n  { name: \"Bob\",     grade: 55 },\n  { name: \"Charlie\", grade: 78 },\n  { name: \"Diana\",   grade: 43 },\n  { name: \"Eve\",     grade: 88 }\n];\n\n// Build your pipeline here\nconst roster = students\n  // .filter(...)\n  // .map(...)\n  // .reduce(...);\n\nconsole.log(roster);\n// Expected: \"Alice: 92, Charlie: 78, Eve: 88\"",
+      "validation": {
+        "tests": [
+          "typeof roster === 'string'",
+          "roster.includes('Alice: 92')",
+          "roster.includes('Charlie: 78')",
+          "roster.includes('Eve: 88')",
+          "!roster.includes('Bob')",
+          "!roster.includes('Diana')",
+          "roster === 'Alice: 92, Charlie: 78, Eve: 88'"
+        ]
+      },
+      "hints": [
+        "Start with <code>.filter(s => s.grade >= 60)</code> to remove failing students.",
+        "Chain <code>.map(s => `${s.name}: ${s.grade}`)</code> to format each entry.",
+        "Use <code>.reduce((acc, cur, i) => i === 0 ? cur : acc + \", \" + cur, \"\")</code> to join them — or simply use <code>.join(\", \")</code> instead of reduce for the last step."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does <code>[1, 2, 3].map(n => n * 10)</code> return?",
+          "options": [
+            "30",
+            "[10, 20, 30]",
+            "undefined",
+            "[1, 2, 3, 10, 20, 30]"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Which method would you use to keep only the even numbers from an array?",
+          "options": [
+            "map",
+            "reduce",
+            "forEach",
+            "filter"
+          ],
+          "correct": 3
+        },
+        {
+          "question": "What is the value of <code>result</code> after this code runs?<br><code>const result = [5, 3, 8, 1].reduce((acc, n) => acc + n, 10);</code>",
+          "options": [
+            "17",
+            "27",
+            "10",
+            "7"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You now have five powerful tools for working with arrays: <code>forEach</code> for side effects, <code>map</code> for transforming every element into a new array, <code>filter</code> for selecting elements that pass a test, <code>reduce</code> for accumulating values into a single result, and method chaining for building clean data pipelines. You also met <code>some</code>, <code>every</code>, and <code>flatMap</code> for additional common tasks. Remember that <code>map</code>, <code>filter</code>, and <code>reduce</code> never mutate the original array — they return new values, making your code safer and easier to reason about.",
+  "nextLesson": 15
+}

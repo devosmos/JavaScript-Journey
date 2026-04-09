@@ -1,0 +1,223 @@
+/* ============================================
+   JavaScript Journey: Zero to Hero — Responsive Styles
+   ============================================ */
+
+/* ── Tablet & Small Desktop (≤ 1200px) ────── */
+@media (max-width: 1200px) {
+  .lesson-page {
+    grid-template-columns: 220px 1fr 1fr;
+  }
+
+  /* Override sidebar-collapsed so it can't zero out the sidebar */
+  .lesson-page.sidebar-collapsed {
+    grid-template-columns: 220px 1fr 1fr;
+  }
+
+  .sidebar-collapsed .sidebar {
+    width: auto;
+    padding: var(--space-4) 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .theory-panel {
+    padding: var(--space-6);
+  }
+}
+
+/* ── Tablet (≤ 900px) ─────────────────────── */
+@media (max-width: 900px) {
+  :root {
+    --text-5xl: 2.25rem;
+    --text-4xl: 1.875rem;
+  }
+
+  .lesson-page {
+    grid-template-columns: 180px 1fr 1fr;
+  }
+
+  .lesson-page.sidebar-collapsed {
+    grid-template-columns: 180px 1fr 1fr;
+  }
+
+  .sidebar-collapsed .sidebar {
+    width: auto;
+    padding: var(--space-4) 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+  }
+
+  .theory-panel {
+    padding: var(--space-4);
+  }
+
+  .top-nav__title {
+    font-size: var(--text-sm);
+  }
+
+  /* Landing page adjustments */
+  .landing__hero {
+    padding: var(--space-10) var(--space-4);
+  }
+
+  .landing__hero h1 {
+    font-size: var(--text-3xl);
+  }
+
+  .landing__hero p {
+    font-size: var(--text-base);
+  }
+
+  .stats-row {
+    gap: var(--space-6);
+    flex-wrap: wrap;
+  }
+
+  .stat__number {
+    font-size: var(--text-2xl);
+  }
+
+  .phase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lesson-summary__nav {
+    flex-direction: column;
+  }
+
+  .lesson-summary__nav .btn {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+/* ── Phone (≤ 600px) ──────────────────────── */
+@media (max-width: 600px) {
+  .lesson-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .lesson-page.sidebar-collapsed {
+    grid-template-columns: 1fr;
+  }
+
+  /* Sidebar becomes a slide-out drawer on phones only */
+  .sidebar {
+    position: fixed;
+    left: 0;
+    top: var(--nav-height);
+    bottom: 0;
+    width: var(--sidebar-width);
+    z-index: var(--z-overlay);
+    transform: translateX(-100%);
+    transition: transform var(--transition);
+    box-shadow: var(--shadow-xl);
+    overflow-y: auto;
+  }
+
+  .sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-collapsed .sidebar {
+    width: var(--sidebar-width);
+    padding: var(--space-4) 0;
+    overflow-y: auto;
+  }
+
+  .sidebar-overlay {
+    position: fixed;
+    inset: 0;
+    top: var(--nav-height);
+    background: rgba(0, 0, 0, 0.3);
+    z-index: calc(var(--z-overlay) - 1);
+  }
+
+  .sidebar-overlay.visible {
+    display: block;
+  }
+
+  .theory-panel {
+    grid-column: 1;
+    grid-row: 1;
+    padding: var(--space-3);
+    overflow-y: auto;
+  }
+
+  .code-panel {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 50vh;
+  }
+
+  .top-nav {
+    padding: 0 var(--space-3);
+  }
+
+  .top-nav__logo span {
+    display: none;
+  }
+
+  .theory-content h2 {
+    font-size: var(--text-xl);
+  }
+
+  .callout {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .objectives {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .exercise__body {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .quiz__question {
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .output-panel {
+    height: 160px;
+  }
+}
+
+/* ── Print ────────────────────────────────── */
+@media print {
+  .top-nav,
+  .sidebar,
+  .code-panel {
+    display: none;
+  }
+
+  .lesson-page {
+    display: block;
+  }
+
+  .theory-panel {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .callout {
+    break-inside: avoid;
+  }
+}
+
+/* ── Reduced Motion ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ── Dark Mode (future) ──────────────────── */
+@media (prefers-color-scheme: dark) {
+  /* Placeholder for future dark-mode support.
+     Currently the course uses a fixed light theme
+     with a dark code panel. */
+}

@@ -1,0 +1,166 @@
+{
+  "id": 35,
+  "slug": "promises",
+  "title": "Promises",
+  "phase": 4,
+  "group": "Async & OOP",
+  "bloomLevel": "Apply",
+  "prerequisites": [34],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Create a Promise using the Promise constructor with an executor function that calls resolve or reject",
+    "Describe the three Promise states (pending, fulfilled, rejected) and explain what 'settled' means",
+    "Consume Promises using .then(), .catch(), and .finally() to handle results, errors, and cleanup",
+    "Chain multiple .then() calls by returning values or new Promises from handler functions",
+    "Use Promise.all, Promise.allSettled, Promise.race, and Promise.any to coordinate multiple Promises",
+    "Apply proper error-handling strategies in Promise chains, including catch placement and error propagation"
+  ],
+  "review": ["async basics", "callbacks", "error handling"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Creating Promises",
+      "content": "<p>In the previous lesson you learned that a <strong>Promise</strong> represents a value that may not be available yet. Now it's time to create and use them.</p><p>You create a Promise with the <code>new Promise()</code> constructor. It takes a single argument — an <strong>executor function</strong> — that receives two callbacks: <code>resolve</code> and <code>reject</code>.</p><ul><li>Call <code>resolve(value)</code> when the operation succeeds.</li><li>Call <code>reject(reason)</code> when it fails.</li></ul><p>The executor runs <strong>immediately</strong> when the Promise is created. The Promise itself is an object you can pass around and attach handlers to later.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Your First Promise",
+      "code": "const myPromise = new Promise(function (resolve, reject) {\n  console.log(\"Executor runs immediately!\");\n\n  // Simulate an async task with setTimeout\n  setTimeout(function () {\n    const success = true;\n\n    if (success) {\n      resolve(\"Operation completed!\"); // Fulfil the Promise\n    } else {\n      reject(\"Something went wrong.\"); // Reject the Promise\n    }\n  }, 1000);\n});\n\nconsole.log(\"Promise created:\", myPromise);\n\n// Consume the result\nmyPromise.then(function (value) {\n  console.log(\"Resolved:\", value);\n});",
+      "explanation": "The executor function runs <strong>synchronously</strong> the moment <code>new Promise()</code> is called — that's why <code>\"Executor runs immediately!\"</code> prints first. Inside the executor, we simulate async work with <code>setTimeout</code>. When the work finishes, we call <code>resolve()</code> with the result. The <code>.then()</code> handler receives that result once the Promise fulfils.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Promise States",
+      "content": "<p>A Promise is always in exactly one of three states:</p><ul><li><strong>Pending</strong> — the initial state. The async operation has not yet completed.</li><li><strong>Fulfilled</strong> — the operation succeeded. <code>resolve(value)</code> was called, and the Promise now holds the result.</li><li><strong>Rejected</strong> — the operation failed. <code>reject(reason)</code> was called, and the Promise holds the error.</li></ul><p>A Promise that is either fulfilled or rejected is called <strong>settled</strong>. Once a Promise settles, its state and value are <strong>locked in</strong> — it cannot change again. Calling <code>resolve()</code> or <code>reject()</code> a second time has no effect.</p>"
+    },
+    {
+      "type": "diagram",
+      "title": "Promise States",
+      "src": "assets/diagrams/promise-states.svg",
+      "alt": "Diagram showing Promise lifecycle: pending to fulfilled or rejected"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Promises Are Immutable Once Settled",
+      "content": "Once a Promise is fulfilled or rejected, its state and value <strong>never change</strong>. Calling <code>resolve()</code> after <code>reject()</code> (or vice versa) is silently ignored — the first settlement wins. This immutability is a core design feature: every <code>.then()</code> handler attached to a settled Promise will always receive the same value, no matter when it is attached."
+    },
+    {
+      "type": "code-example",
+      "title": "Resolve and Reject in Action",
+      "code": "// A Promise that resolves\nconst goodPromise = new Promise(function (resolve, reject) {\n  resolve(42);\n  resolve(99); // Ignored — already settled\n});\n\ngoodPromise.then(function (value) {\n  console.log(\"Good:\", value); // Good: 42\n});\n\n// A Promise that rejects\nconst badPromise = new Promise(function (resolve, reject) {\n  reject(new Error(\"File not found\"));\n});\n\nbadPromise.catch(function (err) {\n  console.log(\"Bad:\", err.message); // Bad: File not found\n});",
+      "explanation": "The first <code>resolve(42)</code> settles <code>goodPromise</code> as fulfilled with value <code>42</code>. The second <code>resolve(99)</code> is silently ignored. For <code>badPromise</code>, we call <code>reject()</code> with an <code>Error</code> object — following best practice by providing a proper Error rather than a plain string.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Consuming Promises: .then(), .catch(), .finally()",
+      "content": "<p>You consume (react to) a Promise using three methods:</p><ul><li><code>.then(onFulfilled, onRejected)</code> — registers handlers for when the Promise fulfils or rejects. Most of the time, you only pass the first argument (the success handler).</li><li><code>.catch(onRejected)</code> — registers a handler for rejection only. It's shorthand for <code>.then(null, onRejected)</code>.</li><li><code>.finally(onSettled)</code> — registers a handler that runs when the Promise settles, <em>regardless</em> of whether it was fulfilled or rejected. It receives no arguments and is ideal for cleanup tasks (hiding a loading spinner, closing a connection).</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "then, catch, and finally",
+      "code": "function fetchUser(id) {\n  return new Promise(function (resolve, reject) {\n    setTimeout(function () {\n      if (id > 0) {\n        resolve({ id: id, name: \"Alice\" });\n      } else {\n        reject(new Error(\"Invalid user ID\"));\n      }\n    }, 800);\n  });\n}\n\nconsole.log(\"Fetching user...\");\n\nfetchUser(1)\n  .then(function (user) {\n    console.log(\"User:\", user.name);   // \"User: Alice\"\n  })\n  .catch(function (err) {\n    console.log(\"Error:\", err.message);\n  })\n  .finally(function () {\n    console.log(\"Request complete.\");   // Always runs\n  });",
+      "explanation": "<code>fetchUser</code> returns a Promise. We attach <code>.then()</code> to handle success, <code>.catch()</code> to handle failure, and <code>.finally()</code> for cleanup. Try changing <code>fetchUser(1)</code> to <code>fetchUser(-1)</code> to see the rejection path. Notice how much flatter this is compared to nested callbacks!",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Chaining Promises",
+      "content": "<p><strong>Every</strong> <code>.then()</code> returns a <strong>new Promise</strong>. This is the key insight that makes chaining possible. Whatever value you <code>return</code> from a <code>.then()</code> handler becomes the resolved value of that new Promise — so the next <code>.then()</code> in the chain receives it.</p><p>If you return a Promise from a <code>.then()</code> handler, the chain <em>waits</em> for that Promise to settle before moving to the next step. This is how you run async operations in sequence without nesting.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Promise Chaining — Flat Sequential Async",
+      "code": "function getUser(id) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      console.log(\"Got user\");\n      resolve({ id: id, name: \"Alice\" });\n    }, 500);\n  });\n}\n\nfunction getPosts(user) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      console.log(\"Got posts for \" + user.name);\n      resolve([\"Post A\", \"Post B\"]);\n    }, 500);\n  });\n}\n\nfunction getComments(posts) {\n  return new Promise(function (resolve) {\n    setTimeout(function () {\n      console.log(\"Got comments on \" + posts.length + \" posts\");\n      resolve([\"Nice!\", \"Great post!\"]);\n    }, 500);\n  });\n}\n\n// Chained — flat and readable (compare to callback hell!)\ngetUser(1)\n  .then(function (user) {\n    return getPosts(user);        // Return a Promise\n  })\n  .then(function (posts) {\n    return getComments(posts);    // Return another Promise\n  })\n  .then(function (comments) {\n    console.log(\"Comments:\", comments);\n  })\n  .catch(function (err) {\n    console.log(\"Error:\", err.message);\n  });",
+      "explanation": "Each <code>.then()</code> returns the Promise produced by the next async function. The chain waits for each Promise to resolve before continuing. Compare this flat structure to the deeply nested \"pyramid of doom\" from the previous lesson — same logic, much cleaner code. A single <code>.catch()</code> at the end handles errors from <em>any</em> step in the chain.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Promise Static Methods",
+      "content": "<p>The <code>Promise</code> constructor also provides static methods for coordinating <strong>multiple</strong> Promises running in parallel:</p><ul><li><code>Promise.all(iterable)</code> — waits for <strong>all</strong> Promises to fulfil. Resolves with an array of results in the same order. <strong>Short-circuits on the first rejection</strong>.</li><li><code>Promise.allSettled(iterable)</code> — waits for <strong>all</strong> Promises to settle (fulfil or reject). Never short-circuits. Resolves with an array of <code>{ status, value/reason }</code> objects.</li><li><code>Promise.race(iterable)</code> — resolves or rejects as soon as the <strong>first</strong> Promise settles (whether fulfilled or rejected).</li><li><code>Promise.any(iterable)</code> — resolves as soon as the <strong>first</strong> Promise <em>fulfils</em>. Only rejects if <em>all</em> Promises reject (with an <code>AggregateError</code>).</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Promise.all and Promise.allSettled",
+      "code": "function fetchData(label, ms, shouldFail) {\n  return new Promise(function (resolve, reject) {\n    setTimeout(function () {\n      if (shouldFail) {\n        reject(new Error(label + \" failed\"));\n      } else {\n        resolve(label + \" data\");\n      }\n    }, ms);\n  });\n}\n\n// Promise.all — all must succeed\nPromise.all([\n  fetchData(\"Users\", 300, false),\n  fetchData(\"Posts\", 500, false),\n  fetchData(\"Comments\", 200, false)\n])\n  .then(function (results) {\n    console.log(\"All done:\", results);\n    // [\"Users data\", \"Posts data\", \"Comments data\"]\n  })\n  .catch(function (err) {\n    console.log(\"One failed:\", err.message);\n  });\n\n// Promise.allSettled — get every result, even failures\nPromise.allSettled([\n  fetchData(\"API-1\", 300, false),\n  fetchData(\"API-2\", 400, true),    // This one fails\n  fetchData(\"API-3\", 200, false)\n])\n  .then(function (results) {\n    results.forEach(function (r) {\n      if (r.status === \"fulfilled\") {\n        console.log(\"OK:\", r.value);\n      } else {\n        console.log(\"FAIL:\", r.reason.message);\n      }\n    });\n  });",
+      "explanation": "<code>Promise.all</code> fires all three requests in parallel and waits for all to resolve. The results array preserves the original order, not the completion order. If any one rejects, <code>.catch()</code> fires immediately. <code>Promise.allSettled</code> always waits for every Promise and reports each outcome, making it ideal when you want partial results even if some fail.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "What Happens When Promise.all Gets a Rejection?",
+      "code": "const p1 = new Promise(function (resolve) {\n  setTimeout(function () { resolve(\"A\"); }, 300);\n});\n\nconst p2 = new Promise(function (resolve, reject) {\n  setTimeout(function () { reject(new Error(\"B failed\")); }, 100);\n});\n\nconst p3 = new Promise(function (resolve) {\n  setTimeout(function () { resolve(\"C\"); }, 200);\n});\n\nPromise.all([p1, p2, p3])\n  .then(function (values) {\n    console.log(\"Results:\", values);\n  })\n  .catch(function (err) {\n    console.log(\"Caught:\", err.message);\n  });",
+      "answer": "Caught: B failed",
+      "explanation": "<code>p2</code> rejects after 100ms — before either <code>p1</code> or <code>p3</code> resolve. <code>Promise.all</code> <strong>short-circuits on the first rejection</strong>, so the <code>.catch()</code> handler runs immediately with <code>p2</code>'s error. The <code>.then()</code> handler is never called. The other Promises still settle in the background, but their results are discarded. If you need all results regardless of failures, use <code>Promise.allSettled</code> instead."
+    },
+    {
+      "type": "text",
+      "title": "Error Handling in Promise Chains",
+      "content": "<p>Errors in Promise chains <strong>propagate forward</strong> — if a <code>.then()</code> handler throws or returns a rejected Promise, subsequent <code>.then()</code> handlers are skipped until a <code>.catch()</code> (or <code>.then(null, onRejected)</code>) is found. This is similar to try/catch in synchronous code.</p><p>Where you place <code>.catch()</code> matters:</p><ul><li><strong>At the end of the chain</strong> — catches errors from any step above. This is the most common pattern.</li><li><strong>In the middle of the chain</strong> — catches errors from steps above, then the chain <em>continues</em> normally from that point (because <code>.catch()</code> returns a new fulfilled Promise unless it also throws).</li></ul><p>If a <code>.catch()</code> handler itself throws, the error continues propagating down the chain to the next <code>.catch()</code>.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "best-practice",
+      "title": "Always Handle Rejections",
+      "content": "Every Promise chain should end with a <code>.catch()</code>. An unhandled rejection is like an uncaught exception — it can silently swallow errors and make bugs nearly impossible to find. Modern browsers and Node.js emit <code>unhandledrejection</code> warnings for Promises with no rejection handler. Make it a habit: if there is a <code>.then()</code>, there should be a <code>.catch()</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Parallel Data Loader with Promise.allSettled",
+      "prompt": "Write a function <code>loadAll(endpoints)</code> that takes an array of endpoint objects like <code>{ name: \"users\", delayMs: 300, shouldFail: false }</code>. For each endpoint, create a Promise that resolves with <code>name + \" loaded\"</code> after <code>delayMs</code> milliseconds, or rejects with <code>new Error(name + \" error\")</code> if <code>shouldFail</code> is true.<br><br>Use <code>Promise.allSettled</code> to wait for all of them. When all have settled, log a report: for each result, log either <code>\"OK: \"</code> followed by the fulfilled value, or <code>\"FAIL: \"</code> followed by the rejection reason's message. At the end, log a summary line: <code>\"Loaded X of Y endpoints\"</code> where X is the number that succeeded.<br><br>Test with: <code>loadAll([ { name: \"users\", delayMs: 200, shouldFail: false }, { name: \"posts\", delayMs: 400, shouldFail: true }, { name: \"comments\", delayMs: 100, shouldFail: false } ])</code>",
+      "starterCode": "function loadAll(endpoints) {\n  // 1. Map each endpoint to a Promise\n  // 2. Use Promise.allSettled\n  // 3. Log results and summary\n}\n\n// Test:\nloadAll([\n  { name: \"users\", delayMs: 200, shouldFail: false },\n  { name: \"posts\", delayMs: 400, shouldFail: true },\n  { name: \"comments\", delayMs: 100, shouldFail: false }\n]);\n",
+      "validation": {
+        "expectedOutput": "OK: users loaded\nFAIL: posts error\nOK: comments loaded\nLoaded 2 of 3 endpoints",
+        "mustInclude": ["Promise.allSettled", ".then", "new Promise"]
+      },
+      "hints": [
+        "Use endpoints.map() to create an array of Promises — one per endpoint.",
+        "Inside each Promise: setTimeout(function () { if (ep.shouldFail) reject(new Error(ep.name + \" error\")); else resolve(ep.name + \" loaded\"); }, ep.delayMs);",
+        "Pass the array of Promises to Promise.allSettled(...). Chain .then(results => ...) on it.",
+        "Inside the .then: loop through results. Check r.status === \"fulfilled\". Count successes. Log the summary at the end.",
+        "Full solution:\nfunction loadAll(endpoints) {\n  const promises = endpoints.map(function (ep) {\n    return new Promise(function (resolve, reject) {\n      setTimeout(function () {\n        if (ep.shouldFail) {\n          reject(new Error(ep.name + \" error\"));\n        } else {\n          resolve(ep.name + \" loaded\");\n        }\n      }, ep.delayMs);\n    });\n  });\n\n  Promise.allSettled(promises).then(function (results) {\n    let successCount = 0;\n    results.forEach(function (r) {\n      if (r.status === \"fulfilled\") {\n        console.log(\"OK: \" + r.value);\n        successCount++;\n      } else {\n        console.log(\"FAIL: \" + r.reason.message);\n      }\n    });\n    console.log(\"Loaded \" + successCount + \" of \" + endpoints.length + \" endpoints\");\n  });\n}"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does .finally() receive as an argument when it runs?",
+          "options": [
+            "The fulfilled value of the Promise",
+            "The rejection reason of the Promise",
+            "Both the value and the reason as two arguments",
+            "No arguments — it does not know whether the Promise fulfilled or rejected"
+          ],
+          "correct": 3
+        },
+        {
+          "question": "What is the difference between Promise.all and Promise.allSettled?",
+          "options": [
+            "Promise.all runs Promises in sequence; Promise.allSettled runs them in parallel",
+            "Promise.all short-circuits on the first rejection; Promise.allSettled waits for every Promise to settle",
+            "Promise.all returns an array of values; Promise.allSettled returns a single merged value",
+            "There is no difference — they are aliases for the same method"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "In a Promise chain, what happens if a .then() handler throws an error?",
+          "options": [
+            "The error is silently ignored and the chain continues normally",
+            "The entire script crashes immediately",
+            "The error propagates forward, skipping subsequent .then() handlers until a .catch() is found",
+            "The error is sent back to the original Promise's executor function"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned how to create Promises with the Promise constructor and its executor function (resolve, reject). You explored the three Promise states — pending, fulfilled, and rejected — and how a settled Promise is immutable. You consumed Promises using .then(), .catch(), and .finally(), and chained .then() calls to run sequential async operations without nesting. You used the static methods Promise.all, Promise.allSettled, Promise.race, and Promise.any to coordinate multiple Promises in parallel. Finally, you studied error propagation in Promise chains and why every chain should end with a .catch().",
+  "nextLesson": 36
+}

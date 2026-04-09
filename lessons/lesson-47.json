@@ -1,0 +1,163 @@
+{
+  "id": 47,
+  "slug": "web-components",
+  "title": "Web Components",
+  "phase": 5,
+  "group": "Advanced Patterns & APIs",
+  "bloomLevel": "Apply",
+  "prerequisites": [23, 32],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Explain what Web Components are and identify their three core technologies: custom elements, Shadow DOM, and HTML templates",
+    "Define and register a custom element using customElements.define and a class extending HTMLElement",
+    "Implement lifecycle callbacks including connectedCallback, disconnectedCallback, and attributeChangedCallback",
+    "Create an encapsulated Shadow DOM with attachShadow and scope styles within the shadow root",
+    "Use <template> and <slot> elements to build flexible, composable component structures",
+    "Reflect HTML attributes to JavaScript properties using observedAttributes and getters/setters"
+  ],
+  "review": ["DOM", "classes", "events", "encapsulation"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Are Web Components?",
+      "content": "<p><strong>Web Components</strong> are a set of browser-native APIs that let you create <strong>reusable, encapsulated HTML elements</strong> — your own custom tags like <code>&lt;user-card&gt;</code> or <code>&lt;data-table&gt;</code>. Unlike framework-specific components (React, Vue, Angular), Web Components are built on <strong>web standards</strong> and work in any framework — or none at all.</p><p>Web Components rest on three pillars:</p><ul><li><strong>Custom Elements</strong> — define new HTML tags with their own behavior.</li><li><strong>Shadow DOM</strong> — encapsulate a component's internal markup and styles so they don't leak into (or get affected by) the rest of the page.</li><li><strong>HTML Templates</strong> — declare inert markup fragments with <code>&lt;template&gt;</code> and <code>&lt;slot&gt;</code> that are stamped out when the component is created.</li></ul><p>Because these are <em>native browser APIs</em>, there is no build step, no compiler, and no framework dependency. Custom elements are just classes that extend <code>HTMLElement</code>.</p>"
+    },
+    {
+      "type": "text",
+      "title": "Custom Elements — Defining Your Own Tags",
+      "content": "<p>The <strong>Custom Elements API</strong> lets you register a new HTML tag backed by a JavaScript class. There are two rules:</p><ol><li>The tag name <strong>must contain a hyphen</strong> (e.g., <code>my-button</code>, <code>user-card</code>). This distinguishes custom elements from built-in HTML elements.</li><li>The class <strong>must extend <code>HTMLElement</code></strong> (or a subclass of it).</li></ol><p>You register the element with <code>customElements.define('tag-name', ClassName)</code>. After registration, the browser treats <code>&lt;tag-name&gt;</code> just like any built-in element — you can create it with <code>document.createElement('tag-name')</code>, query it with <code>querySelector</code>, and add event listeners.</p><p>Custom elements have <strong>lifecycle callbacks</strong> — special methods the browser calls at key moments:</p><ul><li><code>constructor()</code> — called when an instance is created. Set up initial state; do <em>not</em> access attributes or children here.</li><li><code>connectedCallback()</code> — called when the element is inserted into the DOM. This is where you render and set up event listeners.</li><li><code>disconnectedCallback()</code> — called when the element is removed from the DOM. Clean up listeners and timers.</li><li><code>attributeChangedCallback(name, oldVal, newVal)</code> — called when an observed attribute changes.</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Your First Custom Element",
+      "code": "// Define a custom element class\nclass HelloGreeting extends HTMLElement {\n  constructor() {\n    super(); // Always call super() first!\n    this._name = \"World\";\n  }\n\n  connectedCallback() {\n    // Called when inserted into the DOM\n    this.render();\n    console.log(\"<hello-greeting> connected to DOM\");\n  }\n\n  disconnectedCallback() {\n    console.log(\"<hello-greeting> removed from DOM\");\n  }\n\n  render() {\n    this.innerHTML = `<p>Hello, <strong>${this._name}</strong>!</p>`;\n  }\n}\n\n// Register the custom element\ncustomElements.define(\"hello-greeting\", HelloGreeting);\n\n// Create an instance and add it to the page\nconst el = document.createElement(\"hello-greeting\");\ndocument.body.innerHTML = \"\"; // Clear sandbox\ndocument.body.appendChild(el);\n\n// Check the rendered output\nconsole.log(document.body.innerHTML);\n// <hello-greeting><p>Hello, <strong>World</strong>!</p></hello-greeting>\n\n// Remove it to trigger disconnectedCallback\nel.remove();\n// \"<hello-greeting> removed from DOM\"",
+      "explanation": "The class extends <code>HTMLElement</code> and calls <code>super()</code> in the constructor. <code>connectedCallback</code> fires when the element enters the DOM — this is where rendering happens. <code>disconnectedCallback</code> fires on removal, letting you clean up. The tag name <code>hello-greeting</code> must contain a hyphen. After <code>customElements.define()</code>, the browser recognises the new tag everywhere on the page.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Shadow DOM Encapsulation",
+      "content": "The <strong>Shadow DOM</strong> creates a completely separate DOM tree attached to your element. Styles defined inside the shadow root <strong>do not leak out</strong> to the rest of the page, and external styles <strong>do not reach in</strong>. This is true CSS encapsulation — no naming conventions, no CSS modules, no build tools. The internal markup is also hidden from <code>querySelector</code> calls on the main document. You attach a shadow root with <code>this.attachShadow({ mode: 'open' })</code> in the constructor. Use <code>mode: 'open'</code> so the shadow root is accessible via <code>element.shadowRoot</code> (useful for testing); <code>mode: 'closed'</code> hides it completely."
+    },
+    {
+      "type": "code-example",
+      "title": "Shadow DOM — Encapsulated Styles",
+      "code": "class StyledBadge extends HTMLElement {\n  constructor() {\n    super();\n    // Attach a shadow root\n    this.attachShadow({ mode: \"open\" });\n  }\n\n  connectedCallback() {\n    const label = this.getAttribute(\"label\") || \"Badge\";\n    this.shadowRoot.innerHTML = `\n      <style>\n        /* These styles are SCOPED — they only affect this component */\n        span {\n          display: inline-block;\n          padding: 4px 12px;\n          border-radius: 12px;\n          background: #3b82f6;\n          color: white;\n          font-size: 14px;\n          font-family: sans-serif;\n        }\n      </style>\n      <span>${label}</span>\n    `;\n  }\n}\n\ncustomElements.define(\"styled-badge\", StyledBadge);\n\ndocument.body.innerHTML = `\n  <styled-badge label=\"New\"></styled-badge>\n  <styled-badge label=\"Sale\"></styled-badge>\n  <span>I am NOT styled by the badge CSS</span>\n`;\n\n// Access the shadow DOM\nconst badge = document.querySelector(\"styled-badge\");\nconsole.log(badge.shadowRoot.innerHTML.includes(\"<span>New</span>\"));\n// true\n\n// The outer <span> is unaffected by shadow styles\nconst outer = document.querySelector(\"body > span\");\nconsole.log(outer.textContent);\n// \"I am NOT styled by the badge CSS\"",
+      "explanation": "The <code>&lt;style&gt;</code> block inside the shadow root styles <em>only</em> the shadow DOM's <code>&lt;span&gt;</code>. The outer <code>&lt;span&gt;</code> on the page is completely unaffected. This is real encapsulation — no class-name tricks needed. The attribute <code>label</code> is read in <code>connectedCallback</code> and interpolated into the template.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "HTML Templates and Slots",
+      "content": "<p>The <code>&lt;template&gt;</code> element holds markup that is <strong>parsed but not rendered</strong> until you clone it into the DOM. Combined with <code>&lt;slot&gt;</code>, it enables powerful composition:</p><ul><li><strong><code>&lt;template&gt;</code></strong> — defines a reusable HTML fragment. Its content is inert (no scripts run, no images load) until you call <code>template.content.cloneNode(true)</code>.</li><li><strong><code>&lt;slot&gt;</code></strong> — a placeholder inside a shadow DOM where <em>light DOM</em> children are projected. The default slot captures all unslotted children. Named slots (<code>&lt;slot name=\"header\"&gt;</code>) capture children with a matching <code>slot</code> attribute.</li></ul><p>This separation of <em>structure</em> (template) and <em>content</em> (slotted children) makes components flexible and composable.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Templates and Named Slots",
+      "code": "// Create a <template> programmatically\nconst template = document.createElement(\"template\");\ntemplate.innerHTML = `\n  <style>\n    .card {\n      border: 2px solid #e5e7eb;\n      border-radius: 8px;\n      padding: 16px;\n      max-width: 300px;\n      font-family: sans-serif;\n    }\n    .card-header {\n      font-weight: bold;\n      font-size: 18px;\n      margin-bottom: 8px;\n      color: #1f2937;\n    }\n    .card-body {\n      color: #6b7280;\n      font-size: 14px;\n    }\n  </style>\n  <div class=\"card\">\n    <div class=\"card-header\"><slot name=\"header\">Default Title</slot></div>\n    <div class=\"card-body\"><slot>Default content goes here.</slot></div>\n  </div>\n`;\n\nclass InfoCard extends HTMLElement {\n  constructor() {\n    super();\n    this.attachShadow({ mode: \"open\" });\n    // Clone the template into the shadow root\n    this.shadowRoot.appendChild(template.content.cloneNode(true));\n  }\n}\n\ncustomElements.define(\"info-card\", InfoCard);\n\n// Use the component with slotted content\ndocument.body.innerHTML = `\n  <info-card>\n    <span slot=\"header\">Web Components</span>\n    <p>Build reusable elements with native browser APIs!</p>\n  </info-card>\n`;\n\nconst card = document.querySelector(\"info-card\");\n\n// The shadow DOM has the template structure\nconsole.log(card.shadowRoot.querySelector(\".card-header\") !== null);\n// true\n\n// Light DOM children are projected into slots\nconsole.log(card.querySelector(\"[slot='header']\").textContent);\n// \"Web Components\"",
+      "explanation": "The <code>&lt;template&gt;</code> defines the card's structure with two <code>&lt;slot&gt;</code> elements: a named slot <code>header</code> and a default slot. When <code>&lt;info-card&gt;</code> is used, the child <code>&lt;span slot=\"header\"&gt;</code> is projected into the named slot, and the <code>&lt;p&gt;</code> goes into the default slot. The fallback text (\"Default Title\") shows only if no matching content is provided. <code>cloneNode(true)</code> creates a deep copy of the template so each instance gets its own DOM.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Attributes and Properties",
+      "content": "<p>HTML attributes (strings in markup) and JavaScript properties (values on the object) are two separate things. In well-designed custom elements, you <strong>reflect</strong> between them — keeping attributes and properties in sync:</p><ul><li>Declare <code>static get observedAttributes()</code> to list which attributes the browser should watch.</li><li>Implement <code>attributeChangedCallback(name, oldVal, newVal)</code> to react when those attributes change.</li><li>Add <strong>getters and setters</strong> on the class to provide a convenient JavaScript property API that internally updates the attribute (or vice-versa).</li></ul><p>This ensures that setting an attribute in HTML or calling a property in JavaScript both produce the same result.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Observed Attributes and Property Reflection",
+      "code": "class CounterDisplay extends HTMLElement {\n  static get observedAttributes() {\n    return [\"value\", \"label\"];\n  }\n\n  constructor() {\n    super();\n    this.attachShadow({ mode: \"open\" });\n  }\n\n  // Getters/setters reflect between properties and attributes\n  get value() {\n    return parseInt(this.getAttribute(\"value\")) || 0;\n  }\n  set value(val) {\n    this.setAttribute(\"value\", val);\n  }\n\n  get label() {\n    return this.getAttribute(\"label\") || \"Count\";\n  }\n  set label(val) {\n    this.setAttribute(\"label\", val);\n  }\n\n  connectedCallback() {\n    this.render();\n  }\n\n  attributeChangedCallback(name, oldVal, newVal) {\n    console.log(`Attribute \"${name}\": ${oldVal} → ${newVal}`);\n    // Re-render whenever an observed attribute changes\n    if (this.isConnected) {\n      this.render();\n    }\n  }\n\n  render() {\n    this.shadowRoot.innerHTML = `\n      <style>\n        .counter { font-family: sans-serif; padding: 8px; }\n        .label { font-size: 14px; color: #6b7280; }\n        .value { font-size: 32px; font-weight: bold; color: #1f2937; }\n      </style>\n      <div class=\"counter\">\n        <div class=\"label\">${this.label}</div>\n        <div class=\"value\">${this.value}</div>\n      </div>\n    `;\n  }\n}\n\ncustomElements.define(\"counter-display\", CounterDisplay);\n\ndocument.body.innerHTML = '<counter-display value=\"5\" label=\"Score\"></counter-display>';\nconst counter = document.querySelector(\"counter-display\");\n\n// Read via property\nconsole.log(counter.value); // 5\nconsole.log(counter.label); // \"Score\"\n\n// Set via property — triggers attributeChangedCallback\ncounter.value = 42;\nconsole.log(counter.getAttribute(\"value\")); // \"42\"\n\n// Set via attribute — also triggers attributeChangedCallback\ncounter.setAttribute(\"label\", \"Points\");\nconsole.log(counter.label); // \"Points\"",
+      "explanation": "<code>observedAttributes</code> returns an array of attribute names the browser should watch. When any of those attributes change, <code>attributeChangedCallback</code> fires with the attribute name, old value, and new value. The getters and setters bridge the gap between JavaScript properties and HTML attributes: setting <code>counter.value = 42</code> calls <code>setAttribute</code>, which triggers the callback and re-renders. This two-way reflection is a core pattern in well-built custom elements.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "When to Use Web Components",
+      "content": "Web Components shine when you need <strong>framework-agnostic reusable UI</strong>. They're ideal for <strong>design systems</strong> shared across projects that may use different frameworks, <strong>embeddable widgets</strong> (date pickers, video players, chat boxes) that must work anywhere, and <strong>micro-frontends</strong> where teams use different technology stacks. If you're working entirely within one framework (React, Vue, etc.), that framework's component model is usually more ergonomic. Use Web Components when <strong>interoperability</strong> and <strong>long-term portability</strong> matter most."
+    },
+    {
+      "type": "text",
+      "title": "Practical Example — Building a Reusable Component",
+      "content": "<p>Let's combine everything — custom elements, Shadow DOM, templates, slots, attributes, and lifecycle callbacks — into a single practical component: a <code>&lt;toggle-switch&gt;</code> that behaves like a checkbox but looks like a switch.</p><p>This example demonstrates:</p><ul><li>Encapsulated styles via Shadow DOM</li><li>Attribute reflection (<code>checked</code>, <code>disabled</code>)</li><li>Event dispatching (a custom <code>toggle</code> event)</li><li>Keyboard accessibility</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Complete Component — <toggle-switch>",
+      "code": "class ToggleSwitch extends HTMLElement {\n  static get observedAttributes() {\n    return [\"checked\", \"disabled\"];\n  }\n\n  constructor() {\n    super();\n    this.attachShadow({ mode: \"open\" });\n    this.shadowRoot.innerHTML = `\n      <style>\n        :host { display: inline-block; cursor: pointer; }\n        :host([disabled]) { opacity: 0.5; cursor: not-allowed; }\n        .track {\n          width: 48px; height: 26px;\n          background: #d1d5db;\n          border-radius: 13px;\n          position: relative;\n          transition: background 0.2s;\n        }\n        .thumb {\n          width: 22px; height: 22px;\n          background: white;\n          border-radius: 50%;\n          position: absolute;\n          top: 2px; left: 2px;\n          transition: transform 0.2s;\n        }\n        :host([checked]) .track { background: #3b82f6; }\n        :host([checked]) .thumb { transform: translateX(22px); }\n      </style>\n      <div class=\"track\"><div class=\"thumb\"></div></div>\n    `;\n  }\n\n  get checked() {\n    return this.hasAttribute(\"checked\");\n  }\n  set checked(val) {\n    if (val) this.setAttribute(\"checked\", \"\");\n    else this.removeAttribute(\"checked\");\n  }\n\n  get disabled() {\n    return this.hasAttribute(\"disabled\");\n  }\n  set disabled(val) {\n    if (val) this.setAttribute(\"disabled\", \"\");\n    else this.removeAttribute(\"disabled\");\n  }\n\n  connectedCallback() {\n    this.setAttribute(\"role\", \"switch\");\n    this.setAttribute(\"tabindex\", \"0\");\n    this.addEventListener(\"click\", this._onClick);\n    this.addEventListener(\"keydown\", this._onKeyDown);\n  }\n\n  disconnectedCallback() {\n    this.removeEventListener(\"click\", this._onClick);\n    this.removeEventListener(\"keydown\", this._onKeyDown);\n  }\n\n  attributeChangedCallback(name) {\n    if (name === \"checked\") {\n      this.setAttribute(\"aria-checked\", String(this.checked));\n    }\n  }\n\n  _onClick = () => {\n    if (!this.disabled) this._toggle();\n  };\n\n  _onKeyDown = (e) => {\n    if (e.key === \" \" || e.key === \"Enter\") {\n      e.preventDefault();\n      if (!this.disabled) this._toggle();\n    }\n  };\n\n  _toggle() {\n    this.checked = !this.checked;\n    this.dispatchEvent(new Event(\"toggle\", { bubbles: true }));\n  }\n}\n\ncustomElements.define(\"toggle-switch\", ToggleSwitch);\n\n// Use the component\ndocument.body.innerHTML = '<toggle-switch></toggle-switch>';\nconst toggle = document.querySelector(\"toggle-switch\");\n\ntoggle.addEventListener(\"toggle\", () => {\n  console.log(\"Toggled! Checked:\", toggle.checked);\n});\n\n// Simulate clicks\ntoggle.click(); // Toggled! Checked: true\ntoggle.click(); // Toggled! Checked: false\n\n// Use the property API\ntoggle.checked = true;\nconsole.log(toggle.hasAttribute(\"checked\")); // true\n\ntoggle.disabled = true;\ntoggle.click(); // No output — disabled!\nconsole.log(toggle.checked); // true (unchanged)",
+      "explanation": "This component uses the <code>:host</code> selector to style the element itself and <code>:host([checked])</code> to style based on attributes — these are Shadow DOM-specific CSS selectors. Boolean attributes like <code>checked</code> and <code>disabled</code> are reflected via <code>hasAttribute</code>/<code>setAttribute</code>/<code>removeAttribute</code>. The component dispatches a custom <code>toggle</code> event with <code>bubbles: true</code> so parent elements can listen for it. Keyboard support (<code>Space</code>/<code>Enter</code>) and ARIA attributes make it accessible.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Custom Element Lifecycle",
+      "code": "class LogElement extends HTMLElement {\n  static get observedAttributes() {\n    return [\"data-color\"];\n  }\n\n  constructor() {\n    super();\n    console.log(\"1: constructor\");\n  }\n\n  connectedCallback() {\n    console.log(\"2: connected\");\n  }\n\n  disconnectedCallback() {\n    console.log(\"3: disconnected\");\n  }\n\n  attributeChangedCallback(name, oldVal, newVal) {\n    console.log(`4: ${name} changed to ${newVal}`);\n  }\n}\n\ncustomElements.define(\"log-element\", LogElement);\n\nconst el = document.createElement(\"log-element\");\nel.setAttribute(\"data-color\", \"blue\");\ndocument.body.innerHTML = \"\";\ndocument.body.appendChild(el);\nel.setAttribute(\"data-color\", \"red\");\nel.remove();",
+      "answer": "1: constructor\n4: data-color changed to blue\n2: connected\n4: data-color changed to red\n3: disconnected",
+      "explanation": "The lifecycle order is: <strong>constructor</strong> fires when <code>createElement</code> creates the instance. <code>attributeChangedCallback</code> fires immediately when <code>setAttribute</code> is called — even before the element is in the DOM — because <code>data-color</code> is in <code>observedAttributes</code>. <code>connectedCallback</code> fires when <code>appendChild</code> inserts it into the DOM. The second <code>setAttribute</code> triggers another <code>attributeChangedCallback</code>. Finally, <code>disconnectedCallback</code> fires when <code>remove()</code> detaches it."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a <status-badge> Custom Element",
+      "prompt": "<p>Create a custom element <code>&lt;status-badge&gt;</code> that displays a colored status indicator.</p><ol><li>Define a class <code>StatusBadge</code> extending <code>HTMLElement</code>.</li><li>Observe the attribute <code>status</code> (possible values: <code>\"online\"</code>, <code>\"offline\"</code>, <code>\"busy\"</code>).</li><li>Use a Shadow DOM. In <code>connectedCallback</code>, render a <code>&lt;span&gt;</code> showing the status text.</li><li>Add a <strong>getter and setter</strong> for <code>status</code> that reflect the attribute.</li><li>In <code>attributeChangedCallback</code>, re-render the component if it is connected.</li><li>Register it with <code>customElements.define('status-badge', StatusBadge)</code>.</li></ol><p>After defining the element, create one with <code>status=\"online\"</code>, append it to <code>document.body</code>, then log its <code>status</code> property. Change the status to <code>\"busy\"</code> via the property and log the attribute.</p>",
+      "starterCode": "class StatusBadge extends HTMLElement {\n  static get observedAttributes() {\n    // Return the list of attributes to observe\n  }\n\n  constructor() {\n    super();\n    // Attach shadow DOM\n  }\n\n  get status() {\n    // Return the \"status\" attribute, default to \"offline\"\n  }\n\n  set status(val) {\n    // Set the \"status\" attribute\n  }\n\n  connectedCallback() {\n    this.render();\n  }\n\n  attributeChangedCallback(name, oldVal, newVal) {\n    // Re-render if connected\n  }\n\n  render() {\n    // Set shadowRoot.innerHTML to a <span> showing this.status\n  }\n}\n\n// Register the element\n\n// Create an instance with status=\"online\"\n// Append to document.body\n// Log the status property\n// Change status to \"busy\" via property\n// Log the attribute value",
+      "validation": {
+        "tests": [
+          "typeof StatusBadge === 'function'",
+          "customElements.get('status-badge') === StatusBadge",
+          "(() => { const el = document.createElement('status-badge'); return el instanceof HTMLElement; })()",
+          "(() => { const el = document.createElement('status-badge'); return el.shadowRoot !== null; })()",
+          "(() => { const el = document.createElement('status-badge'); el.status = 'online'; return el.getAttribute('status') === 'online'; })()",
+          "(() => { const el = document.createElement('status-badge'); el.setAttribute('status', 'busy'); return el.status === 'busy'; })()",
+          "(() => { const el = document.createElement('status-badge'); document.body.appendChild(el); el.status = 'online'; const text = el.shadowRoot.innerHTML; el.remove(); return text.includes('online'); })()"
+        ]
+      },
+      "hints": [
+        "Return <code>[\"status\"]</code> from <code>observedAttributes</code>.",
+        "In the constructor, call <code>super()</code> then <code>this.attachShadow({ mode: 'open' })</code>.",
+        "The getter should return <code>this.getAttribute('status') || 'offline'</code>.",
+        "The setter should call <code>this.setAttribute('status', val)</code>.",
+        "In <code>attributeChangedCallback</code>, check <code>if (this.isConnected)</code> before calling <code>this.render()</code>.",
+        "In <code>render()</code>, set <code>this.shadowRoot.innerHTML</code> to a string containing a <code>&lt;span&gt;</code> with <code>this.status</code> as its text content."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "Why must custom element tag names contain a hyphen (e.g., <code>my-button</code>)?",
+          "options": [
+            "To make the tag name easier to read",
+            "To avoid conflicts with current and future built-in HTML elements",
+            "Because hyphens enable Shadow DOM encapsulation",
+            "Because the browser uses the hyphen to load external scripts"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What does <code>this.attachShadow({ mode: 'open' })</code> do?",
+          "options": [
+            "Opens the element so any script on the page can modify its innerHTML",
+            "Creates an encapsulated shadow DOM tree accessible via element.shadowRoot",
+            "Attaches the element to the document body automatically",
+            "Enables the element to receive click events"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "When does <code>attributeChangedCallback</code> fire?",
+          "options": [
+            "Whenever any attribute on the element changes",
+            "Only when the element is first connected to the DOM",
+            "When an attribute listed in the static observedAttributes array changes",
+            "Only when attributes are changed via JavaScript, not via HTML"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned how to build <strong>Web Components</strong> — reusable, encapsulated HTML elements powered by native browser APIs. <strong>Custom Elements</strong> let you define new tags by extending <code>HTMLElement</code> and registering them with <code>customElements.define()</code>. Lifecycle callbacks (<code>connectedCallback</code>, <code>disconnectedCallback</code>, <code>attributeChangedCallback</code>) give you hooks into creation, insertion, removal, and attribute changes. The <strong>Shadow DOM</strong> provides true style and markup encapsulation via <code>attachShadow()</code>, while <strong>HTML templates</strong> with <code>&lt;template&gt;</code> and <code>&lt;slot&gt;</code> enable flexible composition with named and default slots. You practiced <strong>reflecting attributes to properties</strong> with getters, setters, and <code>observedAttributes</code>, ensuring HTML attributes and JavaScript properties stay in sync. Finally, you built a complete <code>&lt;toggle-switch&gt;</code> component combining all these techniques with event dispatching and accessibility.",
+  "nextLesson": 48
+}

@@ -1,0 +1,155 @@
+{
+  "id": 28,
+  "slug": "local-storage-and-state",
+  "title": "Local Storage & State",
+  "phase": 3,
+  "group": "The DOM & Interactivity",
+  "bloomLevel": "Apply",
+  "prerequisites": [17, 22],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Explain the difference between localStorage and sessionStorage and when to use each",
+    "Use localStorage methods — setItem, getItem, removeItem, clear, key, and length — to persist key-value data",
+    "Store and retrieve complex data types using the JSON.stringify and JSON.parse pattern",
+    "Describe how the window 'storage' event enables cross-tab synchronisation",
+    "Apply state management patterns — single source of truth and render-from-state — to keep UI and data in sync",
+    "Build a persistent application that saves, loads, and updates state across page reloads"
+  ],
+  "review": ["JSON", "DOM events", "objects"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why Persist Data in the Browser?",
+      "content": "<p>So far, every variable you've created disappears the moment the page reloads. That's fine for learning, but real applications need to <strong>remember things</strong> — a user's preferences, a to-do list, a half-finished form. The browser provides the <strong>Web Storage API</strong> to let you save data directly on the user's machine, no server required.</p><p>There are two storage mechanisms:</p><table><thead><tr><th>Feature</th><th>localStorage</th><th>sessionStorage</th></tr></thead><tbody><tr><td><strong>Lifetime</strong></td><td>Persists until explicitly cleared — survives browser restarts</td><td>Cleared when the tab or window is closed</td></tr><tr><td><strong>Scope</strong></td><td>Shared across all tabs/windows on the same origin</td><td>Isolated to the single tab that created it</td></tr><tr><td><strong>Capacity</strong></td><td>~5 MB per origin (varies by browser)</td><td>~5 MB per origin</td></tr><tr><td><strong>Use case</strong></td><td>User preferences, saved state, cached data</td><td>Temporary form data, one-session wizards</td></tr></tbody></table><p>Both work with <strong>string key-value pairs</strong> and share the exact same API. In this lesson we'll focus on <code>localStorage</code> since it's the more common choice, but everything applies equally to <code>sessionStorage</code>.</p>"
+    },
+    {
+      "type": "text",
+      "title": "localStorage Methods at a Glance",
+      "content": "<p>The <code>localStorage</code> object provides a small, straightforward API:</p><table><thead><tr><th>Method / Property</th><th>What It Does</th></tr></thead><tbody><tr><td><code>setItem(key, value)</code></td><td>Stores a value under the given key (both must be strings)</td></tr><tr><td><code>getItem(key)</code></td><td>Returns the value for the key, or <code>null</code> if not found</td></tr><tr><td><code>removeItem(key)</code></td><td>Deletes the key and its value</td></tr><tr><td><code>clear()</code></td><td>Removes <strong>all</strong> keys and values for the current origin</td></tr><tr><td><code>key(index)</code></td><td>Returns the key name at the given numeric index</td></tr><tr><td><code>length</code></td><td>The number of key-value pairs currently stored</td></tr></tbody></table><p><strong>Important:</strong> Both keys and values are always stored as <strong>strings</strong>. If you pass a number or boolean, it gets converted to a string automatically. To store objects or arrays, you need <code>JSON.stringify()</code> — we'll cover that shortly.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Using localStorage Methods (Simulated)",
+      "code": "// In sandboxed environments (like this editor), localStorage may\n// not be available. We simulate it with a plain object so you can\n// see how the API works. The real API is identical.\n\nconst fakeStorage = {};\n\nconst storage = {\n  setItem(key, value) {\n    fakeStorage[key] = String(value);\n  },\n  getItem(key) {\n    return key in fakeStorage ? fakeStorage[key] : null;\n  },\n  removeItem(key) {\n    delete fakeStorage[key];\n  },\n  clear() {\n    for (const key in fakeStorage) {\n      delete fakeStorage[key];\n    }\n  },\n  get length() {\n    return Object.keys(fakeStorage).length;\n  },\n  key(index) {\n    return Object.keys(fakeStorage)[index] || null;\n  }\n};\n\n// --- setItem and getItem ---\nstorage.setItem(\"username\", \"Alice\");\nstorage.setItem(\"theme\", \"dark\");\nconsole.log(storage.getItem(\"username\")); // \"Alice\"\nconsole.log(storage.getItem(\"theme\"));    // \"dark\"\nconsole.log(storage.getItem(\"missing\"));  // null\n\n// --- length and key ---\nconsole.log(\"Items stored:\", storage.length); // 2\nconsole.log(\"First key:\", storage.key(0));    // \"username\"\n\n// --- removeItem ---\nstorage.removeItem(\"theme\");\nconsole.log(storage.getItem(\"theme\"));  // null\nconsole.log(\"After remove:\", storage.length); // 1\n\n// --- clear ---\nstorage.clear();\nconsole.log(\"After clear:\", storage.length);  // 0",
+      "explanation": "This example simulates the <code>localStorage</code> API using a plain object so the code runs in any environment. In a real browser, you would replace <code>storage</code> with <code>localStorage</code> and the behaviour would be identical. Notice that <code>getItem</code> returns <code>null</code> — not <code>undefined</code> — when a key doesn't exist. Also note that <code>setItem</code> converts values to strings automatically, so <code>storage.setItem(\"count\", 42)</code> stores the string <code>\"42\"</code>.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Storing Complex Data with JSON",
+      "code": "// localStorage only stores strings, so we use\n// JSON.stringify() to save objects/arrays and\n// JSON.parse() to read them back.\n\nconst fakeStorage = {};\n\nfunction saveData(key, value) {\n  fakeStorage[key] = JSON.stringify(value);\n}\n\nfunction loadData(key) {\n  const raw = key in fakeStorage ? fakeStorage[key] : null;\n  if (raw === null) return null;\n  try {\n    return JSON.parse(raw);\n  } catch (err) {\n    console.warn(\"Corrupt data for key '\" + key + \"'\");\n    return null;\n  }\n}\n\n// Save an object\nconst userPrefs = { theme: \"dark\", fontSize: 18, lang: \"en\" };\nsaveData(\"prefs\", userPrefs);\n\n// Save an array\nconst todos = [\n  { id: 1, text: \"Learn localStorage\", done: false },\n  { id: 2, text: \"Build a project\", done: false }\n];\nsaveData(\"todos\", todos);\n\n// Load them back — they're real objects/arrays, not strings\nconst loadedPrefs = loadData(\"prefs\");\nconsole.log(loadedPrefs);           // { theme: 'dark', fontSize: 18, lang: 'en' }\nconsole.log(loadedPrefs.fontSize);  // 18 (a real number, not a string)\n\nconst loadedTodos = loadData(\"todos\");\nconsole.log(loadedTodos.length);         // 2\nconsole.log(loadedTodos[0].text);        // \"Learn localStorage\"\n\n// Loading a missing key returns null\nconsole.log(loadData(\"nonexistent\"));    // null",
+      "explanation": "The <code>saveData</code> / <code>loadData</code> helper functions wrap the <code>JSON.stringify</code> → <code>JSON.parse</code> pattern that you'll use constantly with <code>localStorage</code>. <code>JSON.stringify</code> converts any JSON-compatible value (objects, arrays, numbers, booleans, strings, <code>null</code>) into a string for storage. <code>JSON.parse</code> converts it back into a real JavaScript value. The <code>try...catch</code> in <code>loadData</code> protects against corrupt or manually edited storage entries.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Storage Limits & Security",
+      "content": "<strong>Size limit:</strong> Most browsers allow about <strong>5 MB per origin</strong> in <code>localStorage</code>. If you exceed the limit, <code>setItem</code> throws a <code>QuotaExceededError</code>. Always wrap writes in a <code>try...catch</code> in production code.<br><br><strong>No sensitive data:</strong> <code>localStorage</code> is <strong>not encrypted</strong>. Any JavaScript on the same origin can read it, and users can view it in DevTools. <strong>Never</strong> store passwords, tokens, credit card numbers, or personal information in <code>localStorage</code>. Use secure, server-side sessions for sensitive data.<br><br><strong>Strings only:</strong> <code>localStorage</code> stores only strings. Forgetting to <code>JSON.parse</code> when reading or <code>JSON.stringify</code> when writing is one of the most common bugs — you'll end up with <code>\"[object Object]\"</code> instead of your data."
+    },
+    {
+      "type": "text",
+      "title": "The Storage Event — Cross-Tab Sync",
+      "content": "<p>When one tab changes <code>localStorage</code>, the browser fires a <code>\"storage\"</code> event on the <code>window</code> object in <strong>every other tab</strong> from the same origin. The tab that made the change does <em>not</em> receive the event — only the other tabs do.</p><p>The event object includes useful properties:</p><table><thead><tr><th>Property</th><th>Description</th></tr></thead><tbody><tr><td><code>event.key</code></td><td>The key that was changed (or <code>null</code> if <code>clear()</code> was called)</td></tr><tr><td><code>event.oldValue</code></td><td>The previous value (or <code>null</code> if the key is new)</td></tr><tr><td><code>event.newValue</code></td><td>The new value (or <code>null</code> if the key was removed)</td></tr><tr><td><code>event.storageArea</code></td><td>The Storage object that was affected</td></tr></tbody></table><p>This event is how you keep multiple tabs in sync without polling or server round-trips.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Listening for Storage Events (Conceptual)",
+      "code": "// The 'storage' event fires in OTHER tabs when localStorage changes.\n// This code shows the pattern — you'd run it in a real browser\n// with two tabs open to see it in action.\n\n// Simulated demonstration of the pattern:\nfunction onStorageChange(event) {\n  console.log(\"Storage changed!\");\n  console.log(\"Key:\", event.key);\n  console.log(\"Old value:\", event.oldValue);\n  console.log(\"New value:\", event.newValue);\n}\n\n// In a real browser, you'd do:\n// window.addEventListener(\"storage\", onStorageChange);\n\n// Let's simulate what the event object looks like:\nconst fakeEvent = {\n  key: \"theme\",\n  oldValue: \"light\",\n  newValue: \"dark\",\n  storageArea: \"localStorage\"\n};\n\nconsole.log(\"--- Simulated storage event ---\");\nonStorageChange(fakeEvent);\n// Storage changed!\n// Key: theme\n// Old value: light\n// New value: dark\n\n// Pattern for reacting to cross-tab changes:\nfunction handleCrossTabSync(event) {\n  if (event.key === \"theme\") {\n    console.log(\"Theme changed in another tab to: \" + event.newValue);\n    // In a real app: update the UI to match the new theme\n  }\n  if (event.key === null) {\n    console.log(\"Storage was cleared in another tab!\");\n    // In a real app: reset the UI to defaults\n  }\n}\n\nhandleCrossTabSync(fakeEvent);\n// Theme changed in another tab to: dark",
+      "explanation": "The <code>window.addEventListener(\"storage\", handler)</code> pattern lets you react when another tab modifies <code>localStorage</code>. The event object tells you exactly what changed — which key, the old value, and the new value. When <code>event.key</code> is <code>null</code>, it means <code>clear()</code> was called. This is a powerful technique for keeping multi-tab applications in sync without any server communication.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "State Management — Single Source of Truth",
+      "content": "<p>As applications grow, a common bug pattern emerges: the data in your variables says one thing, but the DOM shows something else. This happens when you update the DOM directly in scattered event handlers without keeping a central record of the current data.</p><p>The solution is a pattern called <strong>single source of truth</strong>:</p><ol><li><strong>Store all application data in one JavaScript object</strong> — this is your <em>state</em>.</li><li><strong>Never update the DOM directly</strong> in response to user actions. Instead, update the <em>state</em> first.</li><li><strong>Write a <code>render()</code> function</strong> that reads the state and rebuilds the relevant parts of the DOM.</li><li><strong>Call <code>render()</code></strong> after every state change.</li></ol><p>This cycle — <strong>event → update state → render</strong> — keeps your data and your UI permanently in sync. It also makes persistence easy: just save the state object to <code>localStorage</code> after each update, and load it when the page opens.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "State-Driven Rendering",
+      "content": "The most important pattern in this lesson is <strong>render from state, not from the DOM</strong>. If you need to know what's in your app, read the <strong>state object</strong> — never scrape the DOM. If you need to change the UI, update the <strong>state</strong> and call <code>render()</code>.<br><br><pre><code>// The cycle:\n// 1. User action (click, type, etc.)\n// 2. Update state object\n// 3. Save state to localStorage\n// 4. Call render(state) to update the DOM\n\nfunction render(state) {\n  // Build UI from state — the DOM always reflects the state\n}\n\nfunction addItem(text) {\n  state.items.push({ text, done: false }); // update state\n  saveState(state);                        // persist\n  render(state);                           // re-render\n}</code></pre><br>This pattern scales from tiny apps to large frameworks. React, Vue, and Angular are all built on this same idea."
+    },
+    {
+      "type": "code-example",
+      "title": "State-Driven Counter with Persistence",
+      "code": "// A complete state-driven app with simulated persistence.\n// In a real browser, replace fakeStorage with localStorage.\n\nconst fakeStorage = {};\n\nfunction saveState(state) {\n  fakeStorage[\"counterState\"] = JSON.stringify(state);\n}\n\nfunction loadState() {\n  const raw = fakeStorage[\"counterState\"] || null;\n  if (raw === null) return null;\n  try { return JSON.parse(raw); }\n  catch (e) { return null; }\n}\n\n// --- State ---\nlet state = loadState() || { count: 0 };\n\n// --- Render ---\nfunction render() {\n  // In a real app this would update DOM elements\n  console.log(\"[render] Count is now: \" + state.count);\n}\n\n// --- Actions ---\nfunction increment() {\n  state.count += 1;  // 1. Update state\n  saveState(state);  // 2. Persist\n  render();          // 3. Re-render\n}\n\nfunction decrement() {\n  state.count -= 1;\n  saveState(state);\n  render();\n}\n\nfunction reset() {\n  state.count = 0;\n  saveState(state);\n  render();\n}\n\n// --- Simulate user interactions ---\nrender();       // Initial render: Count is now: 0\nincrement();    // Count is now: 1\nincrement();    // Count is now: 2\nincrement();    // Count is now: 3\ndecrement();    // Count is now: 2\nreset();        // Count is now: 0\n\n// Prove persistence works — simulate a \"page reload\"\nconst reloadedState = loadState();\nconsole.log(\"After 'reload', stored count:\", reloadedState.count); // 0",
+      "explanation": "This example shows the complete <strong>event → update state → save → render</strong> cycle. The <code>state</code> object is the single source of truth. Every action function follows the same three steps: modify state, save to storage, and call <code>render()</code>. At the bottom, we simulate a \"page reload\" by calling <code>loadState()</code> — the data survives because it was saved after every change. In a real browser with <code>localStorage</code>, this data would persist across actual page reloads and even browser restarts.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Load, Modify, Reload",
+      "code": "const storage = {};\n\nfunction save(key, value) {\n  storage[key] = JSON.stringify(value);\n}\n\nfunction load(key) {\n  const raw = storage[key] || null;\n  return raw ? JSON.parse(raw) : null;\n}\n\nsave(\"score\", 10);\nconsole.log(typeof storage[\"score\"]);\n\nconst loaded = load(\"score\");\nconsole.log(typeof loaded);\nconsole.log(loaded + 5);\n\nsave(\"items\", [\"a\", \"b\"]);\nconst arr = load(\"items\");\narr.push(\"c\");\nconsole.log(arr.length);",
+      "answer": "string\nnumber\n15\n3",
+      "explanation": "After <code>save(\"score\", 10)</code>, the value in storage is the <strong>string</strong> <code>\"10\"</code> because <code>JSON.stringify(10)</code> produces a string — so <code>typeof storage[\"score\"]</code> is <code>\"string\"</code>. When <code>load</code> calls <code>JSON.parse(\"10\")</code>, it returns the <strong>number</strong> <code>10</code>, so <code>typeof loaded</code> is <code>\"number\"</code> and <code>loaded + 5</code> is <code>15</code>. The array <code>[\"a\", \"b\"]</code> round-trips through JSON correctly, and after pushing <code>\"c\"</code>, its length is <code>3</code>. This demonstrates why the <code>JSON.stringify</code>/<code>JSON.parse</code> pattern is essential — it preserves the original data types."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Notes App with Persistence",
+      "prompt": "Build a state-driven notes application using the <strong>event → update state → save → render</strong> pattern. The app should manage an array of note objects and persist them using a simulated storage object (since <code>localStorage</code> may not be available in this environment).<br><br>Implement these functions:<ol><li><code>saveState(state)</code> — save the state to <code>fakeStorage</code> under the key <code>\"notesState\"</code> using <code>JSON.stringify</code>.</li><li><code>loadState()</code> — load and parse state from <code>fakeStorage</code>, returning <code>null</code> if not found or invalid.</li><li><code>addNote(text)</code> — add a note object <code>{ id, text, done: false }</code> to <code>state.notes</code>, save, and render. Use <code>state.nextId++</code> for the id.</li><li><code>toggleNote(id)</code> — flip the <code>done</code> property of the note with the matching id, save, and render.</li><li><code>deleteNote(id)</code> — remove the note with the matching id from the array, save, and render.</li><li><code>render()</code> — log each note as <code>\"[x] text\"</code> (if done) or <code>\"[ ] text\"</code> (if not done). If there are no notes, log <code>\"No notes yet.\"</code>.</li></ol>",
+      "starterCode": "const fakeStorage = {};\n\n// Implement saveState and loadState\nfunction saveState(state) {\n  // Your code here\n}\n\nfunction loadState() {\n  // Your code here\n}\n\n// Initialise state\nlet state = loadState() || { notes: [], nextId: 1 };\n\n// Implement render, addNote, toggleNote, deleteNote\nfunction render() {\n  // Your code here\n}\n\nfunction addNote(text) {\n  // Your code here\n}\n\nfunction toggleNote(id) {\n  // Your code here\n}\n\nfunction deleteNote(id) {\n  // Your code here\n}\n\n// --- Test your solution ---\nrender();                    // \"No notes yet.\"\naddNote(\"Learn localStorage\"); // \"[ ] Learn localStorage\"\naddNote(\"Build a project\");    // ... both notes listed\nconsole.log(\"Notes count: \" + state.notes.length); // 2\n\ntoggleNote(1);               // \"[x] Learn localStorage\" ...\nconsole.log(\"Note 1 done: \" + state.notes[0].done); // true\n\ndeleteNote(1);               // only \"Build a project\" remains\nconsole.log(\"Notes after delete: \" + state.notes.length); // 1\n\n// Verify persistence\nconst reloaded = loadState();\nconsole.log(\"Persisted notes: \" + reloaded.notes.length); // 1\nconsole.log(\"Remaining note: \" + reloaded.notes[0].text); // \"Build a project\"",
+      "validation": {
+        "tests": [
+          "typeof saveState === 'function'",
+          "typeof loadState === 'function'",
+          "typeof addNote === 'function'",
+          "typeof toggleNote === 'function'",
+          "typeof deleteNote === 'function'",
+          "(function() { state = { notes: [], nextId: 1 }; addNote('Test'); return state.notes.length === 1 && state.notes[0].text === 'Test' && state.notes[0].done === false; })()",
+          "(function() { state = { notes: [], nextId: 1 }; addNote('A'); addNote('B'); return state.notes.length === 2 && state.nextId === 3; })()",
+          "(function() { state = { notes: [], nextId: 1 }; addNote('A'); toggleNote(1); return state.notes[0].done === true; })()",
+          "(function() { state = { notes: [], nextId: 1 }; addNote('A'); toggleNote(1); toggleNote(1); return state.notes[0].done === false; })()",
+          "(function() { state = { notes: [], nextId: 1 }; addNote('A'); addNote('B'); deleteNote(1); return state.notes.length === 1 && state.notes[0].text === 'B'; })()",
+          "(function() { state = { notes: [], nextId: 1 }; addNote('Persist'); var loaded = loadState(); return loaded !== null && loaded.notes.length === 1 && loaded.notes[0].text === 'Persist'; })()"
+        ]
+      },
+      "hints": [
+        "<code>saveState</code>: use <code>fakeStorage[\"notesState\"] = JSON.stringify(state);</code>",
+        "<code>loadState</code>: check if <code>fakeStorage[\"notesState\"]</code> exists, then <code>JSON.parse</code> it inside a <code>try...catch</code>.",
+        "<code>addNote</code>: push <code>{ id: state.nextId, text, done: false }</code>, increment <code>state.nextId</code>, then call <code>saveState(state)</code> and <code>render()</code>.",
+        "<code>toggleNote</code>: use <code>state.notes.find(n => n.id === id)</code> to locate the note, then flip <code>note.done = !note.done</code>.",
+        "<code>deleteNote</code>: use <code>state.notes = state.notes.filter(n => n.id !== id)</code>.",
+        "In <code>render</code>, loop through <code>state.notes</code> and use a ternary: <code>note.done ? \"[x]\" : \"[ ]\"</code>."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What data type does <code>localStorage.getItem()</code> always return (when the key exists)?",
+          "options": [
+            "The same type that was originally stored",
+            "A string",
+            "An object",
+            "A JSON value"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "When does the window <code>\"storage\"</code> event fire?",
+          "options": [
+            "In the same tab that called setItem",
+            "In all tabs, including the one that made the change",
+            "Only in other tabs from the same origin that have the page open",
+            "Only when sessionStorage is modified"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "In a state-driven application, what is the correct order of operations when a user performs an action?",
+          "options": [
+            "Render the DOM, then update the state, then save to storage",
+            "Save to storage, then render the DOM, then update the state",
+            "Update the state, then save to storage, then render the DOM",
+            "Read the DOM to get the current value, then save it directly to storage"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned how to persist data in the browser using the <strong>Web Storage API</strong>. <code>localStorage</code> keeps data across page reloads and browser restarts, while <code>sessionStorage</code> lasts only for the current tab. Both store <strong>string key-value pairs</strong>, so you must use the <code>JSON.stringify</code> / <code>JSON.parse</code> pattern to save and restore objects and arrays. The <code>\"storage\"</code> event on <code>window</code> lets other tabs react when storage changes, enabling cross-tab synchronisation. Most importantly, you learned the <strong>state-driven rendering</strong> pattern: keep all data in a single state object, update the state in response to user actions, persist it to storage, and call a <code>render()</code> function to rebuild the UI. This <strong>event → update state → save → render</strong> cycle keeps your data and interface in perfect sync and forms the foundation of how modern frameworks like React and Vue work.",
+  "nextLesson": 29
+}

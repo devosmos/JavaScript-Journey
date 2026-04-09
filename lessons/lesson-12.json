@@ -1,0 +1,162 @@
+{
+  "id": 12,
+  "slug": "scope-and-closures",
+  "title": "Scope & Closures",
+  "phase": 2,
+  "group": "Functions & Data Structures",
+  "bloomLevel": "Understand",
+  "prerequisites": [11],
+  "estimatedMinutes": 30,
+  "objectives": [
+    "Distinguish between global scope, function scope, and block scope",
+    "Trace how the scope chain resolves variable lookups from inner to outer scopes",
+    "Explain lexical scoping and why scope is determined at write time, not call time",
+    "Define what a closure is and identify when an inner function closes over outer variables",
+    "Apply practical closure patterns such as counter factories and private variables",
+    "Recognise the classic var-in-loop closure pitfall and fix it using let"
+  ],
+  "review": ["functions", "let/const/var", "blocks"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Why Scope Matters",
+      "content": "<p>When you declare a variable, <em>where</em> you declare it determines <em>where</em> it can be used. This concept is called <strong>scope</strong>.</p><p>Understanding scope helps you:</p><ul><li><strong>Avoid naming collisions</strong> — two variables with the same name can coexist in different scopes.</li><li><strong>Control access</strong> — keep helper variables private so other code can't accidentally change them.</li><li><strong>Debug confidently</strong> — know exactly which variable a line of code is referring to.</li></ul><p>JavaScript has three main types of scope: <strong>global</strong>, <strong>function</strong>, and <strong>block</strong>. Let's explore each one.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Global, Function & Block Scope",
+      "code": "const globalVar = \"I'm global\";\n\nfunction demo() {\n  const functionVar = \"I'm in function scope\";\n\n  if (true) {\n    const blockVar = \"I'm in block scope\";\n    let alsoBlock = \"me too\";\n    console.log(globalVar);    // ✅ accessible\n    console.log(functionVar);  // ✅ accessible\n    console.log(blockVar);     // ✅ accessible\n  }\n\n  console.log(globalVar);      // ✅ accessible\n  console.log(functionVar);    // ✅ accessible\n  // console.log(blockVar);    // ❌ ReferenceError\n}\n\ndemo();\nconsole.log(globalVar);        // ✅ accessible\n// console.log(functionVar);   // ❌ ReferenceError",
+      "explanation": "<code>globalVar</code> lives in the <strong>global scope</strong> and is visible everywhere. <code>functionVar</code> is declared inside <code>demo()</code>, so it exists only in <strong>function scope</strong>. <code>blockVar</code> and <code>alsoBlock</code> are declared with <code>const</code>/<code>let</code> inside an <code>if</code> block, so they exist only in <strong>block scope</strong> — they disappear once the block's closing brace is reached.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "var vs let/const — Scope Difference",
+      "code": "function scopeTest() {\n  if (true) {\n    var usingVar = \"declared with var\";\n    let usingLet = \"declared with let\";\n  }\n\n  console.log(usingVar);  // \"declared with var\" — var is function-scoped!\n  // console.log(usingLet); // ❌ ReferenceError — let is block-scoped\n}\n\nscopeTest();",
+      "explanation": "<code>var</code> is <strong>function-scoped</strong>, not block-scoped. It ignores the <code>if</code> block boundary and is accessible anywhere inside <code>scopeTest()</code>. <code>let</code> (and <code>const</code>) respect block boundaries, making them the safer, modern choice.",
+      "runnable": true
+    },
+    {
+      "type": "diagram",
+      "title": "The Scope Chain",
+      "src": "assets/diagrams/scope-chain.svg",
+      "alt": "Diagram showing nested scopes and variable lookup chain"
+    },
+    {
+      "type": "text",
+      "title": "The Scope Chain & Variable Lookup",
+      "content": "<p>When JavaScript encounters a variable name, it searches for it starting from the <strong>current scope</strong> and moving outward through each enclosing scope until it reaches the <strong>global scope</strong>. This lookup path is called the <strong>scope chain</strong>.</p><ol><li>Look in the <em>current</em> (local) scope.</li><li>If not found, look in the <em>outer</em> (enclosing) scope.</li><li>Continue outward until the <em>global</em> scope is reached.</li><li>If still not found, throw a <code>ReferenceError</code>.</li></ol><p>The scope chain only moves <strong>outward</strong> — an outer scope can never peek into an inner scope.</p>"
+    },
+    {
+      "type": "text",
+      "title": "Lexical Scoping",
+      "content": "<p>JavaScript uses <strong>lexical scoping</strong> (also called <em>static scoping</em>). This means a function's scope is determined by <em>where it is written</em> in the source code, <strong>not</strong> where or how it is called.</p><p>When a function is defined, it permanently remembers the scope chain of its surrounding environment. No matter where you later invoke that function, it still has access to the variables that were in scope at the point of its definition.</p><p>This behaviour is the foundation of <strong>closures</strong>, which we'll explore next.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Lexical Scoping in Action",
+      "code": "const language = \"JavaScript\";\n\nfunction outer() {\n  const framework = \"React\";\n\n  function inner() {\n    console.log(`${language} + ${framework}`);\n  }\n\n  return inner;\n}\n\nconst myFunc = outer();\nmyFunc(); // \"JavaScript + React\"",
+      "explanation": "<code>inner()</code> is defined <em>inside</em> <code>outer()</code>, so its lexical scope includes both <code>framework</code> (from <code>outer</code>) and <code>language</code> (from the global scope). Even after <code>outer()</code> has finished executing, <code>inner</code> still has access to <code>framework</code> because of lexical scoping. This is a closure in action.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "What Is a Closure?",
+      "content": "<p>A <strong>closure</strong> is created when a function <em>remembers</em> the variables from its lexical scope, even after the outer function that created those variables has finished executing.</p><p>More precisely, a closure is the combination of:</p><ol><li>A <strong>function</strong>, and</li><li>A reference to its <strong>lexical environment</strong> (the surrounding variables at the time of creation).</li></ol><p>Every function in JavaScript forms a closure. However, the term is most useful when an <strong>inner function</strong> accesses variables from an <strong>outer function</strong> that has already returned.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Key Insight — Closures Remember, Not Copy",
+      "content": "A closure holds a <strong>live reference</strong> to the outer variable, not a snapshot of its value at the time of creation. If the outer variable changes, the closure sees the updated value. This is both powerful and a common source of bugs."
+    },
+    {
+      "type": "code-example",
+      "title": "Counter Factory — Closure Pattern",
+      "code": "function createCounter(start = 0) {\n  let count = start;\n\n  return {\n    increment() { return ++count; },\n    decrement() { return --count; },\n    getCount()  { return count; }\n  };\n}\n\nconst counter = createCounter(10);\nconsole.log(counter.increment()); // 11\nconsole.log(counter.increment()); // 12\nconsole.log(counter.decrement()); // 11\nconsole.log(counter.getCount());  // 11\n\n// count is NOT accessible from outside:\n// console.log(count); // ❌ ReferenceError",
+      "explanation": "<code>createCounter</code> returns an object whose methods <strong>close over</strong> the <code>count</code> variable. Each call to <code>createCounter</code> produces a <em>new</em> closure with its own independent <code>count</code>. The variable is effectively <strong>private</strong> — it can only be read or modified through the returned methods.",
+      "runnable": true
+    },
+    {
+      "type": "code-example",
+      "title": "Private Variables with Closures",
+      "code": "function createUser(name) {\n  let loginCount = 0;\n\n  return {\n    getName()  { return name; },\n    login() {\n      loginCount++;\n      console.log(`${name} logged in (total: ${loginCount})`);\n    },\n    getLogins() { return loginCount; }\n  };\n}\n\nconst user = createUser(\"Alice\");\nuser.login(); // \"Alice logged in (total: 1)\"\nuser.login(); // \"Alice logged in (total: 2)\"\nconsole.log(user.getLogins()); // 2\n// console.log(loginCount); // ❌ Not accessible",
+      "explanation": "Both <code>name</code> (a parameter) and <code>loginCount</code> are enclosed by the returned object's methods. Outside code has no way to tamper with <code>loginCount</code> directly — it can only be changed through <code>login()</code>. This <strong>data-privacy</strong> pattern is one of the most practical uses of closures.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict — Closure Gotcha with var",
+      "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(function() {\n    console.log(i);\n  }, 100);\n}",
+      "answer": "3, 3, 3",
+      "explanation": "Because <code>var</code> is <strong>function-scoped</strong>, there is only <strong>one</strong> <code>i</code> variable shared by all three callbacks. By the time the <code>setTimeout</code> callbacks execute (after ~100 ms), the loop has already finished and <code>i</code> is <code>3</code>. Each callback closes over that same <code>i</code>, so all three log <code>3</code>."
+    },
+    {
+      "type": "callout",
+      "style": "warn",
+      "title": "Watch Out — var in Loops with Async Callbacks",
+      "content": "Using <code>var</code> inside a loop that creates closures (e.g., <code>setTimeout</code>, event listeners) is a classic JavaScript trap. All callbacks share the <strong>same</strong> variable, so they all see its <strong>final</strong> value.<br><br><strong>Fix:</strong> Replace <code>var</code> with <code>let</code>. Because <code>let</code> is block-scoped, each iteration of the loop gets its own <code>i</code>, and each callback captures a different value."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Counter Factory",
+      "prompt": "Write a function called <code>makeCounter</code> that uses a closure to create a private counter. It should accept an optional <code>startValue</code> parameter (default <code>0</code>) and return an object with three methods:<ul><li><code>next()</code> — increments the counter by 1 and returns the new value.</li><li><code>reset()</code> — resets the counter to the original <code>startValue</code> and returns it.</li><li><code>current()</code> — returns the current count without changing it.</li></ul>",
+      "starterCode": "function makeCounter(startValue = 0) {\n  // Your code here\n}\n\n// Test your solution:\nconst c = makeCounter(5);\nconsole.log(c.next());    // 6\nconsole.log(c.next());    // 7\nconsole.log(c.current()); // 7\nconsole.log(c.reset());   // 5\nconsole.log(c.next());    // 6",
+      "validation": {
+        "tests": [
+          "typeof makeCounter === 'function'",
+          "typeof makeCounter() === 'object'",
+          "makeCounter().next() === 1",
+          "makeCounter(10).next() === 11",
+          "(() => { const c = makeCounter(5); c.next(); c.next(); return c.current(); })() === 7",
+          "(() => { const c = makeCounter(5); c.next(); c.next(); return c.reset(); })() === 5",
+          "(() => { const c = makeCounter(5); c.next(); c.next(); c.reset(); return c.next(); })() === 6",
+          "(() => { const a = makeCounter(); const b = makeCounter(100); a.next(); return b.current(); })() === 100"
+        ]
+      },
+      "hints": [
+        "Declare a <code>let count = startValue</code> variable inside <code>makeCounter</code>.",
+        "Return an object literal with <code>next()</code>, <code>reset()</code>, and <code>current()</code> methods — they all close over <code>count</code>.",
+        "<code>reset()</code> should set <code>count = startValue</code> and return it. Remember, <code>startValue</code> is also in the closure!"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does the scope chain determine?",
+          "options": [
+            "The order in which functions are called at runtime",
+            "The path JavaScript follows to look up a variable, from inner scope outward to global scope",
+            "The order in which script files are loaded by the browser",
+            "The sequence of event-listener callbacks in the event queue"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "What is a closure?",
+          "options": [
+            "A function that has been invoked and garbage-collected",
+            "A function combined with a reference to its lexical environment, allowing it to access outer variables even after the outer function has returned",
+            "A special syntax for immediately-invoked function expressions (IIFEs)",
+            "A method that closes (removes) event listeners from DOM elements"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Why does using <code>var</code> in a <code>for</code> loop with <code>setTimeout</code> print the same value for every iteration?",
+          "options": [
+            "Because <code>setTimeout</code> ignores the loop variable",
+            "Because <code>var</code> is block-scoped and creates a new variable for each iteration",
+            "Because <code>var</code> is function-scoped, so all callbacks share the same variable which holds its final value after the loop ends",
+            "Because <code>setTimeout</code> always runs synchronously inside loops"
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned that JavaScript has three scope levels — global, function, and block — and that the scope chain resolves variable names from the innermost scope outward. Lexical scoping means a function's scope is fixed at the point where it's written. A closure is a function bundled with its lexical environment, enabling patterns like counter factories and private variables. Finally, you saw the classic var-in-loop pitfall and how switching to let fixes it.",
+  "nextLesson": 13
+}

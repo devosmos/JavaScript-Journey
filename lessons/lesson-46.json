@@ -1,0 +1,171 @@
+{
+  "id": 46,
+  "slug": "web-apis",
+  "title": "Web APIs",
+  "phase": 5,
+  "group": "Advanced Patterns & APIs",
+  "bloomLevel": "Apply",
+  "prerequisites": [22, 36],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Explain what Web APIs are and how they extend JavaScript beyond the language itself",
+    "Use IntersectionObserver to detect when elements enter or leave the viewport",
+    "Apply ResizeObserver and MutationObserver to react to DOM changes programmatically",
+    "Read and write clipboard text using the Clipboard API with proper async handling",
+    "Retrieve the user's location using the Geolocation API and handle permission prompts",
+    "Measure code performance precisely using performance.now() and the Performance API"
+  ],
+  "review": ["DOM", "events", "async/await", "Promises"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "What Are Web APIs?",
+      "content": "<p>JavaScript the <em>language</em> defines core features like variables, functions, loops, and promises. But when you run JavaScript in a <strong>browser</strong>, you also get access to a rich set of <strong>Web APIs</strong> — interfaces provided by the browser environment that let your code interact with the outside world.</p><p>You have already used several Web APIs without realising it:</p><ul><li><code>document.querySelector()</code> — the <strong>DOM API</strong></li><li><code>fetch()</code> — the <strong>Fetch API</strong></li><li><code>setTimeout()</code> — the <strong>Timers API</strong></li><li><code>addEventListener()</code> — the <strong>Events API</strong></li></ul><p>These are <em>not</em> part of the JavaScript specification (ECMAScript) — they are defined by separate web standards (mostly by the W3C and WHATWG) and implemented by each browser.</p><p>In this lesson you will explore several <strong>modern Web APIs</strong> that solve common front-end tasks: observing element visibility, watching for DOM changes, accessing the clipboard, reading the user's location, and measuring performance.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "info",
+      "title": "Browser API Availability",
+      "content": "Web APIs are implemented by <strong>browsers</strong>, not by the JavaScript engine itself. This means availability varies: a cutting-edge API may work in Chrome but not in Safari, or may require HTTPS. Always check <a href=\"https://caniuse.com\" target=\"_blank\">caniuse.com</a> or <a href=\"https://developer.mozilla.org\" target=\"_blank\">MDN</a> before relying on an API in production. Some APIs (like Geolocation or Notifications) also require <strong>user permission</strong> before they work. In this lesson, several examples show the <em>syntax and patterns</em> rather than running live, because sandbox environments restrict access to these browser features."
+    },
+    {
+      "type": "text",
+      "title": "IntersectionObserver — Detecting Visibility",
+      "content": "<p>The <strong>IntersectionObserver</strong> API lets you efficiently detect when an element enters or leaves the viewport (or another container element). Before this API existed, developers used expensive <code>scroll</code> event listeners with <code>getBoundingClientRect()</code> calculations — a major source of jank.</p><p>Common use cases include <strong>lazy loading</strong> images, triggering <strong>animations on scroll</strong>, implementing <strong>infinite scroll</strong>, and tracking <strong>ad visibility</strong>.</p><p>You create an observer with a callback function that fires whenever observed elements cross a visibility threshold. The callback receives an array of <code>IntersectionObserverEntry</code> objects, each with an <code>isIntersecting</code> property.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "IntersectionObserver — Lazy Loading Pattern",
+      "code": "// IntersectionObserver — the pattern for lazy loading\n// (This shows the real API syntax. In a browser, you'd\n//  target actual DOM elements.)\n\n// Simulating the IntersectionObserver pattern with console output\nfunction simulateLazyLoad() {\n  // In a real app, the callback receives IntersectionObserverEntry objects\n  const observerCallback = (entries) => {\n    entries.forEach((entry) => {\n      if (entry.isIntersecting) {\n        console.log(`Loading image: ${entry.target}`);\n        // Real code: entry.target.src = entry.target.dataset.src;\n        // observer.unobserve(entry.target);\n      }\n    });\n  };\n\n  // Simulated entries (in a real browser these come from the observer)\n  const fakeEntries = [\n    { target: \"hero-image.jpg\", isIntersecting: true },\n    { target: \"sidebar-ad.png\", isIntersecting: false },\n    { target: \"footer-logo.svg\", isIntersecting: true }\n  ];\n\n  console.log(\"--- Observer fires ---\");\n  observerCallback(fakeEntries);\n}\n\nsimulateLazyLoad();\n// --- Observer fires ---\n// Loading image: hero-image.jpg\n// Loading image: footer-logo.svg\n\n// Real-world usage (syntax reference — won't run in sandbox):\n// const observer = new IntersectionObserver(callback, {\n//   root: null,          // viewport\n//   rootMargin: '0px',   // no margin\n//   threshold: 0.1       // trigger at 10% visible\n// });\n// document.querySelectorAll('img[data-src]').forEach(img => {\n//   observer.observe(img);\n// });",
+      "explanation": "The simulation demonstrates the observer <strong>callback pattern</strong>: you receive an array of entries and check <code>isIntersecting</code> to decide which elements to act on. In production, you create a <code>new IntersectionObserver(callback, options)</code> and call <code>observer.observe(element)</code> on each target. The <code>threshold</code> option controls what percentage of the element must be visible before the callback fires. After loading an image, you call <code>observer.unobserve(element)</code> to stop watching it.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "ResizeObserver and MutationObserver",
+      "content": "<p>The browser provides two more observer APIs for watching DOM changes:</p><ul><li><strong>ResizeObserver</strong> — fires when an element's dimensions change (width or height). Useful for responsive components, chart resizing, and layout adjustments that CSS alone can't handle.</li><li><strong>MutationObserver</strong> — fires when the DOM tree changes: elements added/removed, attributes modified, or text content changed. Useful for integrating with third-party code, building accessibility tools, or reacting to dynamic content.</li></ul><p>Both follow the same pattern as <code>IntersectionObserver</code>: create an observer with a callback, then call <code>.observe()</code> on the target element(s).</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Observer Pattern — ResizeObserver and MutationObserver Syntax",
+      "code": "// --- ResizeObserver pattern (syntax reference) ---\n// In a real browser:\n// const resizeObs = new ResizeObserver((entries) => {\n//   for (const entry of entries) {\n//     const { width, height } = entry.contentRect;\n//     console.log(`Resized to ${width} × ${height}`);\n//   }\n// });\n// resizeObs.observe(document.querySelector('.chart-container'));\n\n// --- MutationObserver pattern (syntax reference) ---\n// const mutationObs = new MutationObserver((mutations) => {\n//   for (const mutation of mutations) {\n//     if (mutation.type === 'childList') {\n//       console.log('Children changed:', mutation.addedNodes);\n//     } else if (mutation.type === 'attributes') {\n//       console.log('Attribute changed:', mutation.attributeName);\n//     }\n//   }\n// });\n// mutationObs.observe(document.getElementById('app'), {\n//   childList: true,    // watch for added/removed children\n//   attributes: true,   // watch for attribute changes\n//   subtree: true       // watch all descendants, not just direct children\n// });\n\n// Simulating the MutationObserver callback to demonstrate the pattern\nfunction simulateMutationCallback(mutations) {\n  for (const mutation of mutations) {\n    if (mutation.type === \"childList\") {\n      console.log(\"Child added:\", mutation.addedNode);\n    } else if (mutation.type === \"attributes\") {\n      console.log(\"Attribute changed:\", mutation.attributeName);\n    }\n  }\n}\n\nconst fakeMutations = [\n  { type: \"childList\", addedNode: \"<li>New Item</li>\" },\n  { type: \"attributes\", attributeName: \"class\" },\n  { type: \"childList\", addedNode: \"<p>Footer text</p>\" }\n];\n\nconsole.log(\"--- MutationObserver fires ---\");\nsimulateMutationCallback(fakeMutations);\n// Child added: <li>New Item</li>\n// Attribute changed: class\n// Child added: <p>Footer text</p>",
+      "explanation": "All three observer APIs (<code>IntersectionObserver</code>, <code>ResizeObserver</code>, <code>MutationObserver</code>) share the same pattern: create an observer with a callback, then call <code>.observe(element)</code>. <code>MutationObserver</code> accepts a configuration object to specify <em>which</em> kinds of mutations to watch. The simulation shows how the callback processes an array of mutation records, checking the <code>type</code> property to determine what changed.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Clipboard API",
+      "content": "<p>The <strong>Clipboard API</strong> provides async methods to read from and write to the system clipboard. It replaces the older <code>document.execCommand('copy')</code> approach, which was synchronous and unreliable.</p><p>Key methods:</p><ul><li><code>navigator.clipboard.writeText(text)</code> — copies text to the clipboard. Returns a Promise.</li><li><code>navigator.clipboard.readText()</code> — reads text from the clipboard. Returns a Promise. Requires user permission.</li></ul><p>These methods are <strong>async</strong> because clipboard access may involve permission prompts and security checks. They also require a <strong>secure context</strong> (HTTPS) in most browsers.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Clipboard API — Copy to Clipboard Pattern",
+      "code": "// Clipboard API pattern — async copy and paste\n// (Uses console.log to demonstrate since clipboard\n//  access is restricted in sandbox environments)\n\nasync function copyToClipboard(text) {\n  try {\n    // In a real browser: await navigator.clipboard.writeText(text);\n    // Simulating the async operation:\n    await new Promise((resolve) => setTimeout(resolve, 100));\n    console.log(`Copied to clipboard: \"${text}\"`);\n    return true;\n  } catch (err) {\n    console.error(\"Failed to copy:\", err.message);\n    return false;\n  }\n}\n\nasync function pasteFromClipboard() {\n  try {\n    // In a real browser: const text = await navigator.clipboard.readText();\n    // Simulating:\n    await new Promise((resolve) => setTimeout(resolve, 100));\n    const text = \"simulated clipboard content\";\n    console.log(`Pasted from clipboard: \"${text}\"`);\n    return text;\n  } catch (err) {\n    console.error(\"Failed to paste:\", err.message);\n    return null;\n  }\n}\n\n// \"Copy\" button handler pattern\nasync function handleCopyClick() {\n  const code = 'console.log(\"Hello, world!\")';\n  const success = await copyToClipboard(code);\n  console.log(success ? \"Copy succeeded!\" : \"Copy failed.\");\n}\n\nhandleCopyClick();\n// Copied to clipboard: \"console.log(\"Hello, world!\")\"\n// Copy succeeded!",
+      "explanation": "The Clipboard API is <strong>Promise-based</strong>, so you use <code>async/await</code> with <code>try/catch</code> for error handling. The <code>writeText</code> method copies a string; <code>readText</code> retrieves the current clipboard content. In production, wrap these calls in <code>try/catch</code> because the user can deny permission. Here we simulate the async behavior with <code>setTimeout</code> to show the pattern without requiring actual clipboard access.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Geolocation API",
+      "content": "<p>The <strong>Geolocation API</strong> lets you request the user's geographical position. It is accessed through <code>navigator.geolocation</code> and uses a <strong>callback-based</strong> API (it predates Promises).</p><p>Key method: <code>navigator.geolocation.getCurrentPosition(successCallback, errorCallback, options)</code></p><p>Because the API is callback-based, you will often wrap it in a <strong>Promise</strong> to use with <code>async/await</code>. The browser will prompt the user for permission before sharing location data.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Geolocation API — Promise Wrapper Pattern",
+      "code": "// Wrapping the callback-based Geolocation API in a Promise\nfunction getPosition(options = {}) {\n  return new Promise((resolve, reject) => {\n    // In a real browser:\n    // navigator.geolocation.getCurrentPosition(resolve, reject, options);\n\n    // Simulating geolocation for sandbox:\n    setTimeout(() => {\n      const simulatedPosition = {\n        coords: {\n          latitude: 40.7128,\n          longitude: -74.0060,\n          accuracy: 25\n        },\n        timestamp: Date.now()\n      };\n      resolve(simulatedPosition);\n    }, 500);\n  });\n}\n\nasync function showLocation() {\n  try {\n    console.log(\"Requesting location...\");\n    const position = await getPosition();\n    const { latitude, longitude, accuracy } = position.coords;\n    console.log(`Latitude:  ${latitude}`);\n    console.log(`Longitude: ${longitude}`);\n    console.log(`Accuracy:  ${accuracy} meters`);\n    console.log(`Timestamp: ${new Date(position.timestamp).toISOString()}`);\n  } catch (error) {\n    console.error(\"Geolocation error:\", error.message);\n  }\n}\n\nshowLocation();\n// Requesting location...\n// Latitude:  40.7128\n// Longitude: -74.006\n// Accuracy:  25 meters\n// Timestamp: (current ISO string)",
+      "explanation": "The Geolocation API uses callbacks, but wrapping it in a Promise lets you use <code>async/await</code>. The success callback receives a <code>Position</code> object with a <code>coords</code> property containing <code>latitude</code>, <code>longitude</code>, and <code>accuracy</code>. Always handle the error case — the user may deny permission, or the device may not support geolocation. This \"Promise wrapper\" pattern is useful whenever you encounter callback-based APIs.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Notification API and Vibration API",
+      "content": "<p>Two more browser APIs worth knowing:</p><ul><li><strong>Notification API</strong> — displays native OS notifications from your web app. Requires user permission via <code>Notification.requestPermission()</code>. Create notifications with <code>new Notification(title, options)</code> where options can include <code>body</code>, <code>icon</code>, and <code>tag</code>.</li><li><strong>Vibration API</strong> — triggers device vibration on supported mobile devices via <code>navigator.vibrate(duration)</code>. You can pass a single number (milliseconds) or an array for a pattern: <code>navigator.vibrate([200, 100, 200])</code> means vibrate 200ms, pause 100ms, vibrate 200ms.</li></ul><p>Both APIs are simple to use but have limited environments — Notifications require HTTPS and permission, and Vibration only works on mobile devices.</p>"
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "Feature Detection — Check Before You Use",
+      "content": "Before using any Web API, <strong>check if it exists</strong> in the current environment. This is called <strong>feature detection</strong> and prevents runtime errors in browsers (or environments like Node.js) where the API is unavailable:<pre><code>if ('clipboard' in navigator) {\n  // Safe to use navigator.clipboard\n}\n\nif ('IntersectionObserver' in window) {\n  // Safe to create an IntersectionObserver\n}\n\nif ('geolocation' in navigator) {\n  // Safe to use navigator.geolocation\n}\n\nif ('Notification' in window) {\n  // Safe to use the Notification API\n}</code></pre>Never assume an API is available — always feature-detect first, and provide a <strong>fallback</strong> for unsupported browsers."
+    },
+    {
+      "type": "text",
+      "title": "Performance API — Precise Timing and Benchmarking",
+      "content": "<p>The <strong>Performance API</strong> provides high-resolution timing for measuring how long operations take. Unlike <code>Date.now()</code>, which returns milliseconds as an integer, <code>performance.now()</code> returns a <strong>floating-point number</strong> with microsecond precision — ideal for benchmarking.</p><p>Key features:</p><ul><li><code>performance.now()</code> — returns a high-resolution timestamp (milliseconds since page load)</li><li><code>performance.mark(name)</code> — creates a named timestamp marker</li><li><code>performance.measure(name, startMark, endMark)</code> — measures the duration between two marks</li></ul>"
+    },
+    {
+      "type": "code-example",
+      "title": "Performance API — Measuring Execution Time",
+      "code": "// performance.now() — high-resolution timing\nconst start = performance.now();\n\n// Simulate some work\nlet sum = 0;\nfor (let i = 0; i < 1_000_000; i++) {\n  sum += i;\n}\n\nconst end = performance.now();\nconst duration = (end - start).toFixed(3);\nconsole.log(`Sum: ${sum}`);\nconsole.log(`Loop took: ${duration} ms`);\n\n// Using performance.mark() and performance.measure()\nperformance.mark(\"sort-start\");\n\nconst data = Array.from({ length: 10000 }, () => Math.random());\ndata.sort((a, b) => a - b);\n\nperformance.mark(\"sort-end\");\nperformance.measure(\"sort-duration\", \"sort-start\", \"sort-end\");\n\nconst measures = performance.getEntriesByName(\"sort-duration\");\nconsole.log(`Sort took: ${measures[0].duration.toFixed(3)} ms`);\n\n// Utility function for reusable benchmarking\nfunction benchmark(label, fn) {\n  const t0 = performance.now();\n  const result = fn();\n  const t1 = performance.now();\n  console.log(`[${label}] ${(t1 - t0).toFixed(3)} ms`);\n  return result;\n}\n\nbenchmark(\"Create array\", () => {\n  return Array.from({ length: 50000 }, (_, i) => i * 2);\n});\n\nbenchmark(\"Find max\", () => {\n  const arr = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3, 5];\n  return Math.max(...arr);\n});",
+      "explanation": "<code>performance.now()</code> gives microsecond-precision timing relative to page load — much more accurate than <code>Date.now()</code>. The <code>mark</code>/<code>measure</code> pattern is useful when timing code that spans multiple function calls: place a mark before and after, then call <code>measure</code> to compute the duration. The <code>benchmark</code> helper wraps this pattern into a reusable function you can use throughout your projects.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output — Feature Detection",
+      "code": "function detectFeatures(features) {\n  const results = {};\n  for (const [name, check] of Object.entries(features)) {\n    results[name] = check() ? \"available\" : \"unavailable\";\n  }\n  return results;\n}\n\n// Simulating a browser-like environment\nconst fakeWindow = {};\nconst fakeNavigator = { clipboard: {} };\n\nconst checks = {\n  promises: () => typeof Promise !== \"undefined\",\n  fetch: () => typeof fetch !== \"undefined\",\n  clipboard: () => \"clipboard\" in fakeNavigator,\n  bluetooth: () => \"bluetooth\" in fakeNavigator,\n  maps: () => \"Map\" in globalThis\n};\n\nconst report = detectFeatures(checks);\nconsole.log(report.promises);\nconsole.log(report.clipboard);\nconsole.log(report.bluetooth);\nconsole.log(report.maps);",
+      "answer": "available\navailable\nunavailable\navailable",
+      "explanation": "<code>Promise</code> is a built-in JavaScript global, so <code>typeof Promise !== \"undefined\"</code> is <code>true</code> → <code>\"available\"</code>. <code>fakeNavigator</code> has a <code>clipboard</code> property, so <code>'clipboard' in fakeNavigator</code> is <code>true</code> → <code>\"available\"</code>. <code>fakeNavigator</code> does <em>not</em> have a <code>bluetooth</code> property → <code>\"unavailable\"</code>. <code>Map</code> is a built-in JavaScript global → <code>\"available\"</code>. Note that <code>fetch</code> depends on the runtime — in some environments it exists, in others it doesn't — but the predict focuses on the four logged values."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "write",
+      "title": "Build a Feature Detection Utility",
+      "prompt": "<p>Create a <strong>feature detection utility</strong> that checks whether various Web APIs are available in the current environment and returns a structured report.</p><ol><li>Write a function <code>detectAPIs(apiChecks)</code> that accepts an object where each key is an API name and each value is a function returning <code>true</code> or <code>false</code>.</li><li>It should return an object with the same keys, each mapped to an object: <code>{ supported: true/false, label: \"Supported\" or \"Not supported\" }</code>.</li><li>Also add a <code>summary()</code> method to the returned object that returns a string listing supported count and total, e.g. <code>\"3/5 APIs supported\"</code>.</li><li>Test with at least 5 checks (simulated if needed). Log the result of <code>summary()</code> and the full report.</li></ol>",
+      "starterCode": "function detectAPIs(apiChecks) {\n  // Build a report object from apiChecks\n  // Each key maps to { supported: bool, label: string }\n  // Add a summary() method to the returned object\n}\n\n// Define your API checks\nconst checks = {\n  Promise: () => typeof Promise !== \"undefined\",\n  Map: () => typeof Map !== \"undefined\",\n  Set: () => typeof Set !== \"undefined\",\n  WeakRef: () => typeof WeakRef !== \"undefined\",\n  Bluetooth: () => typeof navigator !== \"undefined\" && \"bluetooth\" in navigator\n};\n\nconst report = detectAPIs(checks);\n\nconsole.log(report.Promise);\n// { supported: true, label: \"Supported\" }\n\nconsole.log(report.Bluetooth);\n// { supported: false, label: \"Not supported\" }  (likely in sandbox)\n\nconsole.log(report.summary());\n// e.g. \"4/5 APIs supported\"",
+      "validation": {
+        "tests": [
+          "typeof detectAPIs === 'function'",
+          "(() => { const r = detectAPIs({ A: () => true }); return r.A.supported === true && r.A.label === 'Supported'; })()",
+          "(() => { const r = detectAPIs({ B: () => false }); return r.B.supported === false && r.B.label === 'Not supported'; })()",
+          "(() => { const r = detectAPIs({ X: () => true, Y: () => false, Z: () => true }); return typeof r.summary === 'function'; })()",
+          "(() => { const r = detectAPIs({ X: () => true, Y: () => false, Z: () => true }); return r.summary() === '2/3 APIs supported'; })()",
+          "(() => { const r = detectAPIs({ A: () => true, B: () => true, C: () => true, D: () => false, E: () => false }); return r.summary() === '3/5 APIs supported'; })()"
+        ]
+      },
+      "hints": [
+        "Use <code>Object.entries(apiChecks)</code> to iterate over each API name and its check function.",
+        "For each entry, call the check function and store <code>{ supported: result, label: result ? 'Supported' : 'Not supported' }</code>.",
+        "Build the report as a plain object, then add the <code>summary</code> method using <code>Object.values()</code> to count how many entries have <code>supported: true</code>.",
+        "For <code>summary()</code>, count supported items with <code>Object.values(report).filter(v => v && v.supported).length</code>. Use <code>Object.keys(apiChecks).length</code> for the total.",
+        "Be careful: <code>summary</code> is a method on the report, so don't count it when computing totals — filter to only objects with a <code>supported</code> property."
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does <code>IntersectionObserver</code> detect?",
+          "options": [
+            "When an element's CSS styles change",
+            "When an element enters or leaves the viewport (or a container)",
+            "When the user clicks on an element",
+            "When an element's text content is modified"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Why is it a best practice to wrap <code>navigator.geolocation.getCurrentPosition()</code> in a Promise?",
+          "options": [
+            "Because the Geolocation API only works inside a Promise",
+            "Because Promises make the code run faster",
+            "Because the API uses callbacks, and wrapping it allows you to use async/await",
+            "Because the browser requires a Promise to grant location permission"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What advantage does <code>performance.now()</code> have over <code>Date.now()</code> for benchmarking?",
+          "options": [
+            "It returns the time in seconds instead of milliseconds",
+            "It provides higher-resolution (sub-millisecond) floating-point timestamps",
+            "It automatically logs results to the console",
+            "It pauses code execution while measuring"
+          ],
+          "correct": 1
+        }
+      ]
+    }
+  ],
+  "summary": "You explored several powerful <strong>Web APIs</strong> that browsers provide beyond the core JavaScript language. <strong>IntersectionObserver</strong> efficiently detects when elements enter or leave the viewport — perfect for lazy loading and scroll-triggered animations. <strong>ResizeObserver</strong> and <strong>MutationObserver</strong> follow the same pattern to watch for size changes and DOM mutations respectively. The <strong>Clipboard API</strong> offers Promise-based <code>writeText()</code> and <code>readText()</code> methods for clipboard access. The <strong>Geolocation API</strong> uses callbacks, but you learned to wrap it in a Promise for clean <code>async/await</code> usage. The <strong>Notification</strong> and <strong>Vibration</strong> APIs provide simple interfaces for native OS notifications and haptic feedback. The <strong>Performance API</strong> gives microsecond-precision timing with <code>performance.now()</code> and structured benchmarking with <code>mark()</code>/<code>measure()</code>. Most importantly, you learned to always use <strong>feature detection</strong> before relying on any Web API.",
+  "nextLesson": 47
+}

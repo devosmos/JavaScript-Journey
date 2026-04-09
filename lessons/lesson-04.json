@@ -1,0 +1,161 @@
+{
+  "id": 4,
+  "slug": "operators-and-expressions",
+  "title": "Operators & Expressions",
+  "phase": 1,
+  "group": "Foundations & Primitives",
+  "bloomLevel": "Apply",
+  "prerequisites": [2, 3],
+  "estimatedMinutes": 25,
+  "objectives": [
+    "Use arithmetic operators to perform calculations",
+    "Apply assignment operators to update variables concisely",
+    "Compare values with strict and loose equality and relational operators",
+    "Combine conditions with logical operators (&&, ||, !)",
+    "Write concise expressions using the ternary operator, nullish coalescing (??), and optional chaining (?.)"
+  ],
+  "review": ["data types", "typeof", "truthy/falsy"],
+  "sections": [
+    {
+      "type": "text",
+      "title": "Arithmetic Operators",
+      "content": "<p>JavaScript provides the standard math operators you'd expect, plus a couple of extras:</p><table><tr><th>Operator</th><th>Name</th><th>Example</th><th>Result</th></tr><tr><td><code>+</code></td><td>Addition</td><td><code>10 + 3</code></td><td><code>13</code></td></tr><tr><td><code>-</code></td><td>Subtraction</td><td><code>10 - 3</code></td><td><code>7</code></td></tr><tr><td><code>*</code></td><td>Multiplication</td><td><code>10 * 3</code></td><td><code>30</code></td></tr><tr><td><code>/</code></td><td>Division</td><td><code>10 / 3</code></td><td><code>3.333…</code></td></tr><tr><td><code>%</code></td><td>Remainder (modulo)</td><td><code>10 % 3</code></td><td><code>1</code></td></tr><tr><td><code>**</code></td><td>Exponentiation</td><td><code>2 ** 4</code></td><td><code>16</code></td></tr></table><p>The <strong>remainder</strong> operator (<code>%</code>) returns what's left over after division — it's perfect for checking whether a number is even or odd. The <strong>exponentiation</strong> operator (<code>**</code>) raises the left operand to the power of the right operand.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Arithmetic in Action",
+      "code": "const a = 17;\nconst b = 5;\n\nconsole.log(a + b);   // 22  — addition\nconsole.log(a - b);   // 12  — subtraction\nconsole.log(a * b);   // 85  — multiplication\nconsole.log(a / b);   // 3.4 — division (always a float)\nconsole.log(a % b);   // 2   — remainder\nconsole.log(b ** 3);  // 125 — 5 to the power of 3\n\n// Practical use: checking even / odd\nconsole.log(10 % 2 === 0); // true  — 10 is even\nconsole.log(7 % 2 === 0);  // false — 7 is odd",
+      "explanation": "All arithmetic operators work on numbers. Division always returns a floating-point result (there is no integer division operator). The <code>%</code> remainder operator is commonly used to test divisibility — if <code>n % 2 === 0</code>, the number is even.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Assignment Operators",
+      "content": "<p>You already know <code>=</code> for assigning values. JavaScript also offers <strong>compound assignment operators</strong> that combine an arithmetic operation with assignment in one step:</p><table><tr><th>Operator</th><th>Equivalent</th><th>Example</th></tr><tr><td><code>+=</code></td><td><code>x = x + n</code></td><td><code>score += 10</code></td></tr><tr><td><code>-=</code></td><td><code>x = x - n</code></td><td><code>lives -= 1</code></td></tr><tr><td><code>*=</code></td><td><code>x = x * n</code></td><td><code>price *= 1.1</code></td></tr><tr><td><code>/=</code></td><td><code>x = x / n</code></td><td><code>total /= 2</code></td></tr><tr><td><code>%=</code></td><td><code>x = x % n</code></td><td><code>value %= 3</code></td></tr></table><p>These operators read the current value, perform the operation, and store the result back — all in a single, readable expression.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Assignment Operators in Practice",
+      "code": "let score = 0;\nconsole.log(score); // 0\n\nscore += 10;        // same as: score = score + 10\nconsole.log(score); // 10\n\nscore -= 3;         // same as: score = score - 3\nconsole.log(score); // 7\n\nscore *= 2;         // same as: score = score * 2\nconsole.log(score); // 14\n\nscore /= 7;         // same as: score = score / 7\nconsole.log(score); // 2\n\nscore %= 3;         // same as: score = score % 3\nconsole.log(score); // 2 (remainder of 2 / 3)",
+      "explanation": "Compound assignment operators are a clean shorthand. You'll use <code>+=</code> and <code>-=</code> most often — for example, keeping a running total or decrementing a counter. Note that the variable must be declared with <code>let</code> since its value changes.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Comparison Operators",
+      "content": "<p>Comparison operators compare two values and return a <strong>boolean</strong> (<code>true</code> or <code>false</code>). They are essential for making decisions in your code.</p><table><tr><th>Operator</th><th>Meaning</th></tr><tr><td><code>===</code></td><td>Strict equality (same value <em>and</em> same type)</td></tr><tr><td><code>!==</code></td><td>Strict inequality</td></tr><tr><td><code>==</code></td><td>Loose equality (coerces types — avoid!)</td></tr><tr><td><code>!=</code></td><td>Loose inequality (coerces types — avoid!)</td></tr><tr><td><code>&gt;</code></td><td>Greater than</td></tr><tr><td><code>&lt;</code></td><td>Less than</td></tr><tr><td><code>&gt;=</code></td><td>Greater than or equal to</td></tr><tr><td><code>&lt;=</code></td><td>Less than or equal to</td></tr></table><p>Remember from Lesson 3: always prefer <code>===</code> over <code>==</code> to avoid type-coercion surprises.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Comparison Operators",
+      "code": "// Strict vs loose equality\nconsole.log(5 === 5);     // true  — same type and value\nconsole.log(5 === \"5\");   // false — different types!\nconsole.log(5 == \"5\");    // true  — loose equality coerces\n\n// Inequality\nconsole.log(5 !== \"5\");   // true  — strict: different types\nconsole.log(5 != \"5\");    // false — loose: coercion makes them equal\n\n// Relational operators\nconsole.log(10 > 5);      // true\nconsole.log(10 < 5);      // false\nconsole.log(10 >= 10);    // true\nconsole.log(10 <= 9);     // false",
+      "explanation": "Strict equality (<code>===</code>) is predictable — it never converts types. Loose equality (<code>==</code>) will coerce <code>\"5\"</code> to <code>5</code> before comparing, which is why <code>5 == \"5\"</code> is <code>true</code>. Relational operators (<code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>) work intuitively on numbers and convert strings to numbers when needed.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "key",
+      "title": "Expressions Always Produce a Value",
+      "content": "An <strong>expression</strong> is any piece of code that produces a value. <code>2 + 3</code> is an expression (produces <code>5</code>). <code>x > 10</code> is an expression (produces <code>true</code> or <code>false</code>). Even a single variable name like <code>score</code> is an expression — it produces whatever value the variable holds. Operators combine values into new expressions."
+    },
+    {
+      "type": "text",
+      "title": "Logical Operators",
+      "content": "<p>Logical operators let you combine or invert boolean expressions:</p><ul><li><code>&&</code> (<strong>AND</strong>) — returns <code>true</code> only if <strong>both</strong> sides are truthy</li><li><code>||</code> (<strong>OR</strong>) — returns <code>true</code> if <strong>at least one</strong> side is truthy</li><li><code>!</code> (<strong>NOT</strong>) — inverts a boolean: <code>true</code> becomes <code>false</code> and vice-versa</li></ul><p><strong>Short-circuit evaluation:</strong> <code>&&</code> stops as soon as it finds a falsy value, and <code>||</code> stops as soon as it finds a truthy value. They return the <em>actual operand</em> that decided the result, not necessarily <code>true</code> or <code>false</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Logical Operators & Short-Circuiting",
+      "code": "const age = 25;\nconst hasLicense = true;\n\n// AND — both must be true\nconsole.log(age >= 16 && hasLicense); // true\nconsole.log(age >= 16 && !hasLicense); // false (! inverts)\n\n// OR — at least one must be true\nconsole.log(age < 16 || hasLicense); // true\n\n// NOT — inverts a value\nconsole.log(!true);   // false\nconsole.log(!0);      // true (0 is falsy, inverted → true)\n\n// Short-circuit: returns the deciding value\nconsole.log(\"hello\" && 42);   // 42 (both truthy, returns last)\nconsole.log(\"\" && 42);        // \"\" (first is falsy, stops)\nconsole.log(\"\" || \"default\"); // \"default\" (first falsy, returns second)\nconsole.log(\"hi\" || \"default\"); // \"hi\" (first truthy, stops)",
+      "explanation": "<code>&&</code> returns the first falsy operand (or the last value if all are truthy). <code>||</code> returns the first truthy operand (or the last value if all are falsy). This short-circuit behaviour is often used to set default values: <code>name || \"Anonymous\"</code>.",
+      "runnable": true
+    },
+    {
+      "type": "text",
+      "title": "Ternary Operator",
+      "content": "<p>The <strong>ternary</strong> (conditional) operator is the only JavaScript operator that takes <strong>three</strong> operands. It's a compact alternative to a simple <code>if/else</code>:</p><pre><code>condition ? valueIfTrue : valueIfFalse</code></pre><p>If the condition is truthy, the expression evaluates to the value after <code>?</code>. If falsy, it evaluates to the value after <code>:</code>.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Ternary Operator",
+      "code": "const age = 20;\n\n// Basic ternary\nconst canVote = age >= 18 ? \"Yes\" : \"No\";\nconsole.log(canVote); // \"Yes\"\n\n// Using directly in a template literal\nconsole.log(`Status: ${age >= 18 ? \"adult\" : \"minor\"}`); // \"Status: adult\"\n\n// Ternary for simple assignments\nconst score = 85;\nconst grade = score >= 90 ? \"A\" : score >= 80 ? \"B\" : \"C\";\nconsole.log(grade); // \"B\"",
+      "explanation": "The ternary operator is perfect for short, simple conditions that produce a value. The nested example (chaining ternaries for the grade) works but can hurt readability — if you need more than two levels, an <code>if/else</code> or <code>switch</code> statement is usually clearer.",
+      "runnable": true
+    },
+    {
+      "type": "callout",
+      "style": "tip",
+      "title": "?? vs || for Default Values",
+      "content": "The <code>||</code> operator returns the right side for <em>any</em> falsy value (including <code>0</code>, <code>\"\"</code>, and <code>false</code>). The <strong>nullish coalescing</strong> operator <code>??</code> only returns the right side when the left is <code>null</code> or <code>undefined</code>. Use <code>??</code> when <code>0</code> or <code>\"\"</code> are valid values you want to keep: <code>const volume = userVolume ?? 50;</code>. If <code>userVolume</code> is <code>0</code>, <code>??</code> keeps it as <code>0</code>, but <code>||</code> would replace it with <code>50</code>."
+    },
+    {
+      "type": "text",
+      "title": "Nullish Coalescing (??) & Optional Chaining (?.)",
+      "content": "<p>Two modern operators help you deal safely with <code>null</code> and <code>undefined</code>:</p><ul><li><code>??</code> (<strong>nullish coalescing</strong>) — returns the right-hand side <em>only</em> when the left is <code>null</code> or <code>undefined</code>.</li><li><code>?.</code> (<strong>optional chaining</strong>) — safely accesses a property on a value that might be <code>null</code> or <code>undefined</code>. Instead of throwing an error, it short-circuits and returns <code>undefined</code>.</li></ul><p>These operators are especially useful when working with data that might be missing, such as API responses or optional configuration.</p>"
+    },
+    {
+      "type": "code-example",
+      "title": "Nullish Coalescing & Optional Chaining",
+      "code": "// ?? — nullish coalescing\nconst userVolume = 0;\nconsole.log(userVolume || 50);  // 50 — oops! 0 is falsy\nconsole.log(userVolume ?? 50);  // 0  — correct! 0 is NOT null/undefined\n\nconst nickname = null;\nconsole.log(nickname ?? \"Anonymous\"); // \"Anonymous\"\n\n// ?. — optional chaining\nconst user = { name: \"Alice\", address: { city: \"Paris\" } };\nconsole.log(user.address?.city);    // \"Paris\"\nconsole.log(user.phone?.number);    // undefined (no error!)\n\nconst guest = null;\nconsole.log(guest?.name);           // undefined (no error!)\n// Without ?., guest.name would throw: \"Cannot read properties of null\"",
+      "explanation": "<code>??</code> is a safer replacement for <code>||</code> when you only want to substitute for <code>null</code>/<code>undefined</code> — it won't accidentally discard <code>0</code>, <code>\"\"</code>, or <code>false</code>. <code>?.</code> prevents runtime errors when accessing deeply nested properties that may not exist. Both operators were added in ES2020.",
+      "runnable": true
+    },
+    {
+      "type": "predict",
+      "title": "Predict the Output",
+      "code": "let x = 10;\nx += 5;\nx *= 2;\nconsole.log(x);\n\nconsole.log(0 || \"fallback\");\nconsole.log(0 ?? \"fallback\");\n\nconsole.log(true && false || true);",
+      "answer": "30\nfallback\n0\ntrue",
+      "explanation": "<code>x</code> starts at <code>10</code>, then <code>+= 5</code> makes it <code>15</code>, then <code>*= 2</code> makes it <code>30</code>. <code>0 || \"fallback\"</code> returns <code>\"fallback\"</code> because <code>0</code> is falsy. <code>0 ?? \"fallback\"</code> returns <code>0</code> because <code>??</code> only triggers on <code>null</code>/<code>undefined</code>, and <code>0</code> is neither. For the last line, <code>&&</code> has higher precedence than <code>||</code>, so it evaluates as <code>(true && false) || true</code> → <code>false || true</code> → <code>true</code>."
+    },
+    {
+      "type": "exercise",
+      "exerciseType": "Write",
+      "title": "Build a Discount Calculator",
+      "prompt": "Write a small discount calculator. Create a variable <code>price</code> set to <code>120</code> and a variable <code>isMember</code> set to <code>true</code>. Use the ternary operator to set a <code>discount</code> variable: members get <code>0.2</code> (20%), non-members get <code>0.05</code> (5%). Calculate the <code>finalPrice</code> by subtracting the discount amount from the price, then log the <code>finalPrice</code>. Expected output: <code>96</code>.",
+      "starterCode": "// 1. Set the price and membership status\n\n\n// 2. Use a ternary to determine the discount rate\n\n\n// 3. Calculate and log the final price\n\n",
+      "validation": "output.includes('96') && code.includes('?') && code.includes(':')",
+      "hints": [
+        "Start with: const price = 120; const isMember = true;",
+        "Use the ternary: const discount = isMember ? 0.2 : 0.05;",
+        "const price = 120;\nconst isMember = true;\nconst discount = isMember ? 0.2 : 0.05;\nconst finalPrice = price - price * discount;\nconsole.log(finalPrice);"
+      ]
+    },
+    {
+      "type": "quiz",
+      "questions": [
+        {
+          "question": "What does the expression 10 % 3 evaluate to?",
+          "options": [
+            "3",
+            "3.33",
+            "1",
+            "0"
+          ],
+          "correct": 2
+        },
+        {
+          "question": "What is the result of: 0 ?? \"default\"?",
+          "options": [
+            "\"default\"",
+            "0",
+            "null",
+            "undefined"
+          ],
+          "correct": 1
+        },
+        {
+          "question": "Which operator should you use to check if two values are equal without type coercion?",
+          "options": [
+            "==",
+            "=",
+            "===",
+            "!="
+          ],
+          "correct": 2
+        }
+      ]
+    }
+  ],
+  "summary": "You learned six categories of operators in JavaScript: arithmetic (+, -, *, /, %, **), assignment (=, +=, -=, *=, /=, %=), comparison (===, !==, >, <, >=, <=), logical (&&, ||, !), the ternary operator (condition ? a : b), and the modern nullish coalescing (??) and optional chaining (?.) operators. Remember: always use === over ==, prefer ?? over || when 0 or \"\" are valid values, and use ?. to safely access properties that might not exist.",
+  "nextLesson": 5
+}
